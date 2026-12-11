@@ -3009,10 +3009,10 @@ function netRender(){const el=$('netBody');if(!el)return;const R=NET.room;
   <div class="nbtns">${host?`<button class="pri" id="netStart" ${allReady?'':'disabled'}>⚔️ 전투 시작 (${R.players.length}명)</button>`:`<button class="pri" id="netReady">${me.ready?'준비 취소':'✅ 준비 완료'}</button>`}<button id="netLeave">🚪 나가기</button></div>
   <p class="nnote">${R.players.length<R.max?`빈자리가 ${R.max-R.players.length}개 있어요 · 2명 이상이면 바로 시작할 수 있어요 · `:''}아이템 상자와 날씨 이벤트는 온라인에서 꺼져요 · 체력과 승패는 서버가 판정해요</p>`;
  el.querySelectorAll('[data-rmax]').forEach(b=>b.onclick=()=>netSend({t:'cfg',max:+b.dataset.rmax}));
- el.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>netSend({t:'cfg',mode:b.dataset.rmode}));
+ el.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>netSend({t:'cfg',mode:b.dataset.rmode,encounter:b.dataset.rmode==='boss'?FortressRules.id:undefined}));
  el.querySelectorAll('.nsw').forEach(b=>b.onclick=()=>netSend({t:'team',team:+b.dataset.team}));
  $('netCopy').onclick=()=>{try{navigator.clipboard.writeText(link);netStatus('📋 초대 링크를 복사했어요: '+link,'ok');}catch(e){netStatus('초대 링크: '+link,'ok');}};
- el.querySelectorAll('.nmap button').forEach(b=>b.onclick=()=>netSend({t:'map',map:b.dataset.m}));
+ el.querySelectorAll('.nmap button[data-m]').forEach(b=>b.onclick=()=>netSend({t:'map',map:b.dataset.m}));
  {const b=$('netStart');if(b)b.onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');NET.hpMax=netCalcHp();netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'start',hpMax:NET.hpMax});};}
  {const b=$('netReady');if(b)b.onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');NET.hpMax=netCalcHp();netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'ready',on:!me.ready,hpMax:NET.hpMax});};}
  $('netLeave').onclick=()=>{netSend({t:'leave'});NET.room=null;netRender();};}
