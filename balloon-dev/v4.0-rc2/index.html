@@ -486,10 +486,10 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
   <div id="reticle" class="hidden"><div id="rtDist"></div></div>
   <div id="pcard" class="panel">
     <div id="pname">나</div>
-    <div class="bar"><span>풍선</span><div class="track"><div id="envBar" class="fill"></div></div><b id="envTxt">100</b></div>
-    <div class="bar"><span>바구니</span><div class="track"><div id="bkBar" class="fill bk"></div></div><b id="bkTxt">100</b></div>
+    <div class="bar"><span data-l10n="hudEnvelope">풍선</span><div class="track"><div id="envBar" class="fill"></div></div><b id="envTxt">100</b></div>
+    <div class="bar"><span data-l10n="hudBasket">바구니</span><div class="track"><div id="bkBar" class="fill bk"></div></div><b id="bkTxt">100</b></div>
     <div id="parts" style="font-size:12px;color:#d9482b;min-height:0"></div>
-    <div class="row"><span>고도</span><b id="altTxt" style="font-weight:normal">0m</b><span id="vsTxt"></span><span id="kills" style="margin-left:auto">격추 0</span></div>
+    <div class="row"><span data-l10n="hudAltitude">고도</span><b id="altTxt" style="font-weight:normal">0m</b><span id="vsTxt"></span><span id="kills" style="margin-left:auto">격추 0</span></div>
   </div>
   <div id="wind" class="panel">
     <div id="windArrow">⬆</div>
@@ -498,7 +498,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
     <div class="evbox"><div id="zoneTxt">☠️</div><div id="wxTxt">☀️ 맑음</div></div>
     <button id="pauseBtn" data-l10n-title="pauseTitle" title="일시정지 (Esc / P)">⏸</button>
   </div>
-  <button id="khBtn">⌨️ 조작키 (H)</button>
+  <button id="khBtn" data-l10n="hudKeyHelp">⌨️ 조작키 (H)</button>
   <div id="enemies" class="panel"></div>
   <div id="alt" class="panel"></div>
   <div id="fheat" title="버너 열"><div></div><span>🔥</span></div>
@@ -508,7 +508,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
   <div id="focusHint" class="hidden">🖱️ 게임 화면을 한 번 클릭해 주세요<br><small>키보드 조작이 게임에 전달되지 않고 있어요</small></div>
   <div id="weapons"></div>
   <div id="pcut"></div>
-  <div id="ultBar"><div class="ub-l">💥 필살기</div><div class="ub-track"><div class="ub-fill"></div></div><div class="ub-r">0%</div></div>
+  <div id="ultBar"><div class="ub-l" data-l10n="hudUltimate">💥 필살기</div><div class="ub-track"><div class="ub-fill"></div></div><div class="ub-r">0%</div></div>
   <div id="ucut"></div>
   <div id="bossBar" class="hidden"><b data-l10n="bossName">👑 폭풍의 대왕</b><div class="bb-t"><div class="bb-f"></div></div><span id="bossPct">100%</span></div>
   <div id="tutBox" class="hidden"><div id="tutStep"></div><div id="tutMsg"></div><div id="tutDots"></div><button id="tutSkip">연습 그만하기 ✕</button></div>
@@ -520,17 +520,17 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
   <div id="crArrow" class="earrow" style="display:none"><div class="tri" style="border-bottom-color:#ffcf3a"></div><div class="d">🎁</div></div><div id="crLbl" style="display:none"></div>
   <canvas id="radar" width="200" height="200"></canvas>
   <div id="keyhint" class="panel">
-    <div class="kk" data-k="KeyQ"><b>Q</b><small>타겟</small></div>
-    <div class="kk" data-k="KeyW"><b>W ▲</b><small>전진</small></div>
-    <div class="kk" data-k="KeyE"><b>E</b><small>스킬</small></div>
-    <div class="kk" data-k="KeyA"><b>◀ A</b><small>왼쪽</small></div>
-    <div class="kk" data-k="KeyS"><b>S ▼</b><small>후진</small></div>
-    <div class="kk" data-k="KeyD"><b>D ▶</b><small>오른쪽</small></div>
-    <div class="kk wide" data-k="Space"><b>Space</b><small>버너 · 상승</small></div>
-    <div class="kk" data-k="ShiftLeft"><b>Shift</b><small>하강</small></div>
-    <div class="kk" data-k="KeyJ"><b>J</b><small>기본 공격</small></div>
-    <div class="kk" data-k="KeyK"><b>K</b><small>스킬</small></div>
-    <div class="kk" data-k="KeyL"><b>L</b><small>필살기</small></div>
+    <div class="kk" data-k="KeyQ"><b>Q</b><small data-l10n="target">타겟</small></div>
+    <div class="kk" data-k="KeyW"><b>W ▲</b><small data-l10n="forward">전진</small></div>
+    <div class="kk" data-k="KeyE"><b>E</b><small data-l10n="skill">스킬</small></div>
+    <div class="kk" data-k="KeyA"><b>◀ A</b><small data-l10n="left">왼쪽</small></div>
+    <div class="kk" data-k="KeyS"><b>S ▼</b><small data-l10n="backward">후진</small></div>
+    <div class="kk" data-k="KeyD"><b>D ▶</b><small data-l10n="right">오른쪽</small></div>
+    <div class="kk wide" data-k="Space"><b>Space</b><small data-l10n="burnerRise">버너 · 상승</small></div>
+    <div class="kk" data-k="ShiftLeft"><b>Shift</b><small data-l10n="descend">하강</small></div>
+    <div class="kk" data-k="KeyJ"><b>J</b><small data-l10n="primaryFire">기본 공격</small></div>
+    <div class="kk" data-k="KeyK"><b>K</b><small data-l10n="skill">스킬</small></div>
+    <div class="kk" data-k="KeyL"><b>L</b><small data-l10n="ultimate">필살기</small></div>
     
   </div>
 </div>
@@ -538,7 +538,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <div id="menu">
   <h1>🎈 열기구 배틀</h1>
   <div class="sub">시제품 v3.8 · 귀여운 열기구, 치열한 공중전</div>
-  <div id="audRow" style="display:flex;gap:6px;margin:6px 0"><button class="aMus chip" onclick="toggleAud('m')">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')">🔔 효과음 켜짐</button></div>
+  <div id="audRow" style="display:flex;gap:6px;margin:6px 0"><button class="aMus chip" onclick="toggleAud('m')" data-l10n="musicOn">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')" data-l10n="sfxOn">🔔 효과음 켜짐</button></div>
   <div id="coinBar">🪙 <b id="coinTxt">0</b> <small><span id="cloudTxt">💾 이 기기에 저장</span><br>판마다 코인으로 해금·강화</small></div>
   <div id="mnav"><button data-t="secDaily">📅 미션</button><button data-t="secHangar">🏠 격납고</button><button data-t="secPilot">🧑‍✈️ 조종사</button><button data-t="secDeco">🎨 꾸미기</button><button data-t="secMap">🗺️ 맵</button><button data-t="startBtn">▶ 시작</button></div>
   <h3 id="secDaily">📅 일일 미션 <small id="dailyLeft" style="font-size:12px;color:#8a84a8"></small></h3>
@@ -611,21 +611,21 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <div id="tutEnd" class="hidden"></div>
 <div id="rotHint"><div class="ph">📱</div><div>휴대폰을 <b>가로로</b> 돌려주세요!</div><div style="font-size:14px;font-weight:600;opacity:.85">가로 화면에서 조작이 훨씬 편해요</div><button id="rotOk">세로로 그냥 할래요</button></div>
 <div id="pauseOv" class="hidden"><div class="pbox"><h2 data-l10n="pause">⏸ 일시정지</h2><p data-l10n="pauseHint">잠깐 쉬어가요. 적들도 멈춰 있어요.</p>
-<button class="big" id="pResume">▶ 계속하기</button><button class="big alt" id="pRestart">🔄 처음부터 다시</button><button class="big alt" id="pQuit">🏠 격납고로 나가기</button><div style="display:flex;gap:6px;justify-content:center;margin-top:8px"><button class="aMus chip" onclick="toggleAud('m')">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')">🔔 효과음 켜짐</button></div><small>나가면 이번 판 보상은 없어요</small></div></div>
+<button class="big" id="pResume" data-l10n="resume">▶ 계속하기</button><button class="big alt" id="pRestart" data-l10n="restart">🔄 처음부터 다시</button><button class="big alt" id="pQuit" data-l10n="quitHangar">🏠 격납고로 나가기</button><div style="display:flex;gap:6px;justify-content:center;margin-top:8px"><button class="aMus chip" onclick="toggleAud('m')" data-l10n="musicOn">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')" data-l10n="sfxOn">🔔 효과음 켜짐</button></div><small data-l10n="quitWarning">나가면 이번 판 보상은 없어요</small></div></div>
 <div id="result" class="hidden">
   <div class="box panel">
     <div id="rTitle">승리!</div>
     <div id="rStats"></div><div id="rCoins"></div><div id="rHint"></div>
-    <button class="big" id="againBtn">다시 하기</button>
+    <button class="big" id="againBtn" data-l10n="playAgain">다시 하기</button>
     <div class="sw" id="rDiff" style="justify-content:center;margin-top:12px"></div>
-    <button class="big alt" id="menuBtn">🏠 격납고 가기</button>
+    <button class="big alt" id="menuBtn" data-l10n="goHangar">🏠 격납고 가기</button>
   </div>
 </div>
 
 <div id="touch" class="hidden">
   <div id="joy"><div id="knob"></div></div>
   <div class="tb" data-act="up" style="left:20px;bottom:160px;width:56px;height:56px;font-size:20px">▲<small>상승</small></div>
-  <div class="tb" data-act="down" style="left:84px;bottom:160px;width:56px;height:56px;font-size:20px">▼<small>하강</small></div>
+  <div class="tb" data-act="down" style="left:84px;bottom:160px;width:56px;height:56px;font-size:20px">▼<small data-l10n="descend">하강</small></div>
   <div class="tb" data-act="fire" id="tb_cannon" style="right:16px;bottom:28px;width:92px;height:92px;font-size:34px;background:rgba(255,138,61,.88)"><div class="cdv"></div>💣</div>
   <div class="tb" data-act="skill" id="tb_skill" style="right:88px;bottom:206px;width:56px;height:56px;font-size:20px"><div class="cdv"></div>E</div>
   <div class="tb" data-act="elec" id="tb_elec" style="display:none;right:20px;bottom:134px;width:60px;height:60px;font-size:22px"><div class="cdv"></div>⚡</div>
@@ -1560,7 +1560,7 @@ function setMusic(id){if(SIM.on)id=null;if(MUS.cur===id)return;MUS.cur=id;clearI
 function jingle(win){if(!AC)return;setMusic(null);const t=AC.currentTime+.05;const seq=win?[0,4,7,12,16,19,24]:[7,6,5,4];seq.forEach((n,i)=>note(mf(64+n),t+i*(win?.11:.22),win&&i===seq.length-1?.9:.3,'triangle',.25,musBus));}
 let burner=null;function burnerAud(on){if(!AC||!audOpt().s)return;if(!burner){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.7;const g=AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(sfxBus);s.start();burner={g};}
  burner.g.gain.setTargetAtTime(on?.16:0,AC.currentTime,.08);}
-function audioUI(){const o=audOpt();document.querySelectorAll('.aMus').forEach(b=>b.textContent=o.m?'🎵 음악 켜짐':'🔇 음악 꺼짐');document.querySelectorAll('.aSfx').forEach(b=>b.textContent=o.s?'🔔 효과음 켜짐':'🔕 효과음 꺼짐');}
+function audioUI(){const o=audOpt();document.querySelectorAll('.aMus').forEach(b=>b.textContent=o.m?tr('musicOn'):tr('musicOff'));document.querySelectorAll('.aSfx').forEach(b=>b.textContent=o.s?tr('sfxOn'):tr('sfxOff'));}
 function toggleAud(k){const o=audOpt();o[k]=o[k]?0:1;saveGame();initAudio();if(sfxBus)sfxBus.gain.value=o.s?1:0;if(musBus)musBus.gain.value=o.m?.55:0;audioUI();}
 
 // ---------- fx ----------
@@ -2189,13 +2189,13 @@ function popDmg(pos,n,me,tag){const d=document.createElement('div');d.className=
 const proj=new V3();
 function toScreen(v){proj.copy(v).project(camera);return {x:(proj.x+1)/2*innerWidth,y:(1-proj.y)/2*innerHeight,vis:proj.z<1&&proj.z>-1&&Math.abs(proj.x)<1.2&&Math.abs(proj.y)<1.2};}
 function buildHUD(){
- $('pname').innerHTML=(TEAMMODE()?'<span style="background:#3da5ff;color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;margin-right:5px">🔵 파랑 팀</span>':'')+`${(PILOTS[player.pilotKey]||PILOTS.ruby).name} · ${player.T.name} Lv.${SAVE.lv[player.typeKey]||1}`;
+ $('pname').innerHTML=(TEAMMODE()?`<span style="background:${TEAMC[player.team]};color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;margin-right:5px">${tr(player.team===1?'redTeam':'blueTeam')}</span>`:'')+`${(PILOTS[player.pilotKey]||PILOTS.ruby).name} · ${player.T.name} Lv.${SAVE.lv[player.typeKey]||1}`;
  const wb=$('weapons');wb.innerHTML='';
- const SKEY=['J·클릭','K·우클릭','L'];player.weapons.forEach((w,i)=>{const W=WEAPONS[w];const d=document.createElement('div');d.className='wslot panel';d.id='ws_'+w;d.innerHTML=`<span class="key">${SKEY[i]||''}</span><div class="ic">${W.icon}</div><div class="nm">${W.name}</div><div class="cd"></div>`+((w==='mg'||w==='beam')?'<div class="heat"><div></div></div>':'');wb.appendChild(d);});
+ const SKEY=[tr('hudFire'),tr('hudAltFire'),'L'];player.weapons.forEach((w,i)=>{const W=WEAPONS[w];const d=document.createElement('div');d.className='wslot panel';d.id='ws_'+w;d.innerHTML=`<span class="key">${SKEY[i]||''}</span><div class="ic">${W.icon}</div><div class="nm">${W.name}</div><div class="cd"></div>`+((w==='mg'||w==='beam')?'<div class="heat"><div></div></div>':'');wb.appendChild(d);});
  const u=document.createElement('div');u.className='wslot panel skill';u.id='ws_ult';u.innerHTML=`<span class="key">L·R ${tr('ultimate')}</span><div class="ic">${player.T.ultIcon}</div><div class="nm">${BalloonI18n.entityName(uiLanguage,"ultimate",player.T.ult,player.T.ultName)}</div><div class="cd"></div>`;
- const s=document.createElement('div');s.className='wslot panel skill';s.id='ws_skill';s.innerHTML=`<span class="key">K·E ${tr('skill')}</span><div class="ic">${player.T.skillIcon}</div><div class="nm">${BalloonI18n.entityName(uiLanguage,"skill",player.T.skill,player.T.skillName)}</div><div class="cd"></div>`;{const it=document.createElement('div');it.className='wslot panel skill';it.id='ws_item';it.innerHTML=`<span class="key">G ${tr('item')}</span><div class="ic">🎁</div><div class="nm">${tr('empty')}</div><div class="cd"></div>`;wb.appendChild(it);}wb.appendChild(s);{const S=PSKILL[player.pilotKey]||PSKILL.ruby,P=PILOTS[player.pilotKey]||PILOTS.ruby,th=THUMBS[P.model];const ps=document.createElement('div');ps.className='wslot panel skill pslot';ps.id='ws_pilot';ps.innerHTML=`<span class="key">F 조종사</span><div class="ic">${th?`<img src="${th}" style="width:34px;height:34px;object-fit:cover;border-radius:50%">`:S.icon}</div><div class="nm">${S.icon} ${S.name}</div><div class="cd"></div>`;wb.appendChild(ps);const tp=$('tb_pilot');if(tp)tp.lastChild.textContent=P.emoji;}wb.appendChild(u);
+ const s=document.createElement('div');s.className='wslot panel skill';s.id='ws_skill';s.innerHTML=`<span class="key">K·E ${tr('skill')}</span><div class="ic">${player.T.skillIcon}</div><div class="nm">${BalloonI18n.entityName(uiLanguage,"skill",player.T.skill,player.T.skillName)}</div><div class="cd"></div>`;{const it=document.createElement('div');it.className='wslot panel skill';it.id='ws_item';it.innerHTML=`<span class="key">G ${tr('item')}</span><div class="ic">🎁</div><div class="nm">${tr('empty')}</div><div class="cd"></div>`;wb.appendChild(it);}wb.appendChild(s);{const S=PSKILL[player.pilotKey]||PSKILL.ruby,P=PILOTS[player.pilotKey]||PILOTS.ruby,th=THUMBS[P.model];const ps=document.createElement('div');ps.className='wslot panel skill pslot';ps.id='ws_pilot';ps.innerHTML=`<span class="key">${tr('hudPilot')}</span><div class="ic">${th?`<img src="${th}" style="width:34px;height:34px;object-fit:cover;border-radius:50%">`:S.icon}</div><div class="nm">${S.icon} ${S.name}</div><div class="cd"></div>`;wb.appendChild(ps);const tp=$('tb_pilot');if(tp)tp.lastChild.textContent=P.emoji;}wb.appendChild(u);
  const alt=$('alt');alt.innerHTML='';
- LAYERS.slice().reverse().forEach((L,ri)=>{const li=2-ri;const d=document.createElement('div');d.className='band';const top=(1-L.hi/CEIL)*100,h=(L.hi-L.lo)/CEIL*100;d.style.top=top+'%';d.style.height=h+'%';d.style.background=['rgba(255,236,210,.6)','rgba(210,236,255,.6)','rgba(225,215,255,.6)'][li];d.innerHTML=`<i id="la${li}">⬆</i>${L.name}`;alt.appendChild(d);});
+ LAYERS.slice().reverse().forEach((L,ri)=>{const li=2-ri;const d=document.createElement('div');d.className='band';const top=(1-L.hi/CEIL)*100,h=(L.hi-L.lo)/CEIL*100;d.style.top=top+'%';d.style.height=h+'%';d.style.background=['rgba(255,236,210,.6)','rgba(210,236,255,.6)','rgba(225,215,255,.6)'][li];d.innerHTML=`<i id="la${li}">⬆</i>${tr('altBand'+li)}`;alt.appendChild(d);});
  balloons.forEach((b,i)=>{const m=document.createElement('div');m.className='amark'+(b===player?' me':'');m.id='am'+i;if(b!==player)m.style.background=tagColor(b);alt.appendChild(m);});
  refreshEnemyPanel();
  $('labels').innerHTML='';balloons.forEach((b,i)=>{if(b===player)return;const l=document.createElement('div');l.className='lbl';l.id='lb'+i;l.innerHTML=`<span class="nm" style="border:2px solid ${tagColor(b)}${TEAMMODE()&&!isEnemy(player,b)?';background:#dff0ff':''}">${b.name}</span> <span class="ld"></span><div class="track"><div class="fill"></div></div>`;$('labels').appendChild(l);});
@@ -2212,12 +2212,12 @@ function updateHUD(dt){
  const L=p.L;$('envBar').style.width=(L*100)+'%';$('envTxt').textContent=Math.max(0,Math.ceil(p.env));
  $('bkBar').style.width=(p.basket/p.maxBasket*100)+'%';$('bkTxt').textContent=Math.ceil(p.basket);
  $('altTxt').textContent=Math.max(0,Math.round(p.pos.y))+'m';$('vsTxt').textContent=VS_IC(p.vel.y);$('vsTxt').style.color=p.vel.y<-1.2?'#ff4f4f':'#3d7bff';
- $('kills').textContent='격추 '+p.kills;$('timer').textContent=fmtTime(matchTime);
+ $('kills').textContent=tr('hudKills',{kills:p.kills});$('timer').textContent=fmtTime(matchTime);
  const w=windAt(p.pos.y,new V3());const wa=Math.atan2(w.x,w.z);const camYaw=p.yaw+orbit;
  $('windArrow').style.transform=`rotate(${-angDiff(camYaw,wa)*180/Math.PI}deg)`;
- $('windLayer').textContent=LAYERS[layerIdx(p.pos.y)].name+' 바람';$('windSpd').textContent=w.length().toFixed(1)+' m/s'+(p.ride?' · 🌬️ 순풍 가속!':'');
+ $('windLayer').textContent=tr('hudWind'+layerIdx(p.pos.y));$('windSpd').textContent=w.length().toFixed(1)+' m/s'+(p.ride?tr('hudTailwind'):'');
  {const fb=$('fheat');if(fb){fb.firstChild.style.height=Math.min(1,p.fheat)*100+'%';fb.firstChild.style.background=p.foverheat?'#ff2a2a':p.fheat>.7?'#ff8a2a':'#ffb03a';fb.classList.toggle('ov',p.foverheat);}
-  const hg=$('hiBadge');if(hg){const t=p.lock;let txt='';if(t&&t.alive){const d=p.pos.y-t.pos.y;txt=d>HIGH_GAP?'⬆ 고지 우위 · 데미지 +20%':d<-HIGH_GAP?'⬇ 적이 위에 있어요 · 데미지 -15%':'';}hg.textContent=txt;hg.className='panel'+(txt?(txt[0]==='⬆'?' up':' dn'):' hide');}}
+  const hg=$('hiBadge');if(hg){const t=p.lock;let txt='';if(t&&t.alive){const d=p.pos.y-t.pos.y;txt=d>HIGH_GAP?tr('hudHigh'):d<-HIGH_GAP?tr('hudLow'):'';}hg.textContent=txt;hg.className='panel'+(txt?(txt[0]==='⬆'?' up':' dn'):' hide');}}
  for(let i=0;i<3;i++){const v=layerVec(i,new V3());const el=$('la'+i);if(el)el.style.transform=`rotate(${-angDiff(camYaw,Math.atan2(v.x,v.z))*180/Math.PI}deg)`;}
  balloons.forEach((b,i)=>{const m=$('am'+i);if(m){m.style.top=(1-clamp(b.pos.y,0,CEIL)/CEIL)*100+'%';m.style.display=b.alive?'':'none';}
   const eb=$('eb'+i);if(eb)eb.style.width=(b.alive?b.L*100:0)+'%';
@@ -2240,7 +2240,7 @@ function updateHUD(dt){
   if(!nc||!p.alive){ca.style.display=cl.style.display='none';}else{const s=toScreen(tmpA.copy(nc.g.position).add(tmpB.set(0,30,0)));
    if(s.vis){cl.style.display='';cl.style.left=s.x+'px';cl.style.top=s.y+'px';cl.textContent='🎁 '+Math.round(nd)+'m';ca.style.display='none';}
    else{cl.style.display='none';proj.copy(nc.g.position).project(camera);let x=proj.x,y=proj.y;if(proj.z>1){x=-x;y=-y;}const m=Math.max(Math.abs(x)/.86,Math.abs(y)/.78,1e-4);x/=m;y/=m;ca.style.display='';ca.style.left=(x+1)/2*innerWidth+'px';ca.style.top=(1-y)/2*innerHeight+'px';ca.querySelector('.tri').style.transform=`rotate(${Math.atan2(-y,x)*180/Math.PI+90}deg)`;ca.querySelector('.d').textContent='🎁 '+Math.round(nd)+'m';}}}
- {const it=$('ws_item'),tb=$('tb_item');let ic='🎁',nm='비어 있음',has=false;if(p.itemRoll>0){ic=ITEMS[IKEYS[Math.floor(time*14)%IKEYS.length]].icon;nm='두근두근...';}else if(p.item){ic=ITEMS[p.item].icon;nm=ITEMS[p.item].name;has=true;}
+ {const it=$('ws_item'),tb=$('tb_item');let ic='🎁',nm=tr('hudEmpty'),has=false;if(p.itemRoll>0){ic=ITEMS[IKEYS[Math.floor(time*14)%IKEYS.length]].icon;nm=tr('hudRolling');}else if(p.item){ic=ITEMS[p.item].icon;nm=ITEMS[p.item].name;has=true;}
   if(it){it.querySelector('.ic').textContent=ic;it.querySelector('.nm').textContent=nm;it.classList.toggle('ready',has);it.style.opacity=(has||p.itemRoll>0)?1:.55;}
   if(tb){tb.querySelector('span').textContent=ic;tb.style.background=has?'rgba(255,170,60,.92)':'rgba(160,160,180,.6)';}
   if(p.powT>0&&$('ws_item'))$('ws_item').title='공격력 강화 중';}
@@ -2259,8 +2259,8 @@ function updateHUD(dt){
   {const a=p.weapons[0],c=p.weapons[2];cdUI('tb_cannon',a==='beam'?(p.boverheat?1:p.bheat):p.cd[a]/WEAPONS[a].reload);if(c)cdUI('tb_elec',p.cd[c]/WEAPONS[c].reload);}cdUI('tb_ult',1-p.ult/100);{const tu=$('tb_ult');if(tu)tu.classList.toggle('rdy',p.ult>=100);}{const S=PSKILL[p.pilotKey]||PSKILL.ruby;cdUI('tb_pilot',(p.pskT||0)/S.cd);}cdUI('tb_skill',p.skillT/(p.T.skillCD*(p.mods.skillCD||1)));cdUI('tb_mg',p.overheat?1:Math.min(1,p.heat));}
  {const P=p.partT,a=[];if(P.burner>0)a.push('🔥버너 '+Math.ceil(P.burner)+'s');if(P.weapon>0)a.push('🔧무기 '+Math.ceil(P.weapon)+'s');if(P.prop>0)a.push('⚙️추진기 '+Math.ceil(P.prop)+'s');$('parts').textContent=a.join(' · ');}
  let warn='';
- $('zoneTxt').style.display=TUT.on?'none':'';$('zoneTxt').textContent=ZONE.mode==='wait'?`☠️ 구역 축소까지 ${fmtTime(Math.max(0,ZONE.t))}`:ZONE.mode==='shrink'?'☠️ 안전구역 축소 중!':'☠️ 최종 구역';
- $('wxTxt').textContent=WX.cur?`${WXN[WX.cur]} ${Math.ceil(WX.t)}초`:WX.pend?`⚠️ ${WXN[WX.pend]} ${Math.ceil(WX.warn)}초 뒤`:'☀️ 맑음';
+ $('zoneTxt').style.display=TUT.on?'none':'';$('zoneTxt').textContent=ZONE.mode==='wait'?tr('hudZoneTimer',{time:fmtTime(Math.max(0,ZONE.t))}):ZONE.mode==='shrink'?tr('hudZoneShrink'):tr('hudZoneFinal');
+ $('wxTxt').textContent=WX.cur?`${WXN[WX.cur]} ${Math.ceil(WX.t)}초`:WX.pend?`⚠️ ${WXN[WX.pend]} ${Math.ceil(WX.warn)}초 뒤`:tr('hudClear');
  flash=Math.max(0,flash-dt*2.5);$('flash').style.opacity=flash;
  if(p.alive&&p.outZone)warn='☠️ 안전구역 밖! 풍선이 녹고 있어요';
  else if(p.alive&&p.inUp)warn='🌪️ 상승기류 탑승!';
@@ -2300,7 +2300,7 @@ function drawRadar(){
 const camPos=new V3(0,80,-60),camLook=new V3();
 const CAM_MODES=[{name:'🎈 가까이',d:30,u:15,ahead:16,ly:8},{name:'🗺️ 넓게',d:62,u:30,ahead:26,ly:6},{name:'🦅 위에서',d:26,u:115,ahead:34,ly:0}];
 let camMode=(SAVE.cam|0)%3;
-function cycleCam(){camMode=(camMode+1)%3;SAVE.cam=camMode;saveGame();feed('📷 시점: '+CAM_MODES[camMode].name);const b=$('camBtn');if(b)b.textContent='📷 '+CAM_MODES[camMode].name;fitFov();}
+function cycleCam(){camMode=(camMode+1)%3;SAVE.cam=camMode;saveGame();feed('📷 시점: '+tr('hudCam'+camMode));const b=$('camBtn');if(b)b.textContent='📷 '+tr('hudCam'+camMode);fitFov();}
 function updateCamera(dt){
  if(state==='play'&&bxCam())return;
  if(state==='menu'&&preview){
@@ -2373,10 +2373,12 @@ function clearGame(){
 function setupTeams(TM){const tb=$('teamBox'),bn=$('teamBanner');
  if(!TM){tb.style.display='none';return;}
  tb.style.display=settings.mode==='boss'?'none':'';
+ tb.querySelector('.tb-me').textContent=uiLanguage==='en'?'🔵 Our Team':'🔵 우리 팀';
+ tb.querySelector('.tb-foe').textContent=uiLanguage==='en'?'Opponents 🔴':'상대 🔴';
  for(const b of balloons){const mine=!isEnemy(player,b)||b===player,col=TEAMC[b.team];
   const rg=new THREE.Mesh(new THREE.RingGeometry(6.2,7.6,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:b===player?.85:.55,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=-2.6;b.mesh.add(rg);b.teamRing=rg;
-  if(!mine)continue;const sp=textSprite(b===player?'▼ 나':'🤝 우리 팀',b===player?'#9fd8ff':(mine?'#bfe4ff':'#ffb0b0'));sp.material.depthTest=true;sp.scale.set(b===player?11:8,b===player?2.75:2,1);sp.position.y=(MODEL_CFG[b.V&&b.V.model||'balloon']||{height:14}).height+3;b.mesh.add(sp);b.teamTag=sp;}
- bn.innerHTML=settings.mode==='boss'?`<small>🐉 보스전</small><b>우리 팀 <span>🔵 4명</span> vs 👑 보스!</b><em>보스의 빨간 경고 원을 피하고 힘을 합쳐요</em>`:`<small>${MODES.team.name} ${settings.size/2} vs ${settings.size/2}</small><b>당신은 <span>🔵 파랑 팀</span>!</b><em>파란 고리·파란 이름표가 우리 팀이에요</em>`;bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on');}
+  if(!mine)continue;const sp=textSprite(b===player?(uiLanguage==='en'?'▼ You':'▼ 나'):(uiLanguage==='en'?'🤝 Ally':'🤝 우리 팀'),b===player?'#9fd8ff':(mine?'#bfe4ff':'#ffb0b0'));sp.material.depthTest=true;sp.scale.set(b===player?11:8,b===player?2.75:2,1);sp.position.y=(MODEL_CFG[b.V&&b.V.model||'balloon']||{height:14}).height+3;b.mesh.add(sp);b.teamTag=sp;}
+ bn.innerHTML=settings.mode==='boss'?`<small>${tr('bossBattle')}</small><b>${uiLanguage==='en'?'Our Team':'우리 팀'} <span>${uiLanguage==='en'?'🔵 4 players':'🔵 4명'}</span> vs ${uiLanguage==='en'?'👑 Boss!':'👑 보스!'}</b><em>${uiLanguage==='en'?'Dodge red warning circles and fight together':'보스의 빨간 경고 원을 피하고 힘을 합쳐요'}</em>`:`<small>${MODES.team.name} ${settings.size/2} vs ${settings.size/2}</small><b>${uiLanguage==='en'?'You are on the':'당신은'} <span>${tr('blueTeam')}</span>!</b><em>${uiLanguage==='en'?'Blue rings and nameplates identify your allies':'파란 고리·파란 이름표가 우리 팀이에요'}</em>`;bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on');}
 const TUT={on:false,step:0,ev:{},look:0,lastYaw:null,start:null,maxY:0,minY:0,dummyHit:0};
 const TSTEPS=[null,"joy","up","tb_cannon","tb_skill","tb_pilot","tb_item","tb_ult",null].map((glow,i)=>({glow,titleKey:'tut'+i+'Title',messageKey:'tut'+i}));
 function tutBegin(){TUT.on=true;TUT.step=0;TUT.ev={};TUT.look=0;TUT.lastYaw=null;TUT.dummyHit=0;
@@ -2445,18 +2447,19 @@ function startGame(){
  if(SIM.on){const vs=varAvail(settings.type).filter(v=>MODELS[v.model]);player=new Balloon({name:pp.name,typeKey:settings.type,variant:(vs.length?vs:varAvail(settings.type))[Math.floor(Math.random()*Math.max(1,vs.length))].id,pal:pp,emb:settings.emb,isPlayer:false,pos:s0.pos,yaw:s0.yaw,team:0});}else
  player=new Balloon({name:pp.name+'(나)',pilotKey:settings.pilot,typeKey:settings.type,variant:selVar(settings.type).id,pal:pp,emb:settings.emb,isPlayer:true,pos:s0.pos,yaw:s0.yaw,team:0});if(!SIM.on){const B=lvBonus(SAVE.lv[settings.type]||1);player.maxEnv=Math.round(player.maxEnv*B.hp);player.env=player.maxEnv;player.reloadMul=B.reload;}balloons.push(player);
  others.forEach((k,i)=>{let pal=palById(TYPES[k].pal);if(used.has(pal.id))pal=PALETTES.find(p=>!used.has(p.id))||PALETTES[Math.floor(Math.random()*PALETTES.length)];used.add(pal.id);const s=spawn(i+1);
-  nameCnt[pal.name]=(nameCnt[pal.name]||0)+1;const nm=(TM?(teamOf(i+1)===0?'🤝':''):'')+pal.name+(nameCnt[pal.name]>1?' '+nameCnt[pal.name]:'');
+  nameCnt[pal.name]=(nameCnt[pal.name]||0)+1;const palLabel=uiLanguage==='en'?BalloonI18n.entityName(uiLanguage,'palette',pal.id,pal.name):pal.name;
+  const nm=(TM?(teamOf(i+1)===0?'🤝':''):'')+palLabel+(nameCnt[pal.name]>1?' '+nameCnt[pal.name]:'');
   balloons.push(new Balloon({team:teamOf(i+1),name:nm,typeKey:k,variant:(L=>L[Math.floor(Math.random()*L.length)].id)((A=>A.length?A:varAvail(k))(varAvail(k).filter(v=>MODELS[v.model]))),pal,emb:TYPES[k].emb,isPlayer:false,pos:s.pos,yaw:s.yaw}));});
  camPos.copy(player.pos).add(new V3(0,20,0)).addScaledVector(player.forward(),-40);camLook.copy(player.pos);
  camera.clearViewOffset();orbit=0;camYaw=null;camPitch=.3;camLook.set(0,0,0);
  resetZone();resetWeather();zoneMesh.visible=true;updateZone(0);
- setTimeout(()=>{if(state==='play')feed('⬆ 적보다 높으면 데미지 +20%!');},1500);setTimeout(()=>{if(state==='play')feed('🌬️ 바람 방향으로 날면 가속, 바람 등지고 쏘면 더 세게!');},4500);setTimeout(()=>{if(state==='play')feed('🔥 계속 올라가면 버너가 과열돼요 · 상승기류는 공짜');},7500);
+ setTimeout(()=>{if(state==='play')feed(tr('highTip'));},1500);setTimeout(()=>{if(state==='play')feed(tr('windTip'));},4500);setTimeout(()=>{if(state==='play')feed(tr('burnerTip'));},7500);
  setAssist('manual',false);state='play';matchTime=0;resultShown=false;vig=0;
  $('menu').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');
  $('touch').classList.toggle('hidden',!window.__touch);
- $('camBtn').textContent='📷 '+CAM_MODES[camMode].name;$('camBtn').onclick=e=>{e.stopPropagation();cycleCam();};
+ $('camBtn').textContent='📷 '+tr('hudCam'+camMode);$('camBtn').onclick=e=>{e.stopPropagation();cycleCam();};
  {const t1=$('tb_cannon'),t2=$('tb_elec');if(t1)t1.lastChild.textContent=WEAPONS[player.weapons[0]].icon;if(t2&&player.weapons[2])t2.lastChild.textContent=WEAPONS[player.weapons[2]].icon;}
- if(BOSS){spawnBoss();bxStart(boss);}setupTeams(TM);buildHUD();setMusic(BOSS?'boss':'battle');if(player&&HOMEB(player))setTimeout(()=>{if(state==='play')feed('🏠 '+PILOTS[player.pilotKey].name+'의 고향! 필살기 게이지 +15%');},1500);setTimeout(()=>{if(state==='play')feed(window.__touch?'👆 빈 화면을 드래그하면 360° 둘러볼 수 있어요':'🖱️ 화면을 클릭하면 마우스로 시점 회전 · Esc 해제');},1500);feed(`${MAPS[curMap].name} · ${MODES[settings.mode].name} ${TM?(N/2)+' vs '+(N/2):N+'인'} · 전투 시작! 🎈`);setTimeout(()=>feed('왼쪽 아래 미니맵과 화면 끝 화살표가 적 위치예요'),1500);
+ if(BOSS){spawnBoss();bxStart(boss);}setupTeams(TM);buildHUD();setMusic(BOSS?'boss':'battle');if(player&&HOMEB(player))setTimeout(()=>{if(state==='play')feed('🏠 '+PILOTS[player.pilotKey].name+'의 고향! 필살기 게이지 +15%');},1500);setTimeout(()=>{if(state==='play')feed(window.__touch?tr('touchTip'):tr('mouseTip'));},1500);feed(`${MAPS[curMap].name} · ${MODES[settings.mode].name} ${TM?(N/2)+' vs '+(N/2):N+(uiLanguage==='en'?' players':'인')} · ${tr('matchStart')}`);setTimeout(()=>feed(tr('radarTip')),1500);
 }
 function showResult(win){unlockPtr();jingle(win);burnerAud(false);setTimeout(()=>sfx('coin'),win?900:500);
  if(resultShown)return;resultShown=true;
@@ -2469,7 +2472,7 @@ function showResult(win){unlockPtr();jingle(win);burnerAud(false);setTimeout(()=
  dEv('play',1);if(win)dEv('win',1);if(TEAMMODE()?win:place<=2)dEv('top2',1);if(settings.diff==='hard'||settings.diff==='hell')dEv('hard',1);dEv('surv',matchTime,true);
  SAVE.coins+=total;const st=typeStat(settings.type);st.games++;if(win)st.wins++;st.kills+=player.kills;saveGame();
  $('rCoins').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<div class="rc"><span>${p[0]}</span><b>+${p[1]}</b></div>`).join('')+(mul!==1?`<div class="rc"><span>${tr('rate')}</span><b>×${mul}</b></div>`:'')+`<div class="rc tot"><span>${tr('coinsEarned')}</span><b>🪙 +${total}</b></div><div class="rc"><span>${tr('coinsHeld')}</span><b>🪙 ${SAVE.coins}</b></div>`;
- const can=affordableHint(),dn=dailyClaimable();$('rHint').textContent=(dn?'📅 받을 미션 보상 '+dn+'개! ':'')+(can?'🎁 '+can+' 해금 가능! 격납고로 가보세요':'');
+ const can=affordableHint(),dn=dailyClaimable();$('rHint').textContent=(dn?tr('missionHint',{count:dn}):'')+(can?tr('unlockHint',{items:can}):'');
  $('result').classList.remove('hidden');$('touch').classList.add('hidden');
 }
 function openMenu(){burnerAud(false);setMusic('menu');setTimeout(()=>{const tb=$('tutBtn');if(tb)tb.textContent=SAVE.tutDone?'🎓 혼자 연습 비행 다시 하기':'🎓 처음이라면 여기부터! 1분 연습 비행 (+100코인)';},0);if(TUT.on){TUT.on=false;$('tutBox').classList.add('hidden');Object.assign(settings,TUT.saved||{});}
@@ -2489,7 +2492,7 @@ function setKeyhint(show){const k=$('keyhint');if(!k)return;k.classList.toggle('
 $('khBtn').onclick=e=>{e.stopPropagation();setKeyhint(true);clearTimeout(window.__khT);window.__khT=setTimeout(()=>setKeyhint(false),9000);};
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(state==='play'){setPause(!paused);e.preventDefault();}}if(e.code==='KeyH'&&state==='play'){const k=$('keyhint');setKeyhint(k.classList.contains('min'));}});
 function askBuy(name,price,cb){if(SAVE.coins<price){$('buyTxt').innerHTML=`<b>${name}</b><br>🪙 ${price} 필요해요<br><small>지금 ${SAVE.coins}개 · ${price-SAVE.coins}개 더 모아오세요</small>`;$('buyYes').style.display='none';}else{$('buyTxt').innerHTML=`<b>${name}</b> 해금할까요?<br>🪙 ${price} → 남는 코인 ${SAVE.coins-price}`;$('buyYes').style.display='';}buyCb=()=>{SAVE.coins-=price;cb();saveGame();menuSync();};$('buyModal').classList.remove('hidden');}
-function affordableHint(){const c=[];Object.entries(PRICE.type).forEach(([k,p])=>{if(!SAVE.types.includes(k)&&SAVE.coins>=p)c.push(TYPES[k].name);});Object.entries(PRICE.pal).forEach(([k,p])=>{if(!SAVE.pals.includes(k)&&SAVE.coins>=p)c.push(palById(k).name+' 색');});return c.slice(0,2).join(', ');}
+function affordableHint(){const c=[];Object.entries(PRICE.type).forEach(([k,p])=>{if(!SAVE.types.includes(k)&&SAVE.coins>=p)c.push(TYPES[k].name);});Object.entries(PRICE.pal).forEach(([k,p])=>{if(!SAVE.pals.includes(k)&&SAVE.coins>=p)c.push(uiLanguage==='en'?BalloonI18n.entityName(uiLanguage,'palette',k,palById(k).name)+' paint':palById(k).name+' 색');});return c.slice(0,2).join(', ');}
 let menuSync=()=>{};
 (function(){
  const ts=$('typeSel'),ps=$('palSel'),es=$('embSel'),ds=$('diffSel');
@@ -2603,14 +2606,14 @@ localizeEntityNames('difficulty',Object.fromEntries(DIFFS.map(d=>[d.id,d])));
 function lbRender(){lbAud();
  const k=settings.pilot,P=PILOTS[k]||PILOTS.ruby,own=pOwn(k),th=THUMBS[P.model],H=homeOf(k),SK=PSKILL[k]||{},ks=PKEYS();
  $('lbCoin').textContent=SAVE.coins;
- $('lbPilot').innerHTML=`<div class="row"><div class="av">${th?`<img src="${th}">`:P.emoji}</div><div><div class="nm">${P.emoji} ${P.name}${own?'':' 🔒'}</div><div class="ds">${P.desc}</div>${H?`<div class="hm">🏠 고향 · ${H.name}</div>`:''}</div></div>
+ $('lbPilot').innerHTML=`<div class="row"><div class="av">${th?`<img src="${th}">`:P.emoji}</div><div><div class="nm">${P.emoji} ${P.name}${own?'':' 🔒'}</div><div class="ds">${P.desc}</div>${H?`<div class="hm">🏠 ${tr('home')} · ${H.name}</div>`:''}</div></div>
   ${P.dream?`<div class="dream">💭 ${P.dream}</div>`:''}<div class="ab">✨ ${P.passive}<br>🙋 ${tr('pilotSkillKey')} · ${SK.icon||''} ${SK.name||''}</div>
   ${own?'':`<button class="lbBuy" id="lbBuyP">🔓 ${P.name} 해금하기 · 🪙 ${P.price}</button>`}
-  <div class="lbArrows"><button id="lbPPrev">◀</button><div class="mid">조종사 ${ks.indexOf(k)+1} / ${ks.length}</div><button id="lbPNext">▶</button></div>`;
+  <div class="lbArrows"><button id="lbPPrev">◀</button><div class="mid">${tr('pilots')} ${ks.indexOf(k)+1} / ${ks.length}</div><button id="lbPNext">▶</button></div>`;
  $('lbPPrev').onclick=()=>lbCycleP(-1);$('lbPNext').onclick=()=>lbCycleP(1);
  {const bb=$('lbBuyP');if(bb)bb.onclick=()=>askBuy('조종사 '+P.name,P.price,()=>{SAVE.pilots.push(k);settings.pilot=k;LB.lastOwned=k;setTimeout(lbRender,30);});}
  const T=TYPES[settings.type],V=selVar(settings.type),lv=(SAVE.lv||{})[settings.type]||1,tOwn=SAVE.types.includes(settings.type)&&(SAVE.vars||[]).includes(V.id);
- $('lbBalloon').innerHTML=`<div class="t">🎈 ${V.name}${tOwn?'':' 🔒'} <span class="k">· ${T.name} Lv.${lv}</span></div><div class="k">${T.skillIcon} ${T.skillName} · ${T.ultIcon||'💥'} ${T.ultName||'필살기'}</div><div class="lbArrows"><button id="lbBPrev">◀</button><div class="mid">열기구 바꾸기</div><button id="lbBNext">▶</button></div>`;
+ $('lbBalloon').innerHTML=`<div class="t">🎈 ${V.name}${tOwn?'':' 🔒'} <span class="k">· ${T.name} Lv.${lv}</span></div><div class="k">${T.skillIcon} ${BalloonI18n.entityName(uiLanguage,'skill',T.skill,T.skillName)} · ${T.ultIcon||'💥'} ${BalloonI18n.entityName(uiLanguage,'ultimate',T.ult,T.ultName||tr('ultimate'))}</div><div class="lbArrows"><button id="lbBPrev">◀</button><div class="mid">${uiLanguage==='en'?'Change Balloon':'열기구 바꾸기'}</div><button id="lbBNext">▶</button></div>`;
  $('lbBPrev').onclick=()=>lbCycleB(-1);$('lbBNext').onclick=()=>lbCycleB(1);
  const mp=settings.map==='random'?tr('randomMap'):MAPS[settings.map].name;
  $('lbSum').innerHTML=`<b>${MODES[settings.mode].name}</b>${settings.mode==='boss'?'':' · '+settings.size+(uiLanguage==='en'?' players':'인')} · ${mp} · ${(DIFFS.find(d=>d.id===settings.diff)||{}).name||''}<br><small style="color:#8a6ab0">${(uiLanguage==='en'?englishLore:LORE)[settings.mode]||''} · ${uiLanguage==='en'?'Tap to change':'눌러서 바꾸기'}</small>`;
@@ -2627,7 +2630,7 @@ $('lbTut').onclick=()=>{if(!pOwn(settings.pilot)){settings.pilot=LB.lastOwned;bu
 // greet
 function lbGreet(quiet){if(!preview||state!=='menu')return;const P=PILOTS[settings.pilot]||PILOTS.ruby;const W=preview.wander;
  if(W){W.mode='jump';W.t=.9;W.jt=0;}try{emote(preview,['💕','✨','😊','🎈'][Math.floor(Math.random()*4)],1.4);}catch(e){}
- const L=P.lines||['안녕!'];const say=$('lbSay');say.textContent=L[Math.floor(Math.random()*L.length)];say.classList.add('on');LB.sayT=2.6;if(!quiet)try{sfx('pop');}catch(e){}}
+ const L=uiLanguage==='en'?['Ready to take flight!','See you in the skies!','The sky awaits!']:(P.lines||['안녕!']);const say=$('lbSay');say.textContent=L[Math.floor(Math.random()*L.length)];say.classList.add('on');LB.sayT=2.6;if(!quiet)try{sfx('pop');}catch(e){}}
 // drag orbit + tap
 {const cv=renderer.domElement;let d=null;
  cv.addEventListener('pointerdown',e=>{if(state!=='menu')return;d={x:e.clientX,y:e.clientY,m:0};LB.drag=true;});
@@ -2786,11 +2789,11 @@ function cxRender(){document.querySelectorAll('.cxTab').forEach(b=>b.classList.t
   L.querySelectorAll('.cxIt').forEach(el=>el.onclick=()=>{CX.sel=el.dataset.id;const [k,v]=CX.sel.split('|');const c=cards.find(x=>x.dataset.k===k&&x.dataset.v===v);if(c)c.click();cxRender();});
   if(!CX.sel){D.innerHTML='';return;}const [k,v]=CX.sel.split('|'),T=TYPES[k],V=VARIANTS[k].find(x=>x.id===v),st=typeStat(k),lv=(SAVE.lv||{})[k]||1,ts=(typeof TSTAT!=='undefined'&&TSTAT[k])||null;
   const o=SAVE.types.includes(k)&&(SAVE.vars||[]).includes(V.id);
-  D.innerHTML=`<h2>🎈 ${V.name}</h2><div class="ttl">${T.name} ${VARIANTS[k].indexOf(V)+1}호 · Lv.${lv} · 등급 ${(GRADE[k]||['?'])[0]}</div>
-   <div class="bio">🎈 ${V.perk}<br>⭐ ${T.passive}<br>${T.desc||''}</div>
-   🔫 <b>무기</b> · ${T.loadout}<br>🌀 <b>스킬</b> · ${T.skillIcon} ${T.skillName}<br>💥 <b>필살기</b> · ${T.ultIcon||''} ${T.ultName||''}
-   <div class="cxRec"><div><b>${st.games}</b>출전</div><div><b>${st.wins}</b>승리</div><div><b>${st.games?Math.round(st.wins/st.games*100):0}%</b>승률</div><div><b>${st.kills}</b>격추</div></div>
-   <div class="cxBtns">${o?'<button class="pri" id="cxBClose">✅ 이 기체로 출전</button>':`<button class="pri" id="cxBGo">🔓 격납고에서 해금하기</button>`}</div>`;
+  D.innerHTML=`<h2>🎈 ${V.name}</h2><div class="ttl">${tr('codexNumber',{type:T.name,number:VARIANTS[k].indexOf(V)+1,level:lv,grade:BalloonI18n.entityName(uiLanguage,'grade',k,(GRADE[k]||['?'])[0])})}</div>
+   <div class="bio">🎈 ${BalloonI18n.entityName(uiLanguage,'variantPerk',V.id,V.perk)}<br>⭐ ${BalloonI18n.entityName(uiLanguage,'typeTrait',k,T.passive)}<br>${BalloonI18n.entityName(uiLanguage,'typeDesc',k,T.desc||'')}</div>
+   🔫 <b>${tr('weapon')}</b> · ${BalloonI18n.entityName(uiLanguage,'typeLoadout',k,T.loadout)}<br>🌀 <b>${tr('skill')}</b> · ${T.skillIcon} ${BalloonI18n.entityName(uiLanguage,'skill',T.skill,T.skillName)}<br>💥 <b>${tr('ultimate')}</b> · ${T.ultIcon||''} ${BalloonI18n.entityName(uiLanguage,'ultimate',T.ult,T.ultName||'')}
+   <div class="cxRec"><div><b>${st.games}</b>${tr('played')}</div><div><b>${st.wins}</b>${tr('wins')}</div><div><b>${st.games?Math.round(st.wins/st.games*100):0}%</b>${tr('winRate')}</div><div><b>${st.kills}</b>${tr('kills')}</div></div>
+   <div class="cxBtns">${o?`<button class="pri" id="cxBClose">${tr('chooseBalloon')}</button>`:`<button class="pri" id="cxBGo">${tr('unlockHangar')}</button>`}</div>`;
   {const b=$('cxBClose');if(b)b.onclick=cxClose;}{const b=$('cxBGo');if(b)b.onclick=()=>{cxClose();openSheet('hangar');};}
  }}
 document.querySelectorAll('.cxTab').forEach(b=>b.onclick=()=>{CX.tab=b.dataset.t;CX.sel=CX.tab==='p'?settings.pilot:null;cxRender();});
@@ -2970,7 +2973,7 @@ function netStartMatch(m){
   if(TEAM){b.team=(p.team===me.team)?0:1;}else if(BOSSM)b.team=0;else b.team=1;}
  player.team=0;NET.warn=[];
  if(BOSSM){for(const n of m.npcs||[])netSpawnNpc(n);setMusic('boss');}
- if(TEAM||BOSSM){for(const k of ['teamRing','teamTag'])if(player[k]){player.mesh.remove(player[k]);player[k]=null;}setupTeams(true);if(BOSSM){const bn=$('teamBanner');if(bn)bn.innerHTML=`<small>🌐 온라인 협동 보스전</small><b>우리 편 <span>🔵 ${m.players.length}명</span> vs 👑 보스!</b><em>빨간 경고 원을 피하고 다 같이 집중 공격!</em>`;}}
+ if(TEAM||BOSSM){for(const k of ['teamRing','teamTag'])if(player[k]){player.mesh.remove(player[k]);player[k]=null;}setupTeams(true);if(BOSSM){const bn=$('teamBanner');if(bn)bn.innerHTML=`<small>${uiLanguage==='en'?'🌐 Online Co-op Boss Battle':'🌐 온라인 협동 보스전'}</small><b>${uiLanguage==='en'?'Our Team':'우리 편'} <span>🔵 ${m.players.length}${uiLanguage==='en'?' players':'명'}</span> vs ${uiLanguage==='en'?'👑 Boss!':'👑 보스!'}</b><em>${uiLanguage==='en'?'Dodge red warning circles and focus your fire':'빨간 경고 원을 피하고 다 같이 집중 공격!'}</em>`;}}
  if(TEAM){const n0=balloons.filter(b=>b.team===0).length,n1=balloons.length-n0;const bn=$('teamBanner');if(bn&&bn.querySelector('small'))bn.querySelector('small').textContent=`🌐 온라인 팀전 ${n0} vs ${n1}`;}
  else setupTeams(false);
  crateT=1e9;for(const c of CRATES.splice(0))scene.remove(c.g);
@@ -3024,8 +3027,8 @@ function netPuppets(){if(!NET.on)return;const rt=performance.now()-110;
 {const _up=usePilot;usePilot=function(b,target){const before=b.pskT||0;const r=_up.apply(this,arguments);if(NET.on&&b===player&&(b.pskT||0)>before)netSend({t:'ev',k:'pilot'});return r;};}
 {const _sm=spawnMine;spawnMine=function(owner,pos){const r=_sm.apply(this,arguments);if(NET.on&&owner===player&&!NET.replay)netSend({t:'ev',k:'mine',p:[+pos.x.toFixed(1),+pos.y.toFixed(1),+pos.z.toFixed(1)]});return r;};}
 {const _om=openMenu;openMenu=function(){const wasNet=NET.on;NET.on=false;NET.lockT=0;const pe=$('netPing');if(pe)pe.classList.add('hidden');const r=_om.apply(this,arguments);if(wasNet&&NET.ws&&NET.room){setTimeout(()=>netPanel(true),400);}return r;};}
-{const _sr=showResult;showResult=function(win){const r=_sr.apply(this,arguments);if(NET.on&&NET.endMsg&&NET.endMsg.mode==='boss'){const st=NET.endMsg.stats&&NET.endMsg.stats[NET.id];if(st){const rs=$('rStats');if(rs&&!rs.innerHTML.includes('보스에 준 피해'))rs.innerHTML+=`<br>🐉 내가 보스에 준 피해 <b>${st.bossDmg}</b>`;}}if(NET.on){const ab=$('againBtn');if(ab){ab.dataset.net='1';ab.textContent='🌐 방으로 돌아가기';}}else{const ab=$('againBtn');if(ab&&ab.dataset.net){delete ab.dataset.net;ab.textContent='다시 하기';}}return r;};}
-{const ab=$('againBtn');if(ab){const _cl=ab.onclick;ab.onclick=function(e){if(ab.dataset.net){delete ab.dataset.net;ab.textContent='다시 하기';openMenu();return;}return _cl&&_cl.call(this,e);};}}
+{const _sr=showResult;showResult=function(win){const r=_sr.apply(this,arguments);if(NET.on&&NET.endMsg&&NET.endMsg.mode==='boss'){const st=NET.endMsg.stats&&NET.endMsg.stats[NET.id];if(st){const rs=$('rStats');if(rs&&!rs.innerHTML.includes('보스에 준 피해'))rs.innerHTML+=`<br>🐉 내가 보스에 준 피해 <b>${st.bossDmg}</b>`;}}if(NET.on){const ab=$('againBtn');if(ab){ab.dataset.net='1';ab.textContent=tr('returnRoom');}}else{const ab=$('againBtn');if(ab&&ab.dataset.net){delete ab.dataset.net;ab.textContent=tr('playAgain');}}return r;};}
+{const ab=$('againBtn');if(ab){const _cl=ab.onclick;ab.onclick=function(e){if(ab.dataset.net){delete ab.dataset.net;ab.textContent=tr('playAgain');openMenu();return;}return _cl&&_cl.call(this,e);};}}
 // ---------- UI ----------
 function netStatus(t,k){const el=$('netStat');if(el){el.textContent=t;el.className='nst '+(k||'');}}
 function netToast(t){netStatus('⚠️ '+t,'err');feed('⚠️ '+t);}
