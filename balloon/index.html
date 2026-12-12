@@ -485,19 +485,19 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
   <div id="reticle" class="hidden"><div id="rtDist"></div></div>
   <div id="pcard" class="panel">
     <div id="pname">나</div>
-    <div class="bar"><span>풍선</span><div class="track"><div id="envBar" class="fill"></div></div><b id="envTxt">100</b></div>
-    <div class="bar"><span>바구니</span><div class="track"><div id="bkBar" class="fill bk"></div></div><b id="bkTxt">100</b></div>
+    <div class="bar"><span data-l10n="hudEnvelope">풍선</span><div class="track"><div id="envBar" class="fill"></div></div><b id="envTxt">100</b></div>
+    <div class="bar"><span data-l10n="hudBasket">바구니</span><div class="track"><div id="bkBar" class="fill bk"></div></div><b id="bkTxt">100</b></div>
     <div id="parts" style="font-size:12px;color:#d9482b;min-height:0"></div>
-    <div class="row"><span>고도</span><b id="altTxt" style="font-weight:normal">0m</b><span id="vsTxt"></span><span id="kills" style="margin-left:auto">격추 0</span></div>
+    <div class="row"><span data-l10n="hudAltitude">고도</span><b id="altTxt" style="font-weight:normal">0m</b><span id="vsTxt"></span><span id="kills" style="margin-left:auto">격추 0</span></div>
   </div>
   <div id="wind" class="panel">
     <div id="windArrow">⬆</div>
     <div><div id="windLayer">중층 바람</div><div id="windSpd">0 m/s</div></div>
     <div id="timer">00:00</div>
     <div class="evbox"><div id="zoneTxt">☠️</div><div id="wxTxt">☀️ 맑음</div></div>
-    <button id="pauseBtn" title="일시정지 (Esc / P)">⏸</button>
+    <button id="pauseBtn" data-l10n-title="pauseTitle" title="일시정지 (Esc / P)">⏸</button>
   </div>
-  <button id="khBtn">⌨️ 조작키 (H)</button>
+  <button id="khBtn" data-l10n="hudKeyHelp">⌨️ 조작키 (H)</button>
   <div id="enemies" class="panel"></div>
   <div id="alt" class="panel"></div>
   <div id="fheat" title="버너 열"><div></div><span>🔥</span></div>
@@ -507,9 +507,9 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
   <div id="focusHint" class="hidden">🖱️ 게임 화면을 한 번 클릭해 주세요<br><small>키보드 조작이 게임에 전달되지 않고 있어요</small></div>
   <div id="weapons"></div>
   <div id="pcut"></div>
-  <div id="ultBar"><div class="ub-l">💥 필살기</div><div class="ub-track"><div class="ub-fill"></div></div><div class="ub-r">0%</div></div>
+  <div id="ultBar"><div class="ub-l" data-l10n="hudUltimate">💥 필살기</div><div class="ub-track"><div class="ub-fill"></div></div><div class="ub-r">0%</div></div>
   <div id="ucut"></div>
-  <div id="bossBar" class="hidden"><b>👑 폭풍의 대왕</b><div class="bb-t"><div class="bb-f"></div></div><span id="bossPct">100%</span></div>
+  <div id="bossBar" class="hidden"><b data-l10n="bossName">👑 폭풍의 대왕</b><div class="bb-t"><div class="bb-f"></div></div><span id="bossPct">100%</span></div>
   <div id="tutBox" class="hidden"><div id="tutStep"></div><div id="tutMsg"></div><div id="tutDots"></div><button id="tutSkip">연습 그만하기 ✕</button></div>
   <div id="simProg" class="hidden"></div>
   <div id="teamBox"><span class="tb-me">🔵 우리 팀</span><b id="tbBlue">0</b><span class="tb-vs">:</span><b id="tbRed">0</b><span class="tb-foe">상대 🔴</span></div>
@@ -519,17 +519,17 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
   <div id="crArrow" class="earrow" style="display:none"><div class="tri" style="border-bottom-color:#ffcf3a"></div><div class="d">🎁</div></div><div id="crLbl" style="display:none"></div>
   <canvas id="radar" width="200" height="200"></canvas>
   <div id="keyhint" class="panel">
-    <div class="kk" data-k="KeyQ"><b>Q</b><small>타겟</small></div>
-    <div class="kk" data-k="KeyW"><b>W ▲</b><small>전진</small></div>
-    <div class="kk" data-k="KeyE"><b>E</b><small>스킬</small></div>
-    <div class="kk" data-k="KeyA"><b>◀ A</b><small>왼쪽</small></div>
-    <div class="kk" data-k="KeyS"><b>S ▼</b><small>후진</small></div>
-    <div class="kk" data-k="KeyD"><b>D ▶</b><small>오른쪽</small></div>
-    <div class="kk wide" data-k="Space"><b>Space</b><small>버너 · 상승</small></div>
-    <div class="kk" data-k="ShiftLeft"><b>Shift</b><small>하강</small></div>
-    <div class="kk" data-k="KeyJ"><b>J</b><small>기본 공격</small></div>
-    <div class="kk" data-k="KeyK"><b>K</b><small>스킬</small></div>
-    <div class="kk" data-k="KeyL"><b>L</b><small>필살기</small></div>
+    <div class="kk" data-k="KeyQ"><b>Q</b><small data-l10n="target">타겟</small></div>
+    <div class="kk" data-k="KeyW"><b>W ▲</b><small data-l10n="forward">전진</small></div>
+    <div class="kk" data-k="KeyE"><b>E</b><small data-l10n="skill">스킬</small></div>
+    <div class="kk" data-k="KeyA"><b>◀ A</b><small data-l10n="left">왼쪽</small></div>
+    <div class="kk" data-k="KeyS"><b>S ▼</b><small data-l10n="backward">후진</small></div>
+    <div class="kk" data-k="KeyD"><b>D ▶</b><small data-l10n="right">오른쪽</small></div>
+    <div class="kk wide" data-k="Space"><b>Space</b><small data-l10n="burnerRise">버너 · 상승</small></div>
+    <div class="kk" data-k="ShiftLeft"><b>Shift</b><small data-l10n="descend">하강</small></div>
+    <div class="kk" data-k="KeyJ"><b>J</b><small data-l10n="primaryFire">기본 공격</small></div>
+    <div class="kk" data-k="KeyK"><b>K</b><small data-l10n="skill">스킬</small></div>
+    <div class="kk" data-k="KeyL"><b>L</b><small data-l10n="ultimate">필살기</small></div>
     
   </div>
 </div>
@@ -537,7 +537,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <div id="menu">
   <h1>🎈 열기구 배틀</h1>
   <div class="sub">시제품 v3.8 · 귀여운 열기구, 치열한 공중전</div>
-  <div id="audRow" style="display:flex;gap:6px;margin:6px 0"><button class="aMus chip" onclick="toggleAud('m')">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')">🔔 효과음 켜짐</button></div>
+  <div id="audRow" style="display:flex;gap:6px;margin:6px 0"><button class="aMus chip" onclick="toggleAud('m')" data-l10n="musicOn">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')" data-l10n="sfxOn">🔔 효과음 켜짐</button></div>
   <div id="coinBar">🪙 <b id="coinTxt">0</b> <small><span id="cloudTxt">💾 이 기기에 저장</span><br>판마다 코인으로 해금·강화</small></div>
   <div id="mnav"><button data-t="secDaily">📅 미션</button><button data-t="secHangar">🏠 격납고</button><button data-t="secPilot">🧑‍✈️ 조종사</button><button data-t="secDeco">🎨 꾸미기</button><button data-t="secMap">🗺️ 맵</button><button data-t="startBtn">▶ 시작</button></div>
   <h3 id="secDaily">📅 일일 미션 <small id="dailyLeft" style="font-size:12px;color:#8a84a8"></small></h3>
@@ -577,54 +577,54 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 
 
 <div id="lobby" class="hidden">
- <div id="lbTop"><div id="lbLogo" class="lbc" onclick="if(location.hostname.indexOf('claude')<0)location.href='/'" style="cursor:pointer"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit">열기구 배틀</span><small>☁️ 하늘의 대축제 · v3.9</small></div></div>
-  <div id="lbRight"><span class="lbPill">🪙 <b id="lbCoin">0</b></span><button class="lbIco" id="lbSave">💾 저장 이전</button><button class="lbIco" id="lbStory">📖 이야기</button><button class="lbIco" id="lbMus" onclick="toggleAud('m');lbAud()">🎵</button><button class="lbIco" id="lbSfx" onclick="toggleAud('s');lbAud()">🔔</button></div></div>
+ <div id="lbTop"><div id="lbLogo" class="lbc" onclick="if(location.hostname.indexOf('claude')<0)location.href='/'" style="cursor:pointer"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit" data-l10n="title">열기구 배틀</span><small data-l10n="subtitle">☁️ 하늘의 대축제 · v3.9</small></div></div>
+  <div id="lbRight"><span class="lbPill">🪙 <b id="lbCoin">0</b></span><button class="lbIco" id="lbSave" data-l10n="save">💾 저장 이전</button><button class="lbIco" id="lbStory" data-l10n="story">📖 이야기</button><button class="lbIco" id="lbSettings" type="button" data-l10n-title="settings">⚙️</button><button class="lbIco" id="lbMus" onclick="toggleAud('m');lbAud()">🎵</button><button class="lbIco" id="lbSfx" onclick="toggleAud('s');lbAud()">🔔</button></div></div>
  <div id="lbPilot" class="lbc"></div>
  <div id="lbBalloon" class="lbc"></div>
  <div id="lbSide">
-  <button data-g="daily"><span>📅</span>미션</button>
-  <button data-g="hangar"><span>🏠</span>격납고</button>
-  <button id="lbCodexB"><span>📚</span>도감</button>
-  <button id="lbMapB"><span>🗺️</span>세계 지도</button>
-  <button data-g="pilot"><span>🧑‍✈️</span>조종사</button>
-  <button data-g="deco"><span>🎨</span>꾸미기</button>
-  <button data-g="battle"><span>⚔️</span>대전 설정</button>
-  <button id="lbTut"><span>🎓</span>연습 비행</button>
-  <button data-g="help"><span>🎮</span>조작법</button>
+  <button data-g="daily"><span>📅</span><i data-l10n="missions" style="font-style:normal">미션</i></button>
+  <button data-g="hangar"><span>🏠</span><i data-l10n="hangar" style="font-style:normal">격납고</i></button>
+  <button id="lbCodexB"><span>📚</span><i data-l10n="codex" style="font-style:normal">도감</i></button>
+  <button id="lbMapB"><span>🗺️</span><i data-l10n="worldMap" style="font-style:normal">세계 지도</i></button>
+  <button data-g="pilot"><span>🧑‍✈️</span><i data-l10n="pilots" style="font-style:normal">조종사</i></button>
+  <button data-g="deco"><span>🎨</span><i data-l10n="customize" style="font-style:normal">꾸미기</i></button>
+  <button data-g="battle"><span>⚔️</span><i data-l10n="battleSettings" style="font-style:normal">대전 설정</i></button>
+  <button id="lbTut"><span>🎓</span><i data-l10n="practice" style="font-style:normal">연습 비행</i></button>
+  <button data-g="help"><span>🎮</span><i data-l10n="controls" style="font-style:normal">조작법</i></button>
  </div>
- <div id="lbGo"><div id="lbSum" class="lbc"></div><button id="lbNetB">🌐 온라인 대전 <small style="font-size:.7em;opacity:.85">BETA</small></button><button id="lbStart">⚔️ 전투 시작!</button></div>
- <div id="lbHint">👆 조종사를 눌러 인사해 보세요 · 화면을 끌면 둘러볼 수 있어요</div>
+ <div id="lbGo"><div id="lbSum" class="lbc"></div><button id="lbNetB"><span data-l10n="online">🌐 온라인 대전</span> <small style="font-size:.7em;opacity:.85">BETA</small></button><button id="lbStart" data-l10n="start">⚔️ 전투 시작!</button></div>
+ <div id="lbHint" data-l10n="lobbyHint">👆 조종사를 눌러 인사해 보세요 · 화면을 끌면 둘러볼 수 있어요</div>
  <div id="lbSay"></div>
 </div>
 <div id="shBack"></div>
 <div id="bossIntro"><div class="bi"><b>👑 폭풍의 대왕</b><small>하늘을 집어삼키는 거대 비행선이 나타났어요!</small></div></div>
-<div id="netPanel" class="hidden"><div class="nbox lbc"><div class="nhead"><b>🌐 온라인 대전 · 최대 8명</b><button id="netClose">✕</button></div><div id="netStat" class="nst"></div><div id="netBody"></div></div></div>
+<div id="netPanel" class="hidden"><div class="nbox lbc"><div class="nhead"><b data-l10n="netHeader">🌐 온라인 대전 · 최대 8명</b><button id="netClose">✕</button></div><div id="netStat" class="nst"></div><div id="netBody"></div></div></div>
 <div id="netCd" class="hidden">3</div><div id="netPing" class="hidden">📶</div>
 <div id="boot"><div class="bl">🎈</div><h1>열기구 배틀</h1><div class="bar"><i id="bootBar"></i></div><small id="bootTxt">격납고 문을 여는 중…</small></div>
-<button id="hgBack" class="hidden">🏠 격납고로 돌아가기</button>
-<div id="codex" class="lbc hidden"><div class="cxHead"><b>📚 도감</b><button class="cxTab on" data-t="p">🧑‍✈️ 조종사</button><button class="cxTab" data-t="b">🎈 열기구</button><button class="cxX" id="cxClose">✕</button></div><div class="cxBody"><div class="cxList" id="cxList"></div><div class="cxDet" id="cxDet"></div></div></div>
-<div id="wmap" class="hidden"><div id="wmBox"><div class="wmT">🗺️ 하늘 세계 지도<small>구름 위 여덟 지역 · 지역을 눌러보세요</small></div><button class="cxX" id="wmClose">✕</button><svg id="wmSvg" viewBox="0 0 1100 680" preserveAspectRatio="xMidYMid slice"></svg><div id="wmInfo" class="lbc hidden"></div></div></div>
-<div id="story" class="hidden"><div class="sbox panel lbc"><div id="sBody"></div><div class="sdots" id="sDots"></div><div class="sbtn"><button id="sSkip">건너뛰기</button><button id="sNext">다음 ▶</button></div></div></div>
+<button id="hgBack" class="hidden" data-l10n="hangarBack">🏠 격납고로 돌아가기</button>
+<div id="codex" class="lbc hidden"><div class="cxHead"><b data-l10n="codex">도감</b><button class="cxTab on" data-t="p" data-l10n="pilots">조종사</button><button class="cxTab" data-t="b" data-l10n="balloons">열기구</button><button class="cxX" id="cxClose">✕</button></div><div class="cxBody"><div class="cxList" id="cxList"></div><div class="cxDet" id="cxDet"></div></div></div>
+<div id="wmap" class="hidden"><div id="wmBox"><div class="wmT"><span data-l10n="mapHeading">🗺️ 하늘 세계 지도</span><small data-l10n="mapSub">구름 위 여덟 지역 · 지역을 눌러보세요</small></div><button class="cxX" id="wmClose">✕</button><svg id="wmSvg" viewBox="0 0 1100 680" preserveAspectRatio="xMidYMid slice"></svg><div id="wmInfo" class="lbc hidden"></div></div></div>
+<div id="story" class="hidden"><div class="sbox panel lbc"><div id="sBody"></div><div class="sdots" id="sDots"></div><div class="sbtn"><button id="sSkip" data-l10n="skip">건너뛰기</button><button id="sNext" data-l10n="next">다음 ▶</button></div></div></div>
 <div id="buyModal" class="hidden"><div class="box panel"><div id="buyTxt"></div><button class="big" id="buyYes">구매하기</button><button class="big alt" id="buyNo">취소</button></div></div>
 <div id="simRes" class="hidden"></div>
 <div id="tutEnd" class="hidden"></div>
 <div id="rotHint"><div class="ph">📱</div><div>휴대폰을 <b>가로로</b> 돌려주세요!</div><div style="font-size:14px;font-weight:600;opacity:.85">가로 화면에서 조작이 훨씬 편해요</div><button id="rotOk">세로로 그냥 할래요</button></div>
-<div id="pauseOv" class="hidden"><div class="pbox"><h2>⏸ 일시정지</h2><p>잠깐 쉬어가요. 적들도 멈춰 있어요.</p>
-<button class="big" id="pResume">▶ 계속하기</button><button class="big alt" id="pRestart">🔄 처음부터 다시</button><button class="big alt" id="pQuit">🏠 격납고로 나가기</button><div style="display:flex;gap:6px;justify-content:center;margin-top:8px"><button class="aMus chip" onclick="toggleAud('m')">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')">🔔 효과음 켜짐</button></div><small>나가면 이번 판 보상은 없어요</small></div></div>
+<div id="pauseOv" class="hidden"><div class="pbox"><h2 data-l10n="pause">⏸ 일시정지</h2><p data-l10n="pauseHint">잠깐 쉬어가요. 적들도 멈춰 있어요.</p>
+<button class="big" id="pResume" data-l10n="resume">▶ 계속하기</button><button class="big alt" id="pRestart" data-l10n="restart">🔄 처음부터 다시</button><button class="big alt" id="pQuit" data-l10n="quitHangar">🏠 격납고로 나가기</button><div style="display:flex;gap:6px;justify-content:center;margin-top:8px"><button class="aMus chip" onclick="toggleAud('m')" data-l10n="musicOn">🎵 음악 켜짐</button><button class="aSfx chip" onclick="toggleAud('s')" data-l10n="sfxOn">🔔 효과음 켜짐</button></div><small data-l10n="quitWarning">나가면 이번 판 보상은 없어요</small></div></div>
 <div id="result" class="hidden">
   <div class="box panel">
     <div id="rTitle">승리!</div>
     <div id="rStats"></div><div id="rCoins"></div><div id="rHint"></div>
-    <button class="big" id="againBtn">다시 하기</button>
+    <button class="big" id="againBtn" data-l10n="playAgain">다시 하기</button>
     <div class="sw" id="rDiff" style="justify-content:center;margin-top:12px"></div>
-    <button class="big alt" id="menuBtn">🏠 격납고 가기</button>
+    <button class="big alt" id="menuBtn" data-l10n="goHangar">🏠 격납고 가기</button>
   </div>
 </div>
 
 <div id="touch" class="hidden">
   <div id="joy"><div id="knob"></div></div>
   <div class="tb" data-act="up" style="left:20px;bottom:160px;width:56px;height:56px;font-size:20px">▲<small>상승</small></div>
-  <div class="tb" data-act="down" style="left:84px;bottom:160px;width:56px;height:56px;font-size:20px">▼<small>하강</small></div>
+  <div class="tb" data-act="down" style="left:84px;bottom:160px;width:56px;height:56px;font-size:20px">▼<small data-l10n="descend">하강</small></div>
   <div class="tb" data-act="fire" id="tb_cannon" style="right:16px;bottom:28px;width:92px;height:92px;font-size:34px;background:rgba(255,138,61,.88)"><div class="cdv"></div>💣</div>
   <div class="tb" data-act="skill" id="tb_skill" style="right:88px;bottom:206px;width:56px;height:56px;font-size:20px"><div class="cdv"></div>E</div>
   <div class="tb" data-act="elec" id="tb_elec" style="display:none;right:20px;bottom:134px;width:60px;height:60px;font-size:22px"><div class="cdv"></div>⚡</div>
@@ -638,7 +638,10 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
+<script src="balloon-i18n.js"></script>
+<script src="fortress-rules.js"></script>
 <script src="assets/hangar.js"></script>
+<script src="assets/landmarks.js"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -711,20 +714,50 @@ const DIFFS=[
  {id:'hell',name:'💀 지옥',desc:'쉴 틈 없이 몰아쳐요. 각오하세요',err:2,reload:1,react:1.4,dmg:1.25,grace:0}];
 const settings={type:'cannon',pal:'ruby',emb:'crown',diff:'normal',pilot:'ruby',map:'sky',mode:'ffa',size:4};
 const MODES={ffa:{name:'🎯 개인전',desc:'모두가 적! 마지막까지 살아남으면 1위'},team:{name:'🤝 팀전',desc:'파란 팀(우리) vs 빨간 팀 · 상대 팀을 전멸시키면 승리'},boss:{name:'🐉 보스전',desc:'우리 팀 4명이 힘을 합쳐 거대 보스 비행선을 격추해요! (인원 선택 무시)'}};
-const LORE={ffa:'🏆 하늘의 대축제 — 최고의 비행사를 뽑는 대회',team:'🤝 지역 연합 대항전',boss:'⚔️ 폭풍의 대왕에 맞서는 연합 작전'};const SIZES=[4,6,8];const TEAMC=['#3da5ff','#ff5a6a'];
-const BOSSD={name:'👑 폭풍의 대왕',hp:3600};let boss=null;
+const LORE={ffa:'🏆 하늘의 대축제 — 최고의 비행사를 뽑는 대회',team:'🤝 지역 연합 대항전',boss:'⚔️ 폭풍의 대왕에 맞서는 연합 작전'};const englishLore={ffa:'🏆 Sky Festival — Compete for the crown',team:'🤝 Regional team battle',boss:'⚔️ Join forces against the Storm King'};
+const SIZES=[4,6,8];const TEAMC=['#3da5ff','#ff5a6a'];
+const BOSSD={get name(){return tr('bossName');},hp:3600};let boss=null;
 function spawnBoss(){setTimeout(()=>sfx('roar'),800);const a=Math.PI/4+Math.PI;const pos=new V3(Math.cos(a)*170,95,Math.sin(a)*170);
  const vs=varAvail('jammer').filter(v=>MODELS[v.model]);const v=(vs.find(x=>x.id==='alchemist')||vs[0]||varAvail('jammer')[0]).id;
  const b=new Balloon({team:1,name:BOSSD.name,typeKey:'jammer',variant:v,pal:PALETTES.find(p=>p.id==='night')||PALETTES[4],emb:'crown',isPlayer:false,pos,yaw:a+Math.PI});
- b.boss=true;b.size=3.1;b.mesh.scale.setScalar(3.1);b.maxEnv=b.env=Math.round(BOSSD.hp*(DIFF.id==='easy'?.75:DIFF.id==='hard'?1.25:DIFF.id==='hell'?1.6:1));b.mods=Object.assign({},b.mods,{dmgTaken:1});
- b.bs={t:3,phase:1,next:0,summ:0,warn:[],ang:a};balloons.push(b);boss=b;
+ b.boss=true;b.size=3.1;b.mesh.scale.setScalar(3.1);const scale=DIFF.id==='easy'?.75:DIFF.id==='hard'?1.25:DIFF.id==='hell'?1.6:.85;b.maxEnv=b.env=Math.round(BOSSD.hp*scale);b.mods=Object.assign({},b.mods,{dmgTaken:1});
+ b.bs={t:3,phase:1,next:0,summ:0,warn:[],ang:a};b.fortressState=FortressRules.create(b.maxEnv);syncFortressParts(b,b.fortressState);
+ balloons.push(b);boss=b;
  const bb=$('bossBar');bb.classList.remove('hidden');}
+const fortressParts={
+ cannon:{offset:[0,2,7],scale:[1.5,1.1,2.8],color:0xcc994b},
+ armor:{offset:[4,5,0],scale:[2,3.5,3.8],color:0x688ba1},
+ engine:{offset:[0,2,-7],scale:[1.9,1.4,2.4],color:0xd36c45},
+ core:{offset:[0,10,0],scale:[1.9,1.9,1.9],color:0x85eeff}
+};
+const fortressMaterials={};
+function syncFortressParts(b,partState,broken=[]){
+ b.fortressState=partState;
+ if(!b.fortressMeshes){
+  b.fortressMeshes={};
+  for(const [key,spec] of Object.entries(fortressParts)){
+   const mat=fortressMaterials[key]||=new THREE.MeshLambertMaterial({color:spec.color,emissive:key==='core'?0x2489a4:0});
+   const mesh=new THREE.Mesh(SPH,mat);
+   mesh.position.set(...spec.offset);mesh.scale.set(...spec.scale);b.mesh.add(mesh);b.fortressMeshes[key]=mesh;
+  }
+ }
+ for(const [key,mesh] of Object.entries(b.fortressMeshes)){
+  mesh.visible=key==='core'?partState.core:partState.parts[key]>0;
+ }
+ for(const key of broken){
+  const mesh=b.fortressMeshes[key];
+  if(!mesh)continue;
+  const p=mesh.getWorldPosition(new V3());
+  if(key==='core')ringFx(p,0x85eeff,2,25,.65,false);else explosion(p,5);
+  feed(key==='core'?tr('coreExposed'):BalloonI18n.entityName(uiLanguage,"part",key,FortressRules.labels[key])+' '+tr('partDestroyed'));
+ }
+}
 function bossTargets(b){return balloons.filter(o=>o.alive&&isEnemy(b,o));}
 function bossThink(b,dt){const S=b.bs;S.t-=dt;
  S.ang+=dt*.06;const cx=ZONE.cx+Math.cos(S.ang)*90,cz=ZONE.cz+Math.sin(S.ang)*90;const tg=bossTargets(b);
  const near=tg.sort((p,q)=>p.pos.distanceTo(b.pos)-q.pos.distanceTo(b.pos))[0];
  const hd=near?Math.atan2(near.pos.x-b.pos.x,near.pos.z-b.pos.z):Math.atan2(cx-b.pos.x,cz-b.pos.z);
- b.input.turn=clamp(angDiff(b.yaw,hd)*1.2,-1,1);const dc=Math.hypot(cx-b.pos.x,cz-b.pos.z);b.input.thrust=dc>40?.45:0;
+ b.input.turn=clamp(angDiff(b.yaw,hd)*1.2,-1,1);const dc=Math.hypot(cx-b.pos.x,cz-b.pos.z);b.input.thrust=dc>40?(b.fortressState.parts.engine===0?.20:.45):0;
  const desY=near?clamp(near.pos.y+18,60,150):95;b.input.lift=clamp((desY-b.pos.y)*.08-b.vel.y*.2,-1,1);
  const L=b.L;if(S.phase===1&&L<.5){S.phase=2;bxPhase(2);feed('😡 보스가 분노했어요! 공격이 빨라져요');ultCut(b);sfx('roar');}
  if((S.summ===0&&L<.7)||(S.summ===1&&L<.35)){S.summ++;for(let i=0;i<2;i++){const k=['chaser','cannon','jammer'][Math.floor(Math.random()*3)];const vs=varAvail(k).filter(v=>MODELS[v.model]);const p=b.pos.clone().add(new V3(rand(-30,30),rand(-10,10),rand(-30,30)));
@@ -742,7 +775,8 @@ function bossThink(b,dt){const S=b.bs;S.t-=dt;
  else if(pat==='elec'){for(let k=0;k<3;k++)fire(b,'elec',tg[k%tg.length],false,true);S.t=2.6*fast;}
  else if(pat==='tornado'){bxPattern(b,'tornado');S.t=3.4*fast;}
  else if(pat==='ring'){bxPattern(b,'ring');S.t=3.0*fast;}
- else if(pat==='sweep'){bxPattern(b,'sweep');S.t=4.6*fast;}}
+ else if(pat==='sweep'){bxPattern(b,'sweep');S.t=4.6*fast;}
+ if(b.fortressState.parts.cannon===0)S.t*=1.25;}
 function TEAMMODE(){return settings.mode==='team'||settings.mode==='boss';}
 function isEnemy(a,b){return a!==b&&(!TEAMMODE()||!a||!b||a.team!==b.team);}
 function tagColor(b){return TEAMMODE()?TEAMC[b.team]:b.pal.dot;}
@@ -750,6 +784,36 @@ function tagColor(b){return TEAMMODE()?TEAMC[b.team]:b.pal.dot;}
 const SAVE_KEY='balloonBattleSave_v1';
 let SAVE={coins:0,vars:['royal','falcon','iron','bolt'],vsel:{},pilots:['ruby'],types:['cannon'],pals:['ruby','sky'],embs:['crown','star'],lv:{cannon:1,chaser:1,guard:1,jammer:1},st:{},last:null};
 try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(d){SAVE=Object.assign(SAVE,d);SAVE.lv=Object.assign({cannon:1,chaser:1,guard:1,jammer:1},d.lv||{});}}catch(e){}
+let uiLanguage=BalloonI18n.selectLanguage(SAVE.language,navigator.languages||[navigator.language]);
+const tr=(key,values)=>BalloonI18n.translate(uiLanguage,key,values);
+function applyLanguage(){
+ document.documentElement.lang=uiLanguage;
+ document.title=tr('title')+' — ByuGames';
+ document.getElementById('tutSkip').textContent=uiLanguage==='en'?'Quit Practice ✕':'연습 그만하기 ✕';
+ for(const el of document.querySelectorAll('[data-l10n]'))el.textContent=tr(el.dataset.l10n);
+ for(const el of document.querySelectorAll('[data-l10n-title]')){
+  el.title=tr(el.dataset.l10nTitle);
+  el.setAttribute('aria-label',el.title);
+ }
+}
+document.getElementById('lbSettings').onclick=()=>{
+ const dialog=document.createElement('dialog');
+ dialog.innerHTML='<form method="dialog"><h3></h3><label><span></span> <select><option value="ko">한국어</option><option value="en">English</option></select></label> <button></button></form>';
+ dialog.querySelector('h3').textContent=tr('settings');
+ dialog.querySelector('span').textContent=tr('language');
+ dialog.querySelector('button').textContent=tr('close');
+ const select=dialog.querySelector('select');
+ select.value=uiLanguage;
+ select.onchange=()=>{
+  if(!BalloonI18n.supports(select.value))return;
+  SAVE.language=uiLanguage=select.value;
+  saveGame();applyLanguage();$('assistMode').textContent=assistLabel(assistMode);menuSync();lbRender();dialog.close();
+ };
+ document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ dialog.showModal();
+};
+applyLanguage();
 const SAVE_BACKUP_KEY=SAVE_KEY+'_before_import';
 SAVE.coins=Number.isSafeInteger(SAVE.coins)&&SAVE.coins>=0?SAVE.coins:0;
 let cloudRef=null,cloudBusy=false,cloudLast='',cloudOK=false;
@@ -918,7 +982,7 @@ const LATHE_GEO=new THREE.LatheGeometry(LATHE_PTS,32);
 // ---------- real 3D models (GLB) ----------
 const MODELS={balloon:null,girl:null,chaser:null,guard:null,jammer:null,p_toto:null,p_miru:null,p_bolt:null,p_coral:null,p_piko:null,p_pengki:null,p_lulu:null};const MODEL_TEXS={};
 const MODEL_CFG={balloon:{height:14,rotY:0,envY:6},girl:{height:4.6,rotY:0},chaser:{height:13,rotY:.904,envY:7.1},guard:{height:11,rotY:0,envY:6},jammer:{height:18.5,rotY:0,envY:10},pirate:{height:14,rotY:1.5708,envY:7},hawk:{height:11,rotY:1.5708,envY:5.8},turtle:{height:10,rotY:0,envY:5},alchemist:{height:17,rotY:0,envY:9},p_toto:{height:4.6,rotY:0},p_miru:{height:4.6,rotY:0},p_bolt:{height:4.6,rotY:0},p_coral:{height:4.6,rotY:0},p_piko:{height:4.6,rotY:0},p_pengki:{height:4.6,rotY:0},p_lulu:{height:4.6,rotY:0}};
-const MODEL_VER={alchemist:3,turtle:3,hawk:3,pirate:3,balloon:5,chaser:5,guard:5,jammer:5,girl:2,p_toto:2,p_miru:2,p_bolt:2,p_coral:2,p_lulu:2,p_pengki:2,p_piko:2};
+const MODEL_VER={alchemist:3,turtle:3,hawk:3,pirate:3,balloon:5,chaser:5,guard:5,jammer:5,girl:3,p_toto:3,p_miru:3,p_bolt:3,p_coral:3,p_lulu:3,p_pengki:3,p_piko:3};
 const TYPE_MODEL={cannon:'balloon',chaser:'chaser',guard:'guard',jammer:'jammer'};
 const VARIANTS={
  cannon:[{id:'royal',name:'로열 드레드노트',model:'balloon',perk:'왕실 하늘 전함 · 황금 주포 피해 +25%',mods:{cannonDmg:1.25}},
@@ -951,7 +1015,7 @@ function updLoadUI(){const el=document.getElementById('loadTxt');if(!el)return;i
 function loadModels(){
  if(!THREE.GLTFLoader)return;const L=new THREE.GLTFLoader();const q=modelOrder();MODEL_TOTAL=q.length;let active=0;
  const next=()=>{while(active<2&&q.length){const k=q.shift(),cfg=MODEL_CFG[k];active++;let fin=false;const done=()=>{if(fin)return;fin=true;active--;MODEL_DONE++;updLoadUI();next();};
-  const sc=document.createElement('script');sc.src='/balloon/models/'+(IS_TOUCH&&LITE.has(k)?'m/':'')+k+'.js?v='+(MODEL_VER[k]||1);
+  const sc=document.createElement('script');sc.src='models/'+(IS_TOUCH&&LITE.has(k)?'m/':'')+k+'.js?v='+(MODEL_VER[k]||1);
   sc.onload=()=>{const D=window.MODEL_DATA||{};if(!D[k])return done();try{const bin=atob(D[k]);const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);delete D[k];
    L.parse(buf.buffer,'',g=>{MODELS[k]=prepModel(g.scene,cfg,k);if(state==='menu'&&isSelModel(k))buildPreview();done();},e=>{console.warn('model',k,e);done();});}catch(e){console.warn(e);done();}};
   sc.onerror=done;document.head.appendChild(sc);}};
@@ -1303,6 +1367,7 @@ function buildWorld(id){
   else{const n=islands.length;makePillar(Math.cos(a)*d,Math.sin(a)*d,30+srand()*30,80+srand()*120,M,PK);islands.length=n;}}
  if(id==='night'){nightLights();}
  const ringM=new THREE.Mesh(new THREE.TorusGeometry(ARENA+25,.6,6,96),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));ringM.rotation.x=Math.PI/2;ringM.position.y=0;WORLD.add(ringM);
+ if(window.MapLandmarks)MapLandmarks.attach(WORLD,id);
  THUMB_DIRTY=true;
 }
 let THUMB_DIRTY=false;
@@ -1494,7 +1559,7 @@ function setMusic(id){if(SIM.on)id=null;if(MUS.cur===id)return;MUS.cur=id;clearI
 function jingle(win){if(!AC)return;setMusic(null);const t=AC.currentTime+.05;const seq=win?[0,4,7,12,16,19,24]:[7,6,5,4];seq.forEach((n,i)=>note(mf(64+n),t+i*(win?.11:.22),win&&i===seq.length-1?.9:.3,'triangle',.25,musBus));}
 let burner=null;function burnerAud(on){if(!AC||!audOpt().s)return;if(!burner){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.7;const g=AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(sfxBus);s.start();burner={g};}
  burner.g.gain.setTargetAtTime(on?.16:0,AC.currentTime,.08);}
-function audioUI(){const o=audOpt();document.querySelectorAll('.aMus').forEach(b=>b.textContent=o.m?'🎵 음악 켜짐':'🔇 음악 꺼짐');document.querySelectorAll('.aSfx').forEach(b=>b.textContent=o.s?'🔔 효과음 켜짐':'🔕 효과음 꺼짐');}
+function audioUI(){const o=audOpt();document.querySelectorAll('.aMus').forEach(b=>b.textContent=o.m?tr('musicOn'):tr('musicOff'));document.querySelectorAll('.aSfx').forEach(b=>b.textContent=o.s?tr('sfxOn'):tr('sfxOff'));}
 function toggleAud(k){const o=audOpt();o[k]=o[k]?0:1;saveGame();initAudio();if(sfxBus)sfxBus.gain.value=o.s?1:0;if(musBus)musBus.gain.value=o.m?.55:0;audioUI();}
 
 // ---------- fx ----------
@@ -1620,6 +1685,7 @@ function applyDamage(b,dmg,part,src,at,reason,tag){
  if(src&&src!==b&&src.T&&!isEnemy(src,b))return;
  if(b.shieldT>0){sfx('shield',b.pos,.6);return;}
  if(b===player&&src&&!src.isPlayer)dmg*=DIFF.dmg||1;
+ if(!NET.on&&DIFF.id==='normal'&&b.team===player?.team&&src?.fortressState)dmg*=.8;
  dmg*=b.mods.dmgTaken||1;if(src&&src!==b&&src.mods&&src.mods.dmg)dmg*=src.mods.dmg;if(src&&src!==b&&src.powT>0)dmg*=1.35;
  if(src&&src.T&&src.T.counter===b.typeKey)dmg*=1.25;
  const he=heightEdge(src,b);dmg*=he;tag=(he>1?'⬆':'')+(tag||'');
@@ -1629,7 +1695,16 @@ function applyDamage(b,dmg,part,src,at,reason,tag){
   b.partT[sp]=Math.min(9,b.partT[sp]+2.5+dmg*.15);for(let i=0;i<4;i++)puff(at,0xffd34d,.25,.35,new V3(rand(-6,6),rand(2,7),rand(-6,6)),1.2,1);
   if(b.pilot&&time-(b.lastEmo||0)>1)emote(b,sp==='burner'?'🔥':sp==='weapon'?'🔧':'⚙️',1.2);if(b===player)feed({burner:'🔥 버너 손상! 상승력 약화',weapon:'🔧 무기 손상! 재장전 느려짐',prop:'⚙️ 추진기 손상! 속도 저하'}[sp]);}
  if(TUT.on){if(b.dummy&&src===player)TUT.dummyHit++;if(b===player&&b.env-dmg<=b.maxEnv*.15){b.env=b.maxEnv;feed('💚 연습 모드라 풍선이 다시 회복됐어요!');return;}}
- if(src&&src!==b)src.dmgDone=(src.dmgDone||0)+dmg;if(part==='basket'){b.basket=Math.max(0,b.basket-dmg);b.env-=dmg*.25;}else b.env-=dmg;
+ if(b.fortressState&&!b.netRemote){
+  const previous=b.env;
+  if(src&&src!==b){
+   const hit=FortressRules.hit(b.fortressState,previous,b.maxEnv,dmg,src.pos.toArray(),b.pos.toArray(),b.yaw,[.5,.25]);
+   b.env=hit.hp;
+   syncFortressParts(b,b.fortressState,hit.broken);
+  }else b.env=Math.max(b.fortressState.core?0:Math.min(previous,b.maxEnv*.15),previous-dmg);
+  dmg=previous-b.env;
+ }else if(part==='basket'){b.basket=Math.max(0,b.basket-dmg);b.env-=dmg*.25;}else b.env-=dmg;
+ if(src&&src!==b)src.dmgDone=(src.dmgDone||0)+dmg;
  b.lastHitBy=src;b.lastHitTime=matchTime;b.hitT=1.2;b.squash=Math.min(1,b.squash+dmg/14);
  if(part!=='basket'&&at&&(dmg>=8||Math.random()<.12))addHole(b,at);
  if(b.pilot&&time-(b.lastEmo||0)>1.3)emote(b,dmg>=15?'😵':b.L<.35?'😰':'💢',1.1);if(src&&src!==b&&src.pilot&&dmg>=14&&time-(src.lastEmo||0)>2)emote(src,['😆','😎','✌️'][Math.floor(Math.random()*3)],1.1);
@@ -1647,7 +1722,9 @@ function killBalloon(b,src,reason){
  b.deathT=matchTime;b.deathR=src&&src!==b?'kill:'+src.T.name:(reason||'?');if(src&&src!==b){src.kills++;if(!SIM.on)feed(`${src.name} ▶ ${b.name} 격추!`);}else if(!SIM.on)feed(`${b.name} ${reason||'격추'}`);
  if(SIM.on){if(alive<=1&&state==='play')simRecord();return;}
  if(TUT.on){if(b.tutAI)setTimeout(()=>{if(TUT.on)tutNext();},1500);return;}
- if(b.boss&&state==='play'){balloons.forEach(x=>{if(x.alive&&!isEnemy(player,x))x.win=true;});player.place=1;state='over';feed('🎉 보스 격추!');explosion(b.envCenter(new V3()),24);setTimeout(()=>showResult(true),2600);return;}
+ if(b.boss&&state==='play'){balloons.forEach(x=>{if(x.alive&&!isEnemy(player,x))x.win=true;});player.place=1;state='over';feed('🎉 보스 격추!');explosion(b.envCenter(new V3()),24);
+  if(b.fortressState){ringFx(b.envCenter(new V3()),0x85eeff,4,68,.9,false);if(player.alive&&player.pilot){player.cheerT=2;emote(player,'🎉',2);}}
+  setTimeout(()=>showResult(true),2600);return;}
  if(TEAMMODE()){
   const ta=t=>balloons.filter(x=>x.alive&&x.team===t).length;const mine=ta(player.team),foe=ta(1-player.team);
   if(b===player&&mine>0)setTimeout(()=>{if(state==='play')feed('👀 관전 중 · 팀원이 아직 싸우고 있어요!');},1200);
@@ -1906,6 +1983,26 @@ function impact(p,direct){
 }
 
 // ---------- AI ----------
+function fortressAvoidanceHazards(balloon){
+ const hazards=[];
+ if(!BX.on||!BX.boss?.alive)return hazards;
+ for(const hazard of BX.list){
+  if(hazard.k==='tor'&&hazard.t>0){
+   hazards.push({points:[hazard.p.toArray()],radius:11,remaining:hazard.t});
+  }else if(hazard.k==='sweep'){
+   const center=hazard.m.position;
+   if(Math.abs(balloon.pos.y+3-center.y)>14)continue;
+   const remaining=hazard.tele+hazard.dur-hazard.t;
+   if(remaining<=0)continue;
+   const progress=clamp((hazard.t+.45-hazard.tele)/hazard.dur,0,1);
+   const angle=hazard.a0+hazard.dir*progress*Math.PI*1.15;
+   const x=Math.sin(angle),z=Math.cos(angle);
+   const distance=clamp((balloon.pos.x-center.x)*x+(balloon.pos.z-center.z)*z,4,hazard.L);
+   hazards.push({points:[[center.x+x*distance,center.y-3,center.z+z*distance]],radius:5,remaining});
+  }
+ }
+ return hazards;
+}
 function aiThink(b,dt){
  const assisted=b===player&&assistMode==='full';
  const wingman=!NET.on&&b!==player&&boss?.alive&&b.team===player?.team;
@@ -1948,7 +2045,7 @@ function aiThink(b,dt){
    b.input.thrust=clamp((Math.hypot(x-b.pos.x,z-b.pos.z)-8)/27,0,1);
    desY=clamp(Math.max(desY,t.pos.y+route.altitude),22,CEIL-8);
   }
-  const active=(boss?.fortressHazards||[]).map(entry=>({...entry.hazard,remaining:entry.time}));
+  const active=fortressAvoidanceHazards(b);
   const avoid=BattleAssist.hazardExit(b.pos.toArray(),b.vel.toArray(),active,b.yaw);
   if(avoid&&!escape){
    b.input.moveYaw=avoid.yaw;b.input.thrust=1;
@@ -1973,14 +2070,16 @@ function aiThink(b,dt){
 
 // ---------- input ----------
 let assistMode='manual',assistSequence=0;
+$('assistMode').textContent=assistLabel(assistMode);
 const assistPending=new Map(),assistRequested=new Map();
+function assistLabel(mode){return tr({manual:'modeManual',semi:'modeSemi',full:'modeFull'}[mode])+(window.__touch?'':' (M)');}
 function setAssist(mode,announce=true){
  if(mode===assistMode)return;
  assistMode=mode;assistPending.clear();assistRequested.clear();
  const button=$('assistMode');button.dataset.mode=mode;
- button.textContent=BattleAssist.labels[mode]+(window.__touch?'':' (M)');
+ button.textContent=assistLabel(mode);
  if(NET.on)netSend({t:'assist_mode',mode});
- if(announce)feed('🎮 '+BattleAssist.labels[mode]+' 조작');
+ if(announce)feed('🎮 '+assistLabel(mode));
 }
 function assistAction(kind,action){
  if(!BattleAssist.allows(assistMode,kind))return;
@@ -2089,13 +2188,13 @@ function popDmg(pos,n,me,tag){const d=document.createElement('div');d.className=
 const proj=new V3();
 function toScreen(v){proj.copy(v).project(camera);return {x:(proj.x+1)/2*innerWidth,y:(1-proj.y)/2*innerHeight,vis:proj.z<1&&proj.z>-1&&Math.abs(proj.x)<1.2&&Math.abs(proj.y)<1.2};}
 function buildHUD(){
- $('pname').innerHTML=(TEAMMODE()?'<span style="background:#3da5ff;color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;margin-right:5px">🔵 파랑 팀</span>':'')+`${(PILOTS[player.pilotKey]||PILOTS.ruby).name} · ${player.T.name} Lv.${SAVE.lv[player.typeKey]||1}`;
+ $('pname').innerHTML=(TEAMMODE()?`<span style="background:${TEAMC[player.team]};color:#fff;border-radius:8px;padding:1px 7px;font-size:13px;margin-right:5px">${tr(player.team===1?'redTeam':'blueTeam')}</span>`:'')+`${(PILOTS[player.pilotKey]||PILOTS.ruby).name} · ${player.T.name} Lv.${SAVE.lv[player.typeKey]||1}`;
  const wb=$('weapons');wb.innerHTML='';
- const SKEY=['J·클릭','K·우클릭','L'];player.weapons.forEach((w,i)=>{const W=WEAPONS[w];const d=document.createElement('div');d.className='wslot panel';d.id='ws_'+w;d.innerHTML=`<span class="key">${SKEY[i]||''}</span><div class="ic">${W.icon}</div><div class="nm">${W.name}</div><div class="cd"></div>`+((w==='mg'||w==='beam')?'<div class="heat"><div></div></div>':'');wb.appendChild(d);});
- const u=document.createElement('div');u.className='wslot panel skill';u.id='ws_ult';u.innerHTML=`<span class="key">L·R 필살기</span><div class="ic">${player.T.ultIcon}</div><div class="nm">${player.T.ultName}</div><div class="cd"></div>`;
- const s=document.createElement('div');s.className='wslot panel skill';s.id='ws_skill';s.innerHTML=`<span class="key">K·E 스킬</span><div class="ic">${player.T.skillIcon}</div><div class="nm">${player.T.skillName}</div><div class="cd"></div>`;{const it=document.createElement('div');it.className='wslot panel skill';it.id='ws_item';it.innerHTML=`<span class="key">G 아이템</span><div class="ic">🎁</div><div class="nm">비어 있음</div><div class="cd"></div>`;wb.appendChild(it);}wb.appendChild(s);{const S=PSKILL[player.pilotKey]||PSKILL.ruby,P=PILOTS[player.pilotKey]||PILOTS.ruby,th=THUMBS[P.model];const ps=document.createElement('div');ps.className='wslot panel skill pslot';ps.id='ws_pilot';ps.innerHTML=`<span class="key">F 조종사</span><div class="ic">${th?`<img src="${th}" style="width:34px;height:34px;object-fit:cover;border-radius:50%">`:S.icon}</div><div class="nm">${S.icon} ${S.name}</div><div class="cd"></div>`;wb.appendChild(ps);const tp=$('tb_pilot');if(tp)tp.lastChild.textContent=P.emoji;}wb.appendChild(u);
+ const SKEY=[tr('hudFire'),tr('hudAltFire'),'L'];player.weapons.forEach((w,i)=>{const W=WEAPONS[w];const d=document.createElement('div');d.className='wslot panel';d.id='ws_'+w;d.innerHTML=`<span class="key">${SKEY[i]||''}</span><div class="ic">${W.icon}</div><div class="nm">${W.name}</div><div class="cd"></div>`+((w==='mg'||w==='beam')?'<div class="heat"><div></div></div>':'');wb.appendChild(d);});
+ const u=document.createElement('div');u.className='wslot panel skill';u.id='ws_ult';u.innerHTML=`<span class="key">L·R ${tr('ultimate')}</span><div class="ic">${player.T.ultIcon}</div><div class="nm">${BalloonI18n.entityName(uiLanguage,"ultimate",player.T.ult,player.T.ultName)}</div><div class="cd"></div>`;
+ const s=document.createElement('div');s.className='wslot panel skill';s.id='ws_skill';s.innerHTML=`<span class="key">K·E ${tr('skill')}</span><div class="ic">${player.T.skillIcon}</div><div class="nm">${BalloonI18n.entityName(uiLanguage,"skill",player.T.skill,player.T.skillName)}</div><div class="cd"></div>`;{const it=document.createElement('div');it.className='wslot panel skill';it.id='ws_item';it.innerHTML=`<span class="key">G ${tr('item')}</span><div class="ic">🎁</div><div class="nm">${tr('empty')}</div><div class="cd"></div>`;wb.appendChild(it);}wb.appendChild(s);{const S=PSKILL[player.pilotKey]||PSKILL.ruby,P=PILOTS[player.pilotKey]||PILOTS.ruby,th=THUMBS[P.model];const ps=document.createElement('div');ps.className='wslot panel skill pslot';ps.id='ws_pilot';ps.innerHTML=`<span class="key">${tr('hudPilot')}</span><div class="ic">${th?`<img src="${th}" style="width:34px;height:34px;object-fit:cover;border-radius:50%">`:S.icon}</div><div class="nm">${S.icon} ${S.name}</div><div class="cd"></div>`;wb.appendChild(ps);const tp=$('tb_pilot');if(tp)tp.lastChild.textContent=P.emoji;}wb.appendChild(u);
  const alt=$('alt');alt.innerHTML='';
- LAYERS.slice().reverse().forEach((L,ri)=>{const li=2-ri;const d=document.createElement('div');d.className='band';const top=(1-L.hi/CEIL)*100,h=(L.hi-L.lo)/CEIL*100;d.style.top=top+'%';d.style.height=h+'%';d.style.background=['rgba(255,236,210,.6)','rgba(210,236,255,.6)','rgba(225,215,255,.6)'][li];d.innerHTML=`<i id="la${li}">⬆</i>${L.name}`;alt.appendChild(d);});
+ LAYERS.slice().reverse().forEach((L,ri)=>{const li=2-ri;const d=document.createElement('div');d.className='band';const top=(1-L.hi/CEIL)*100,h=(L.hi-L.lo)/CEIL*100;d.style.top=top+'%';d.style.height=h+'%';d.style.background=['rgba(255,236,210,.6)','rgba(210,236,255,.6)','rgba(225,215,255,.6)'][li];d.innerHTML=`<i id="la${li}">⬆</i>${tr('altBand'+li)}`;alt.appendChild(d);});
  balloons.forEach((b,i)=>{const m=document.createElement('div');m.className='amark'+(b===player?' me':'');m.id='am'+i;if(b!==player)m.style.background=tagColor(b);alt.appendChild(m);});
  refreshEnemyPanel();
  $('labels').innerHTML='';balloons.forEach((b,i)=>{if(b===player)return;const l=document.createElement('div');l.className='lbl';l.id='lb'+i;l.innerHTML=`<span class="nm" style="border:2px solid ${tagColor(b)}${TEAMMODE()&&!isEnemy(player,b)?';background:#dff0ff':''}">${b.name}</span> <span class="ld"></span><div class="track"><div class="fill"></div></div>`;$('labels').appendChild(l);});
@@ -2112,12 +2211,12 @@ function updateHUD(dt){
  const L=p.L;$('envBar').style.width=(L*100)+'%';$('envTxt').textContent=Math.max(0,Math.ceil(p.env));
  $('bkBar').style.width=(p.basket/p.maxBasket*100)+'%';$('bkTxt').textContent=Math.ceil(p.basket);
  $('altTxt').textContent=Math.max(0,Math.round(p.pos.y))+'m';$('vsTxt').textContent=VS_IC(p.vel.y);$('vsTxt').style.color=p.vel.y<-1.2?'#ff4f4f':'#3d7bff';
- $('kills').textContent='격추 '+p.kills;$('timer').textContent=fmtTime(matchTime);
+ $('kills').textContent=tr('hudKills',{kills:p.kills});$('timer').textContent=fmtTime(matchTime);
  const w=windAt(p.pos.y,new V3());const wa=Math.atan2(w.x,w.z);const camYaw=p.yaw+orbit;
  $('windArrow').style.transform=`rotate(${-angDiff(camYaw,wa)*180/Math.PI}deg)`;
- $('windLayer').textContent=LAYERS[layerIdx(p.pos.y)].name+' 바람';$('windSpd').textContent=w.length().toFixed(1)+' m/s'+(p.ride?' · 🌬️ 순풍 가속!':'');
+ $('windLayer').textContent=tr('hudWind'+layerIdx(p.pos.y));$('windSpd').textContent=w.length().toFixed(1)+' m/s'+(p.ride?tr('hudTailwind'):'');
  {const fb=$('fheat');if(fb){fb.firstChild.style.height=Math.min(1,p.fheat)*100+'%';fb.firstChild.style.background=p.foverheat?'#ff2a2a':p.fheat>.7?'#ff8a2a':'#ffb03a';fb.classList.toggle('ov',p.foverheat);}
-  const hg=$('hiBadge');if(hg){const t=p.lock;let txt='';if(t&&t.alive){const d=p.pos.y-t.pos.y;txt=d>HIGH_GAP?'⬆ 고지 우위 · 데미지 +20%':d<-HIGH_GAP?'⬇ 적이 위에 있어요 · 데미지 -15%':'';}hg.textContent=txt;hg.className='panel'+(txt?(txt[0]==='⬆'?' up':' dn'):' hide');}}
+  const hg=$('hiBadge');if(hg){const t=p.lock;let txt='';if(t&&t.alive){const d=p.pos.y-t.pos.y;txt=d>HIGH_GAP?tr('hudHigh'):d<-HIGH_GAP?tr('hudLow'):'';}hg.textContent=txt;hg.className='panel'+(txt?(txt[0]==='⬆'?' up':' dn'):' hide');}}
  for(let i=0;i<3;i++){const v=layerVec(i,new V3());const el=$('la'+i);if(el)el.style.transform=`rotate(${-angDiff(camYaw,Math.atan2(v.x,v.z))*180/Math.PI}deg)`;}
  balloons.forEach((b,i)=>{const m=$('am'+i);if(m){m.style.top=(1-clamp(b.pos.y,0,CEIL)/CEIL)*100+'%';m.style.display=b.alive?'':'none';}
   const eb=$('eb'+i);if(eb)eb.style.width=(b.alive?b.L*100:0)+'%';
@@ -2140,7 +2239,7 @@ function updateHUD(dt){
   if(!nc||!p.alive){ca.style.display=cl.style.display='none';}else{const s=toScreen(tmpA.copy(nc.g.position).add(tmpB.set(0,30,0)));
    if(s.vis){cl.style.display='';cl.style.left=s.x+'px';cl.style.top=s.y+'px';cl.textContent='🎁 '+Math.round(nd)+'m';ca.style.display='none';}
    else{cl.style.display='none';proj.copy(nc.g.position).project(camera);let x=proj.x,y=proj.y;if(proj.z>1){x=-x;y=-y;}const m=Math.max(Math.abs(x)/.86,Math.abs(y)/.78,1e-4);x/=m;y/=m;ca.style.display='';ca.style.left=(x+1)/2*innerWidth+'px';ca.style.top=(1-y)/2*innerHeight+'px';ca.querySelector('.tri').style.transform=`rotate(${Math.atan2(-y,x)*180/Math.PI+90}deg)`;ca.querySelector('.d').textContent='🎁 '+Math.round(nd)+'m';}}}
- {const it=$('ws_item'),tb=$('tb_item');let ic='🎁',nm='비어 있음',has=false;if(p.itemRoll>0){ic=ITEMS[IKEYS[Math.floor(time*14)%IKEYS.length]].icon;nm='두근두근...';}else if(p.item){ic=ITEMS[p.item].icon;nm=ITEMS[p.item].name;has=true;}
+ {const it=$('ws_item'),tb=$('tb_item');let ic='🎁',nm=tr('hudEmpty'),has=false;if(p.itemRoll>0){ic=ITEMS[IKEYS[Math.floor(time*14)%IKEYS.length]].icon;nm=tr('hudRolling');}else if(p.item){ic=ITEMS[p.item].icon;nm=ITEMS[p.item].name;has=true;}
   if(it){it.querySelector('.ic').textContent=ic;it.querySelector('.nm').textContent=nm;it.classList.toggle('ready',has);it.style.opacity=(has||p.itemRoll>0)?1:.55;}
   if(tb){tb.querySelector('span').textContent=ic;tb.style.background=has?'rgba(255,170,60,.92)':'rgba(160,160,180,.6)';}
   if(p.powT>0&&$('ws_item'))$('ws_item').title='공격력 강화 중';}
@@ -2159,8 +2258,8 @@ function updateHUD(dt){
   {const a=p.weapons[0],c=p.weapons[2];cdUI('tb_cannon',a==='beam'?(p.boverheat?1:p.bheat):p.cd[a]/WEAPONS[a].reload);if(c)cdUI('tb_elec',p.cd[c]/WEAPONS[c].reload);}cdUI('tb_ult',1-p.ult/100);{const tu=$('tb_ult');if(tu)tu.classList.toggle('rdy',p.ult>=100);}{const S=PSKILL[p.pilotKey]||PSKILL.ruby;cdUI('tb_pilot',(p.pskT||0)/S.cd);}cdUI('tb_skill',p.skillT/(p.T.skillCD*(p.mods.skillCD||1)));cdUI('tb_mg',p.overheat?1:Math.min(1,p.heat));}
  {const P=p.partT,a=[];if(P.burner>0)a.push('🔥버너 '+Math.ceil(P.burner)+'s');if(P.weapon>0)a.push('🔧무기 '+Math.ceil(P.weapon)+'s');if(P.prop>0)a.push('⚙️추진기 '+Math.ceil(P.prop)+'s');$('parts').textContent=a.join(' · ');}
  let warn='';
- $('zoneTxt').style.display=TUT.on?'none':'';$('zoneTxt').textContent=ZONE.mode==='wait'?`☠️ 구역 축소까지 ${fmtTime(Math.max(0,ZONE.t))}`:ZONE.mode==='shrink'?'☠️ 안전구역 축소 중!':'☠️ 최종 구역';
- $('wxTxt').textContent=WX.cur?`${WXN[WX.cur]} ${Math.ceil(WX.t)}초`:WX.pend?`⚠️ ${WXN[WX.pend]} ${Math.ceil(WX.warn)}초 뒤`:'☀️ 맑음';
+ $('zoneTxt').style.display=TUT.on?'none':'';$('zoneTxt').textContent=ZONE.mode==='wait'?tr('hudZoneTimer',{time:fmtTime(Math.max(0,ZONE.t))}):ZONE.mode==='shrink'?tr('hudZoneShrink'):tr('hudZoneFinal');
+ $('wxTxt').textContent=WX.cur?`${WXN[WX.cur]} ${Math.ceil(WX.t)}초`:WX.pend?`⚠️ ${WXN[WX.pend]} ${Math.ceil(WX.warn)}초 뒤`:tr('hudClear');
  flash=Math.max(0,flash-dt*2.5);$('flash').style.opacity=flash;
  if(p.alive&&p.outZone)warn='☠️ 안전구역 밖! 풍선이 녹고 있어요';
  else if(p.alive&&p.inUp)warn='🌪️ 상승기류 탑승!';
@@ -2200,7 +2299,7 @@ function drawRadar(){
 const camPos=new V3(0,80,-60),camLook=new V3();
 const CAM_MODES=[{name:'🎈 가까이',d:30,u:15,ahead:16,ly:8},{name:'🗺️ 넓게',d:62,u:30,ahead:26,ly:6},{name:'🦅 위에서',d:26,u:115,ahead:34,ly:0}];
 let camMode=(SAVE.cam|0)%3;
-function cycleCam(){camMode=(camMode+1)%3;SAVE.cam=camMode;saveGame();feed('📷 시점: '+CAM_MODES[camMode].name);const b=$('camBtn');if(b)b.textContent='📷 '+CAM_MODES[camMode].name;fitFov();}
+function cycleCam(){camMode=(camMode+1)%3;SAVE.cam=camMode;saveGame();feed('📷 시점: '+tr('hudCam'+camMode));const b=$('camBtn');if(b)b.textContent='📷 '+tr('hudCam'+camMode);fitFov();}
 function updateCamera(dt){
  if(state==='play'&&bxCam())return;
  if(state==='menu'&&preview){
@@ -2273,22 +2372,14 @@ function clearGame(){
 function setupTeams(TM){const tb=$('teamBox'),bn=$('teamBanner');
  if(!TM){tb.style.display='none';return;}
  tb.style.display=settings.mode==='boss'?'none':'';
+ tb.querySelector('.tb-me').textContent=uiLanguage==='en'?'🔵 Our Team':'🔵 우리 팀';
+ tb.querySelector('.tb-foe').textContent=uiLanguage==='en'?'Opponents 🔴':'상대 🔴';
  for(const b of balloons){const mine=!isEnemy(player,b)||b===player,col=TEAMC[b.team];
   const rg=new THREE.Mesh(new THREE.RingGeometry(6.2,7.6,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:b===player?.85:.55,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=-2.6;b.mesh.add(rg);b.teamRing=rg;
-  if(!mine)continue;const sp=textSprite(b===player?'▼ 나':'🤝 우리 팀',b===player?'#9fd8ff':(mine?'#bfe4ff':'#ffb0b0'));sp.material.depthTest=true;sp.scale.set(b===player?11:8,b===player?2.75:2,1);sp.position.y=(MODEL_CFG[b.V&&b.V.model||'balloon']||{height:14}).height+3;b.mesh.add(sp);b.teamTag=sp;}
- bn.innerHTML=settings.mode==='boss'?`<small>🐉 보스전</small><b>우리 팀 <span>🔵 4명</span> vs 👑 보스!</b><em>보스의 빨간 경고 원을 피하고 힘을 합쳐요</em>`:`<small>${MODES.team.name} ${settings.size/2} vs ${settings.size/2}</small><b>당신은 <span>🔵 파랑 팀</span>!</b><em>파란 고리·파란 이름표가 우리 팀이에요</em>`;bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on');}
+  if(!mine)continue;const sp=textSprite(b===player?(uiLanguage==='en'?'▼ You':'▼ 나'):(uiLanguage==='en'?'🤝 Ally':'🤝 우리 팀'),b===player?'#9fd8ff':(mine?'#bfe4ff':'#ffb0b0'));sp.material.depthTest=true;sp.scale.set(b===player?11:8,b===player?2.75:2,1);sp.position.y=(MODEL_CFG[b.V&&b.V.model||'balloon']||{height:14}).height+3;b.mesh.add(sp);b.teamTag=sp;}
+ bn.innerHTML=settings.mode==='boss'?`<small>${tr('bossBattle')}</small><b>${uiLanguage==='en'?'Our Team':'우리 팀'} <span>${uiLanguage==='en'?'🔵 4 players':'🔵 4명'}</span> vs ${uiLanguage==='en'?'👑 Boss!':'👑 보스!'}</b><em>${uiLanguage==='en'?'Dodge red warning circles and fight together':'보스의 빨간 경고 원을 피하고 힘을 합쳐요'}</em>`:`<small>${MODES.team.name} ${settings.size/2} vs ${settings.size/2}</small><b>${uiLanguage==='en'?'You are on the':'당신은'} <span>${tr('blueTeam')}</span>!</b><em>${uiLanguage==='en'?'Blue rings and nameplates identify your allies':'파란 고리·파란 이름표가 우리 팀이에요'}</em>`;bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on');}
 const TUT={on:false,step:0,ev:{},look:0,lastYaw:null,start:null,maxY:0,minY:0,dummyHit:0};
-const TSTEPS=[
- {t:'👀 둘러보기',m:()=>window.__touch?'빈 화면을 손가락으로 드래그해서 주위를 둘러보세요':'화면을 클릭한 뒤 마우스를 움직여 360° 둘러보세요 (Esc로 해제)'},
- {t:'🎈 앞으로 날기',m:()=>window.__touch?'왼쪽 조이스틱을 미는 방향으로 날아가요. 위로 밀어 앞으로 가 보세요':'W 키로 앞으로 날아가 보세요. 열기구는 보는 방향으로 가요',glow:'joy'},
- {t:'🔥 오르락내리락',m:()=>window.__touch?'▲상승 버튼으로 올라갔다가 ▼하강으로 내려와 보세요':'Space로 올라갔다가 Shift로 내려와 보세요',glow:'up'},
- {t:'💣 기본 공격',m:()=>window.__touch?'큰 공격 버튼으로 앞의 🎯허수아비 풍선을 3번 맞혀요':'클릭(또는 J)으로 앞의 🎯허수아비 풍선을 3번 맞혀요',glow:'tb_cannon'},
- {t:'✨ 특수 스킬',m:()=>window.__touch?'E 버튼으로 기체 특수 스킬을 써보세요':'우클릭(또는 K)으로 기체 특수 스킬을 써보세요',glow:'tb_skill'},
- {t:'🙋 조종사 스킬',m:()=>window.__touch?'분홍 조종사 버튼! 조종사가 직접 공격해요':'F 키! 조종사가 직접 공격해요',glow:'tb_pilot'},
- {t:'🎁 아이템',m:()=>window.__touch?'노란 빛기둥의 선물상자를 통과해서 먹고, 🎁 버튼으로 쓰세요':'노란 빛기둥의 선물상자를 통과해서 먹고, G 키로 쓰세요',glow:'tb_item'},
- {t:'💥 필살기',m:()=>window.__touch?'게이지를 채워드렸어요! 💥 버튼으로 필살기 발동!':'게이지를 채워드렸어요! L(또는 R)로 필살기 발동!',glow:'tb_ult'},
- {t:'⚔️ 마지막 실전',m:()=>'약한 AI 1대와 1:1! 지금까지 배운 걸로 이겨보세요 (연습이라 떨어지지 않아요)'},
-];
+const TSTEPS=[null,"joy","up","tb_cannon","tb_skill","tb_pilot","tb_item","tb_ult",null].map((glow,i)=>({glow,titleKey:'tut'+i+'Title',messageKey:'tut'+i}));
 function tutBegin(){TUT.on=true;TUT.step=0;TUT.ev={};TUT.look=0;TUT.lastYaw=null;TUT.dummyHit=0;
  if(!SAVE.types.includes(settings.type))settings.type='cannon';if(!SAVE.vars.includes(selVar(settings.type).id)){SAVE.vsel[settings.type]=VARIANTS[settings.type][0].id;}if(!(SAVE.pilots||['ruby']).includes(settings.pilot))settings.pilot='ruby';
  TUT.saved={mode:settings.mode,size:settings.size,diff:settings.diff,map:settings.map};settings.mode='ffa';settings.size=2;settings.diff='easy';settings.map='sky';
@@ -2297,14 +2388,14 @@ function tutBegin(){TUT.on=true;TUT.step=0;TUT.ev={};TUT.look=0;TUT.lastYaw=null
  camYaw=player.yaw;
  $('tutBox').classList.remove('hidden');tutShow();}
 function tutSpawn(kind){const f=player.forward(new V3()).setY(0).normalize();const p=player.pos.clone().addScaledVector(f,85);p.y=player.pos.y+4;
- const b=new Balloon({name:kind==='dummy'?'🎯 허수아비':'🤖 연습 상대',typeKey:kind==='dummy'?'guard':'chaser',variant:kind==='dummy'?'iron':'falcon',pal:PALETTES[2],emb:'star',isPlayer:false,pos:p,yaw:player.yaw+Math.PI});
+ const b=new Balloon({name:kind==='dummy'?tr('tutTarget'):tr('tutOpponent'),typeKey:kind==='dummy'?'guard':'chaser',variant:kind==='dummy'?'iron':'falcon',pal:PALETTES[2],emb:'star',isPlayer:false,pos:p,yaw:player.yaw+Math.PI});
  if(kind==='dummy'){b.dummy=true;b.homeY=p.y;b.maxEnv=b.env=9999;}else{b.tutAI=true;b.maxEnv=b.env=Math.round(b.maxEnv*.6);}
  balloons.push(b);buildHUD();return b;}
-function tutShow(){const S=TSTEPS[TUT.step];$('tutStep').textContent=`${TUT.step+1}/${TSTEPS.length} · ${S.t}`;$('tutMsg').textContent=S.m();
+function tutShow(){const S=TSTEPS[TUT.step];$('tutStep').textContent=`${TUT.step+1}/${TSTEPS.length} · ${tr(S.titleKey)}`;$('tutMsg').textContent=tr(S.messageKey+(window.__touch?'Touch':'PC'));
  $('tutDots').innerHTML=TSTEPS.map((_,i)=>`<i class="${i<TUT.step?'d':i===TUT.step?'c':''}"></i>`).join('');
  document.querySelectorAll('.tutGlow').forEach(e=>e.classList.remove('tutGlow'));const g=S.glow;if(g){const el=g==='up'?document.querySelector('.tb[data-act=up]'):$(g);if(el&&window.__touch)el.classList.add('tutGlow');}
  const box=$('tutBox');box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop');}
-function tutNext(){TUT.step++;sfx('shield',null,.6);floatText(player.envCenter(new V3()).add(new V3(0,12,0)),'👍 잘했어요!','#9fffb0',14,1.2);
+function tutNext(){TUT.step++;sfx('shield',null,.6);floatText(player.envCenter(new V3()).add(new V3(0,12,0)),tr('tutGood'),'#9fffb0',14,1.2);
  if(TUT.step>=TSTEPS.length){tutFinish(true);return;}
  const st=TUT.step;TUT.ev={};
  if(st===2){TUT.maxY=TUT.minY=player.pos.y;}
@@ -2326,7 +2417,7 @@ function tutUpdate(dt){if(!TUT.on||state!=='play')return;const p=player,st=TUT.s
  for(const b of balloons)if(b.dummy){b.env=b.maxEnv;}}
 function tutFinish(done){const first=done&&!SAVE.tutDone;if(done){SAVE.tutDone=true;if(first)SAVE.coins+=100;saveGame();}
  TUT.on=false;$('tutBox').classList.add('hidden');document.querySelectorAll('.tutGlow').forEach(e=>e.classList.remove('tutGlow'));Object.assign(settings,TUT.saved||{});
- if(done){const el=$('tutEnd');el.innerHTML=`<div class="te-in"><div style="font-size:54px">🎉</div><h2>연습 비행 완료!</h2><p>이제 진짜 공중전에 나갈 준비가 됐어요.</p>${first?'<p class="te-c">🪙 첫 완료 보상 <b>+100</b></p>':''}<button id="teGo">메뉴로</button></div>`;el.classList.remove('hidden');$('teGo').onclick=()=>{el.classList.add('hidden');clearGame();openMenu();};state='over';unlockPtr();}
+ if(done){const el=$('tutEnd');el.innerHTML=`<div class="te-in"><div style="font-size:54px">🎉</div><h2>${tr('tutDone')}</h2><p>${tr('tutReady')}</p>${first?`<p class="te-c">${tr('tutReward')} <b>+100</b></p>`:''}<button id="teGo">${tr('returnMenu')}</button></div>`;el.classList.remove('hidden');$('teGo').onclick=()=>{el.classList.add('hidden');clearGame();openMenu();};state='over';unlockPtr();}
  else{clearGame();openMenu();}}
 const HP_MUL=1.6;const SIM={on:false,n:0,target:40,rows:[],speed:6};
 function simBegin(n){SIM.on=true;SIM.n=0;SIM.target=n||40;SIM.rows=[];SIM.saved={mode:settings.mode,size:settings.size,diff:settings.diff,map:settings.map,type:settings.type};
@@ -2355,31 +2446,32 @@ function startGame(){
  if(SIM.on){const vs=varAvail(settings.type).filter(v=>MODELS[v.model]);player=new Balloon({name:pp.name,typeKey:settings.type,variant:(vs.length?vs:varAvail(settings.type))[Math.floor(Math.random()*Math.max(1,vs.length))].id,pal:pp,emb:settings.emb,isPlayer:false,pos:s0.pos,yaw:s0.yaw,team:0});}else
  player=new Balloon({name:pp.name+'(나)',pilotKey:settings.pilot,typeKey:settings.type,variant:selVar(settings.type).id,pal:pp,emb:settings.emb,isPlayer:true,pos:s0.pos,yaw:s0.yaw,team:0});if(!SIM.on){const B=lvBonus(SAVE.lv[settings.type]||1);player.maxEnv=Math.round(player.maxEnv*B.hp);player.env=player.maxEnv;player.reloadMul=B.reload;}balloons.push(player);
  others.forEach((k,i)=>{let pal=palById(TYPES[k].pal);if(used.has(pal.id))pal=PALETTES.find(p=>!used.has(p.id))||PALETTES[Math.floor(Math.random()*PALETTES.length)];used.add(pal.id);const s=spawn(i+1);
-  nameCnt[pal.name]=(nameCnt[pal.name]||0)+1;const nm=(TM?(teamOf(i+1)===0?'🤝':''):'')+pal.name+(nameCnt[pal.name]>1?' '+nameCnt[pal.name]:'');
+  nameCnt[pal.name]=(nameCnt[pal.name]||0)+1;const palLabel=uiLanguage==='en'?BalloonI18n.entityName(uiLanguage,'palette',pal.id,pal.name):pal.name;
+  const nm=(TM?(teamOf(i+1)===0?'🤝':''):'')+palLabel+(nameCnt[pal.name]>1?' '+nameCnt[pal.name]:'');
   balloons.push(new Balloon({team:teamOf(i+1),name:nm,typeKey:k,variant:(L=>L[Math.floor(Math.random()*L.length)].id)((A=>A.length?A:varAvail(k))(varAvail(k).filter(v=>MODELS[v.model]))),pal,emb:TYPES[k].emb,isPlayer:false,pos:s.pos,yaw:s.yaw}));});
  camPos.copy(player.pos).add(new V3(0,20,0)).addScaledVector(player.forward(),-40);camLook.copy(player.pos);
  camera.clearViewOffset();orbit=0;camYaw=null;camPitch=.3;camLook.set(0,0,0);
  resetZone();resetWeather();zoneMesh.visible=true;updateZone(0);
- setTimeout(()=>{if(state==='play')feed('⬆ 적보다 높으면 데미지 +20%!');},1500);setTimeout(()=>{if(state==='play')feed('🌬️ 바람 방향으로 날면 가속, 바람 등지고 쏘면 더 세게!');},4500);setTimeout(()=>{if(state==='play')feed('🔥 계속 올라가면 버너가 과열돼요 · 상승기류는 공짜');},7500);
+ setTimeout(()=>{if(state==='play')feed(tr('highTip'));},1500);setTimeout(()=>{if(state==='play')feed(tr('windTip'));},4500);setTimeout(()=>{if(state==='play')feed(tr('burnerTip'));},7500);
  setAssist('manual',false);state='play';matchTime=0;resultShown=false;vig=0;
  $('menu').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');
  $('touch').classList.toggle('hidden',!window.__touch);
- $('camBtn').textContent='📷 '+CAM_MODES[camMode].name;$('camBtn').onclick=e=>{e.stopPropagation();cycleCam();};
+ $('camBtn').textContent='📷 '+tr('hudCam'+camMode);$('camBtn').onclick=e=>{e.stopPropagation();cycleCam();};
  {const t1=$('tb_cannon'),t2=$('tb_elec');if(t1)t1.lastChild.textContent=WEAPONS[player.weapons[0]].icon;if(t2&&player.weapons[2])t2.lastChild.textContent=WEAPONS[player.weapons[2]].icon;}
- if(BOSS){spawnBoss();bxStart(boss);}setupTeams(TM);buildHUD();setMusic(BOSS?'boss':'battle');if(player&&HOMEB(player))setTimeout(()=>{if(state==='play')feed('🏠 '+PILOTS[player.pilotKey].name+'의 고향! 필살기 게이지 +15%');},1500);setTimeout(()=>{if(state==='play')feed(window.__touch?'👆 빈 화면을 드래그하면 360° 둘러볼 수 있어요':'🖱️ 화면을 클릭하면 마우스로 시점 회전 · Esc 해제');},1500);feed(`${MAPS[curMap].name} · ${MODES[settings.mode].name} ${TM?(N/2)+' vs '+(N/2):N+'인'} · 전투 시작! 🎈`);setTimeout(()=>feed('왼쪽 아래 미니맵과 화면 끝 화살표가 적 위치예요'),1500);
+ if(BOSS){spawnBoss();bxStart(boss);}setupTeams(TM);buildHUD();setMusic(BOSS?'boss':'battle');if(player&&HOMEB(player))setTimeout(()=>{if(state==='play')feed('🏠 '+PILOTS[player.pilotKey].name+'의 고향! 필살기 게이지 +15%');},1500);setTimeout(()=>{if(state==='play')feed(window.__touch?tr('touchTip'):tr('mouseTip'));},1500);feed(`${MAPS[curMap].name} · ${MODES[settings.mode].name} ${TM?(N/2)+' vs '+(N/2):N+(uiLanguage==='en'?' players':'인')} · ${tr('matchStart')}`);setTimeout(()=>feed(tr('radarTip')),1500);
 }
 function showResult(win){unlockPtr();jingle(win);burnerAud(false);setTimeout(()=>sfx('coin'),win?900:500);
  if(resultShown)return;resultShown=true;
- $('rTitle').textContent=win?'🏆 승리!':'💥 격추됨';$('rTitle').style.color=win?'#ff8a3d':'#7a6bff';
- $('rStats').innerHTML=`난이도 <b>${DIFF.name}</b><br>${settings.mode==='boss'?`🐉 보스전 · <b>${win?'보스 격추 성공!':'보스에게 패배'}</b>`:TEAMMODE()?`팀전 ${settings.size/2} vs ${settings.size/2} · <b>${win?'우리 팀 승리':'우리 팀 패배'}</b>`:`순위 <b>${win?1:player.place}위</b> / ${settings.size}`}<br>격추 <b>${player.kills}</b> · 생존 시간 <b>${fmtTime(matchTime)}</b>`;
+ $('rTitle').textContent=win?tr('win'):tr('defeated');$('rTitle').style.color=win?'#ff8a3d':'#7a6bff';
+ $('rStats').innerHTML=`${tr('difficulty')} <b>${DIFF.name}</b><br>${settings.mode==='boss'?`${tr('bossBattle')} · <b>${win?tr('bossClear'):tr('bossLoss')}</b>`:TEAMMODE()?`${MODES.team.name} ${settings.size/2} vs ${settings.size/2} · <b>${win?tr('teamWin'):tr('teamLoss')}</b>`:`${tr('rank')} <b>${win?1:player.place}</b> / ${settings.size}`}<br>${tr('kills')} <b>${player.kills}</b> · ${tr('survival')} <b>${fmtTime(matchTime)}</b>`;
  const rd=$('rDiff');rd.innerHTML='';DIFFS.forEach(d=>{const c=document.createElement('button');c.className='chip'+(d.id===settings.diff?' sel':'');c.textContent=d.name;c.onclick=()=>{settings.diff=d.id;rd.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));document.querySelectorAll('#diffSel .chip').forEach(x=>x.classList.toggle('sel',x.dataset.k===d.id));$('diffDesc').textContent=d.desc;};rd.appendChild(c);});
  const place=win?1:clamp(player.place||settings.size,1,settings.size),mul=COIN_MUL[settings.diff]||1;
- const parts=[['참가',10],['격추 '+player.kills+'회',player.kills*15],settings.mode==='boss'?['보스 '+(win?'격추 보너스':'도전 보너스'),win?140:Math.round(40*(1-(boss?boss.L:1)))]:TEAMMODE()?['팀 '+(win?'승리':'패배')+' 보너스',win?40+settings.size*5:(player.alive?10:0)]:[place+'위 보너스',(N=>Math.round(50*Math.pow((N-place)/Math.max(1,N-1),1.5)*(N/4)))(settings.size)],['생존 시간',Math.floor(matchTime/5)]];
+ const parts=[[tr('participation'),10],[tr('kills')+' ×'+player.kills,player.kills*15],settings.mode==='boss'?[tr(win?'bossBonus':'attemptBonus'),win?140:Math.round(40*(1-(boss?boss.L:1)))]:TEAMMODE()?[tr(win?'teamWinBonus':'teamLossBonus'),win?40+settings.size*5:(player.alive?10:0)]:[tr('rankBonus')+' #'+place,(N=>Math.round(50*Math.pow((N-place)/Math.max(1,N-1),1.5)*(N/4)))(settings.size)],[tr('survival'),Math.floor(matchTime/5)]];
  const base=parts.reduce((a,p)=>a+p[1],0),total=Math.round(base*mul);
  dEv('play',1);if(win)dEv('win',1);if(TEAMMODE()?win:place<=2)dEv('top2',1);if(settings.diff==='hard'||settings.diff==='hell')dEv('hard',1);dEv('surv',matchTime,true);
  SAVE.coins+=total;const st=typeStat(settings.type);st.games++;if(win)st.wins++;st.kills+=player.kills;saveGame();
- $('rCoins').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<div class="rc"><span>${p[0]}</span><b>+${p[1]}</b></div>`).join('')+(mul!==1?`<div class="rc"><span>난이도 배율</span><b>×${mul}</b></div>`:'')+`<div class="rc tot"><span>획득 코인</span><b>🪙 +${total}</b></div><div class="rc"><span>보유 코인</span><b>🪙 ${SAVE.coins}</b></div>`;
- const can=affordableHint(),dn=dailyClaimable();$('rHint').textContent=(dn?'📅 받을 미션 보상 '+dn+'개! ':'')+(can?'🎁 '+can+' 해금 가능! 격납고로 가보세요':'');
+ $('rCoins').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<div class="rc"><span>${p[0]}</span><b>+${p[1]}</b></div>`).join('')+(mul!==1?`<div class="rc"><span>${tr('rate')}</span><b>×${mul}</b></div>`:'')+`<div class="rc tot"><span>${tr('coinsEarned')}</span><b>🪙 +${total}</b></div><div class="rc"><span>${tr('coinsHeld')}</span><b>🪙 ${SAVE.coins}</b></div>`;
+ const can=affordableHint(),dn=dailyClaimable();$('rHint').textContent=(dn?tr('missionHint',{count:dn}):'')+(can?tr('unlockHint',{items:can}):'');
  $('result').classList.remove('hidden');$('touch').classList.add('hidden');
 }
 function openMenu(){burnerAud(false);setMusic('menu');setTimeout(()=>{const tb=$('tutBtn');if(tb)tb.textContent=SAVE.tutDone?'🎓 혼자 연습 비행 다시 하기':'🎓 처음이라면 여기부터! 1분 연습 비행 (+100코인)';},0);if(TUT.on){TUT.on=false;$('tutBox').classList.add('hidden');Object.assign(settings,TUT.saved||{});}
@@ -2399,7 +2491,7 @@ function setKeyhint(show){const k=$('keyhint');if(!k)return;k.classList.toggle('
 $('khBtn').onclick=e=>{e.stopPropagation();setKeyhint(true);clearTimeout(window.__khT);window.__khT=setTimeout(()=>setKeyhint(false),9000);};
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(state==='play'){setPause(!paused);e.preventDefault();}}if(e.code==='KeyH'&&state==='play'){const k=$('keyhint');setKeyhint(k.classList.contains('min'));}});
 function askBuy(name,price,cb){if(SAVE.coins<price){$('buyTxt').innerHTML=`<b>${name}</b><br>🪙 ${price} 필요해요<br><small>지금 ${SAVE.coins}개 · ${price-SAVE.coins}개 더 모아오세요</small>`;$('buyYes').style.display='none';}else{$('buyTxt').innerHTML=`<b>${name}</b> 해금할까요?<br>🪙 ${price} → 남는 코인 ${SAVE.coins-price}`;$('buyYes').style.display='';}buyCb=()=>{SAVE.coins-=price;cb();saveGame();menuSync();};$('buyModal').classList.remove('hidden');}
-function affordableHint(){const c=[];Object.entries(PRICE.type).forEach(([k,p])=>{if(!SAVE.types.includes(k)&&SAVE.coins>=p)c.push(TYPES[k].name);});Object.entries(PRICE.pal).forEach(([k,p])=>{if(!SAVE.pals.includes(k)&&SAVE.coins>=p)c.push(palById(k).name+' 색');});return c.slice(0,2).join(', ');}
+function affordableHint(){const c=[];Object.entries(PRICE.type).forEach(([k,p])=>{if(!SAVE.types.includes(k)&&SAVE.coins>=p)c.push(TYPES[k].name);});Object.entries(PRICE.pal).forEach(([k,p])=>{if(!SAVE.pals.includes(k)&&SAVE.coins>=p)c.push(uiLanguage==='en'?BalloonI18n.entityName(uiLanguage,'palette',k,palById(k).name)+' paint':palById(k).name+' 색');});return c.slice(0,2).join(', ');}
 let menuSync=()=>{};
 (function(){
  const ts=$('typeSel'),ps=$('palSel'),es=$('embSel'),ds=$('diffSel');
@@ -2417,6 +2509,9 @@ let menuSync=()=>{};
  const pls=$('pilotSel');Object.entries(PILOTS).filter(([k,P])=>MODEL_CFG[P.model]).forEach(([k,P])=>{const d=document.createElement('div');d.className='tcard pc';d.dataset.k=k;d.onclick=()=>{
    if(!(SAVE.pilots||[]).includes(k))askBuy('조종사 '+P.name,P.price,()=>{SAVE.pilots.push(k);settings.pilot=k;});else{settings.pilot=k;menuSync();buildPreview();}};pls.appendChild(d);});
  menuSync=function(){
+  for(const chip of $('modeSel').querySelectorAll('[data-k]'))chip.textContent=MODES[chip.dataset.k].name;
+  for(const chip of $('diffSel').querySelectorAll('[data-k]'))chip.textContent=DIFFS.find(d=>d.id===chip.dataset.k).name;
+  for(const chip of $('mapSel').querySelectorAll('[data-k]'))chip.textContent=chip.dataset.k==='random'?tr('randomMap'):MAPS[chip.dataset.k].name;
   $('coinTxt').textContent=SAVE.coins;
   try{renderDaily();}catch(e){}
   SAVE.vars=SAVE.vars||['royal','falcon','iron','bolt'];
@@ -2431,8 +2526,8 @@ let menuSync=()=>{};
   es.querySelectorAll('.chip').forEach(el=>{el.classList.toggle('sel',el.dataset.k===settings.emb);el.classList.toggle('locked',!SAVE.embs.includes(el.dataset.k));});
   ds.querySelectorAll('.chip').forEach(el=>el.classList.toggle('sel',el.dataset.k===settings.diff));
   $('modeSel').querySelectorAll('.chip').forEach(el=>el.classList.toggle('sel',el.dataset.k===settings.mode));$('sizeSel').querySelectorAll('.chip').forEach(el=>el.classList.toggle('sel',+el.dataset.k===settings.size));$('modeDesc').textContent=(LORE[settings.mode]?LORE[settings.mode]+' · ':'')+MODES[settings.mode].desc+(settings.mode==='boss'?'':TEAMMODE()?` · ${settings.size/2} vs ${settings.size/2}`:` · ${settings.size}명 난전`);
-  $('mapSel').querySelectorAll('.chip').forEach(el=>el.classList.toggle('sel',el.dataset.k===settings.map));$('mapDesc').textContent=settings.map==='random'?'매 판 다른 맵이 랜덤으로 나와요':MAPS[settings.map].desc+(MAPS[settings.map].home?` · 🏠 ${PILOTS[MAPS[settings.map].home].emoji}${PILOTS[MAPS[settings.map].home].name}의 고향 — ${MAPS[settings.map].story} (${PILOTS[MAPS[settings.map].home].name}로 싸우면 필살기 +15%)`:'');$('diffDesc').textContent=DIFFS.find(d=>d.id===settings.diff).desc;
-  const owned=SAVE.types.includes(settings.type);const sv=selVar(settings.type),svOwn=(SAVE.vars||[]).includes(sv.id);$('startBtn').textContent=!modelsReady()?'🎈 기체 불러오는 중...':!owned?`🔒 ${TYPES[settings.type].name} 해금하기 (🪙${PRICE.type[settings.type]})`:svOwn?'전투 시작!':`🔒 ${sv.name} 해금하기 (🪙${sv.price})`;
+  $('mapSel').querySelectorAll('.chip').forEach(el=>el.classList.toggle('sel',el.dataset.k===settings.map));$('mapDesc').textContent=settings.map==='random'?tr('randomMapHint'):MAPS[settings.map].desc+(MAPS[settings.map].home?` · 🏠 ${PILOTS[MAPS[settings.map].home].emoji}${tr('mapHome',{pilot:PILOTS[MAPS[settings.map].home].name})} — ${MAPS[settings.map].story} (${tr('pilotHomeCharge',{pilot:PILOTS[MAPS[settings.map].home].name})})`:'');$('diffDesc').textContent=DIFFS.find(d=>d.id===settings.diff).desc;
+  const owned=SAVE.types.includes(settings.type);const sv=selVar(settings.type),svOwn=(SAVE.vars||[]).includes(sv.id);$('startBtn').textContent=!modelsReady()?tr('loading'):!owned?`🔒 ${tr('unlock')} ${TYPES[settings.type].name} (🪙${PRICE.type[settings.type]})`:svOwn?tr('startPlain'):`🔒 ${tr('unlock')} ${sv.name} (🪙${sv.price})`;
   if(!owned){$('upgBox').innerHTML=`<b>${TYPES[settings.type].name}</b> 🔒 아직 잠겨 있어요<br><span style="color:#7a3cff">⭐ ${TYPES[settings.type].passive}</span><br>${TYPES[settings.type].desc} · 스킬 ${TYPES[settings.type].skillIcon} ${TYPES[settings.type].skillName}<div class="row2">해금하면 바로 출격할 수 있어요<button class="mini" id="unlockBtn">해금 🪙${PRICE.type[settings.type]}</button></div>`;const tk=settings.type;$('unlockBtn').onclick=()=>askBuy(TYPES[tk].name,PRICE.type[tk],()=>{SAVE.types.push(tk);});SAVE.last={type:SAVE.types.includes(settings.type)?settings.type:'cannon',pal:settings.pal,emb:settings.emb,diff:settings.diff};saveGame();return;}
   const k=settings.type,lv=SAVE.lv[k]||1,B=lvBonus(lv),N=lvBonus(Math.min(MAXLV,lv+1)),st=typeStat(k),cost=upgCost(lv);
   const VL=varAvail(k),cv=selVar(k);SAVE.vars=SAVE.vars||['royal','falcon','iron','bolt'];const vrow=VL.length>1?`<div class="vrow">${VL.map(v=>{const own=SAVE.vars.includes(v.id),sel=v.id===cv.id;return `<button class="vchip${sel?' sel':''}${own?'':' lock'}" data-v="${v.id}">${THUMBS[v.model]?`<img src="${THUMBS[v.model]}">`:'🎈'}<b>${v.name}</b><small>${own?(sel?'탑승 중':'고르기'):'🔒 🪙'+v.price}</small></button>`;}).join('')}</div>`:'';
@@ -2483,24 +2578,48 @@ function lbSetPilot(k){settings.pilot=k;if(pOwn(k))LB.lastOwned=k;menuSync();bui
 function lbCycleP(d){const ks=PKEYS();let i=ks.indexOf(settings.pilot);i=(i+d+ks.length)%ks.length;lbSetPilot(ks[i]);}
 function lbCycleB(d){const cards=[...$('typeSel').querySelectorAll('.tcard')].filter(el=>el.style.display!=='none');if(!cards.length)return;let i=cards.findIndex(el=>el.classList.contains('sel'));i=(i+d+cards.length)%cards.length;cards[i].click();lbRender();}
 function lbAud(){try{const o=audOpt();$('lbMus').textContent=o.m?'🎵':'🔇';$('lbSfx').textContent=o.s?'🔔':'🔕';$('lbMus').style.opacity=o.m?1:.6;$('lbSfx').style.opacity=o.s?1:.6;}catch(e){}}
+function localizeEntityNames(group, entries, key='name'){
+ for(const [id, entry] of Object.entries(entries)){
+  const korean=entry[key];
+  Object.defineProperty(entry,key,{enumerable:true,configurable:true,
+   get:()=>BalloonI18n.entityName(uiLanguage,group,id,korean)});
+ }
+}
+localizeEntityNames('type',TYPES);
+localizeEntityNames('pilot',PILOTS);
+localizeEntityNames('pilotDesc',PILOTS,'desc');
+localizeEntityNames('pilotPassive',PILOTS,'passive');
+localizeEntityNames('pilotDream',PILOTS,'dream');
+localizeEntityNames('typeDesc',TYPES,'desc');
+const variantsById=Object.fromEntries(Object.values(VARIANTS).flat().map(v=>[v.id,v]));
+localizeEntityNames('variant',variantsById);
+localizeEntityNames('perk',variantsById,'perk');
+const mapIcons=Object.fromEntries(Object.entries(MAPS).map(([id,map])=>[id,map.name.split(' ')[0]]));
+localizeEntityNames('map',MAPS);
+localizeEntityNames('mapDesc',MAPS,'desc');
+localizeEntityNames('mapStory',MAPS,'story');
+localizeEntityNames('mode',MODES);
+localizeEntityNames('weapon',WEAPONS);
+localizeEntityNames('pilotSkill',PSKILL);
+localizeEntityNames('difficulty',Object.fromEntries(DIFFS.map(d=>[d.id,d])));
 function lbRender(){lbAud();
  const k=settings.pilot,P=PILOTS[k]||PILOTS.ruby,own=pOwn(k),th=THUMBS[P.model],H=homeOf(k),SK=PSKILL[k]||{},ks=PKEYS();
  $('lbCoin').textContent=SAVE.coins;
- $('lbPilot').innerHTML=`<div class="row"><div class="av">${th?`<img src="${th}">`:P.emoji}</div><div><div class="nm">${P.emoji} ${P.name}${own?'':' 🔒'}</div><div class="ds">${P.desc}</div>${H?`<div class="hm">🏠 고향 · ${H.name}</div>`:''}</div></div>
-  ${P.dream?`<div class="dream">💭 ${P.dream}</div>`:''}<div class="ab">✨ ${P.passive}<br>🙋 F 스킬 · ${SK.icon||''} ${SK.name||''}</div>
+ $('lbPilot').innerHTML=`<div class="row"><div class="av">${th?`<img src="${th}">`:P.emoji}</div><div><div class="nm">${P.emoji} ${P.name}${own?'':' 🔒'}</div><div class="ds">${P.desc}</div>${H?`<div class="hm">🏠 ${tr('home')} · ${H.name}</div>`:''}</div></div>
+  ${P.dream?`<div class="dream">💭 ${P.dream}</div>`:''}<div class="ab">✨ ${P.passive}<br>🙋 ${tr('pilotSkillKey')} · ${SK.icon||''} ${SK.name||''}</div>
   ${own?'':`<button class="lbBuy" id="lbBuyP">🔓 ${P.name} 해금하기 · 🪙 ${P.price}</button>`}
-  <div class="lbArrows"><button id="lbPPrev">◀</button><div class="mid">조종사 ${ks.indexOf(k)+1} / ${ks.length}</div><button id="lbPNext">▶</button></div>`;
+  <div class="lbArrows"><button id="lbPPrev">◀</button><div class="mid">${tr('pilots')} ${ks.indexOf(k)+1} / ${ks.length}</div><button id="lbPNext">▶</button></div>`;
  $('lbPPrev').onclick=()=>lbCycleP(-1);$('lbPNext').onclick=()=>lbCycleP(1);
  {const bb=$('lbBuyP');if(bb)bb.onclick=()=>askBuy('조종사 '+P.name,P.price,()=>{SAVE.pilots.push(k);settings.pilot=k;LB.lastOwned=k;setTimeout(lbRender,30);});}
  const T=TYPES[settings.type],V=selVar(settings.type),lv=(SAVE.lv||{})[settings.type]||1,tOwn=SAVE.types.includes(settings.type)&&(SAVE.vars||[]).includes(V.id);
- $('lbBalloon').innerHTML=`<div class="t">🎈 ${V.name}${tOwn?'':' 🔒'} <span class="k">· ${T.name} Lv.${lv}</span></div><div class="k">${T.skillIcon} ${T.skillName} · ${T.ultIcon||'💥'} ${T.ultName||'필살기'}</div><div class="lbArrows"><button id="lbBPrev">◀</button><div class="mid">열기구 바꾸기</div><button id="lbBNext">▶</button></div>`;
+ $('lbBalloon').innerHTML=`<div class="t">🎈 ${V.name}${tOwn?'':' 🔒'} <span class="k">· ${T.name} Lv.${lv}</span></div><div class="k">${T.skillIcon} ${BalloonI18n.entityName(uiLanguage,'skill',T.skill,T.skillName)} · ${T.ultIcon||'💥'} ${BalloonI18n.entityName(uiLanguage,'ultimate',T.ult,T.ultName||tr('ultimate'))}</div><div class="lbArrows"><button id="lbBPrev">◀</button><div class="mid">${uiLanguage==='en'?'Change Balloon':'열기구 바꾸기'}</div><button id="lbBNext">▶</button></div>`;
  $('lbBPrev').onclick=()=>lbCycleB(-1);$('lbBNext').onclick=()=>lbCycleB(1);
- const mp=settings.map==='random'?'🎲 랜덤 맵':MAPS[settings.map].name;
- $('lbSum').innerHTML=`<b>${MODES[settings.mode].name}</b>${settings.mode==='boss'?'':' · '+settings.size+'인'} · ${mp} · ${(DIFFS.find(d=>d.id===settings.diff)||{}).name||''}<br><small style="color:#8a6ab0">${LORE[settings.mode]||''} · 눌러서 바꾸기</small>`;
+ const mp=settings.map==='random'?tr('randomMap'):MAPS[settings.map].name;
+ $('lbSum').innerHTML=`<b>${MODES[settings.mode].name}</b>${settings.mode==='boss'?'':' · '+settings.size+(uiLanguage==='en'?' players':'인')} · ${mp} · ${(DIFFS.find(d=>d.id===settings.diff)||{}).name||''}<br><small style="color:#8a6ab0">${(uiLanguage==='en'?englishLore:LORE)[settings.mode]||''} · ${uiLanguage==='en'?'Tap to change':'눌러서 바꾸기'}</small>`;
  const st=$('lbStart'),sb=$('startBtn').textContent;
  if(!own){st.textContent=`🔒 ${P.name} 해금하기 (🪙${P.price})`;st.classList.add('lock');}
- else if(sb!=='전투 시작!'){st.textContent=sb;st.classList.add('lock');}
- else{st.textContent='⚔️ 전투 시작!';st.classList.remove('lock');}
+ else if(sb!==tr('startPlain')){st.textContent=sb;st.classList.add('lock');}
+ else{st.textContent=tr('start');st.classList.remove('lock');}
 }
 $('lbSum').onclick=()=>openSheet('battle');
 $('lbStart').onclick=()=>{const k=settings.pilot,P=PILOTS[k];if(!pOwn(k)){askBuy('조종사 '+P.name,P.price,()=>{SAVE.pilots.push(k);LB.lastOwned=k;setTimeout(lbRender,30);});return;}closeSheet();$('startBtn').click();setTimeout(lbRender,50);};
@@ -2510,7 +2629,7 @@ $('lbTut').onclick=()=>{if(!pOwn(settings.pilot)){settings.pilot=LB.lastOwned;bu
 // greet
 function lbGreet(quiet){if(!preview||state!=='menu')return;const P=PILOTS[settings.pilot]||PILOTS.ruby;const W=preview.wander;
  if(W){W.mode='jump';W.t=.9;W.jt=0;}try{emote(preview,['💕','✨','😊','🎈'][Math.floor(Math.random()*4)],1.4);}catch(e){}
- const L=P.lines||['안녕!'];const say=$('lbSay');say.textContent=L[Math.floor(Math.random()*L.length)];say.classList.add('on');LB.sayT=2.6;if(!quiet)try{sfx('pop');}catch(e){}}
+ const L=uiLanguage==='en'?['Ready to take flight!','See you in the skies!','The sky awaits!']:(P.lines||['안녕!']);const say=$('lbSay');say.textContent=L[Math.floor(Math.random()*L.length)];say.classList.add('on');LB.sayT=2.6;if(!quiet)try{sfx('pop');}catch(e){}}
 // drag orbit + tap
 {const cv=renderer.domElement;let d=null;
  cv.addEventListener('pointerdown',e=>{if(state!=='menu')return;d={x:e.clientX,y:e.clientY,m:0};LB.drag=true;});
@@ -2654,11 +2773,11 @@ function cxRender(){document.querySelectorAll('.cxTab').forEach(b=>b.classList.t
   L.innerHTML=ks.map(k=>{const P=PILOTS[k],th=THUMBS[P.model],o=pOwn(k);return `<div class="cxIt${k===CX.sel?' sel':''}${o?'':' lk'}" data-k="${k}">${o?'':'<span class="lkI">🔒</span>'}${th?`<img src="${th}">`:`<i>${P.emoji}</i>`}${P.name}</div>`;}).join('');
   L.querySelectorAll('.cxIt').forEach(el=>el.onclick=()=>{CX.sel=el.dataset.k;settings.pilot=CX.sel;buildPreview();cxRender();setTimeout(()=>lbGreet(true),350);});
   const k=CX.sel,P=PILOTS[k],H=homeOf(k),Hk=lbHomeKey(k),SK=PSKILL[k]||{},st=pStat(k),o=pOwn(k);
-  D.innerHTML=`<h2>${P.emoji} ${P.name}</h2><div class="ttl">${P.desc}</div>${H?`<span class="home" id="cxHome">🏠 고향 · ${H.name} ▸</span>`:''}
-   <div class="bio">${BIO[k]||''}</div><div class="drm">💭 <b>꿈</b> · ${P.dream||''}</div>
-   ✨ <b>패시브</b> · ${P.passive}<br>🙋 <b>F 스킬 · ${SK.icon||''} ${SK.name||''}</b> — ${SKD[k]||''} (재사용 ${SK.cd||'?'}초)<br>${H?`🏠 <b>고향 보너스</b> · ${H.name}에서 싸우면 필살기 게이지 +15%`:''}
-   <div class="cxRec"><div><b>${st.g}</b>출전</div><div><b>${st.w}</b>승리</div><div><b>${st.g?Math.round(st.w/st.g*100):0}%</b>승률</div><div><b>${st.k}</b>격추</div></div>
-   <div class="cxBtns"><button id="cxHi">👋 인사하기</button><button id="cxWin">🏆 승리 모션</button>${o?`<button class="pri" id="cxPick">${settings.pilot===k&&LB.lastOwned===k?'✅ 출전 중':'🎈 이 조종사로 출전'}</button>`:`<button class="pri" id="cxBuy">🔓 해금 · 🪙 ${P.price}</button>`}</div>`;
+  D.innerHTML=`<h2>${P.emoji} ${P.name}</h2><div class="ttl">${P.desc}</div>${H?`<span class="home" id="cxHome">🏠 ${tr('home')} · ${H.name} ▸</span>`:''}
+   <div class="bio">${BalloonI18n.entityName(uiLanguage,'bio',k,BIO[k]||'')}</div><div class="drm">💭 <b>${tr('dream')}</b> · ${P.dream||''}</div>
+   ✨ <b>${tr('passive')}</b> · ${P.passive}<br>🙋 <b>${tr('pilotSkillKey')} · ${SK.icon||''} ${SK.name||''}</b> — ${BalloonI18n.entityName(uiLanguage,'pilotSkillDesc',k,SKD[k]||'')} (${tr('cooldownSeconds',{seconds:SK.cd??'?'})})<br>${H?`🏠 <b>${tr('homeBonus')}</b> · ${tr('homeCharge',{map:H.name})}`:''}
+   <div class="cxRec"><div><b>${st.g}</b>${tr('played')}</div><div><b>${st.w}</b>${tr('wins')}</div><div><b>${st.g?Math.round(st.w/st.g*100):0}%</b>${tr('winRate')}</div><div><b>${st.k}</b>${tr('kills')}</div></div>
+   <div class="cxBtns"><button id="cxHi">${tr('greet')}</button><button id="cxWin">${tr('victoryPose')}</button>${o?`<button class="pri" id="cxPick">${settings.pilot===k&&LB.lastOwned===k?tr('selected'):tr('choosePilot')}</button>`:`<button class="pri" id="cxBuy">🔓 ${tr('unlock')} · 🪙 ${P.price}</button>`}</div>`;
   $('cxHi').onclick=()=>lbGreet();$('cxWin').onclick=lbVictory;
   {const h=$('cxHome');if(h)h.onclick=()=>wmOpen(Hk);}
   {const b=$('cxPick');if(b)b.onclick=()=>{settings.pilot=k;LB.lastOwned=k;menuSync();cxRender();lbGreet();};}
@@ -2669,11 +2788,11 @@ function cxRender(){document.querySelectorAll('.cxTab').forEach(b=>b.classList.t
   L.querySelectorAll('.cxIt').forEach(el=>el.onclick=()=>{CX.sel=el.dataset.id;const [k,v]=CX.sel.split('|');const c=cards.find(x=>x.dataset.k===k&&x.dataset.v===v);if(c)c.click();cxRender();});
   if(!CX.sel){D.innerHTML='';return;}const [k,v]=CX.sel.split('|'),T=TYPES[k],V=VARIANTS[k].find(x=>x.id===v),st=typeStat(k),lv=(SAVE.lv||{})[k]||1,ts=(typeof TSTAT!=='undefined'&&TSTAT[k])||null;
   const o=SAVE.types.includes(k)&&(SAVE.vars||[]).includes(V.id);
-  D.innerHTML=`<h2>🎈 ${V.name}</h2><div class="ttl">${T.name} ${VARIANTS[k].indexOf(V)+1}호 · Lv.${lv} · 등급 ${(GRADE[k]||['?'])[0]}</div>
-   <div class="bio">🎈 ${V.perk}<br>⭐ ${T.passive}<br>${T.desc||''}</div>
-   🔫 <b>무기</b> · ${T.loadout}<br>🌀 <b>스킬</b> · ${T.skillIcon} ${T.skillName}<br>💥 <b>필살기</b> · ${T.ultIcon||''} ${T.ultName||''}
-   <div class="cxRec"><div><b>${st.games}</b>출전</div><div><b>${st.wins}</b>승리</div><div><b>${st.games?Math.round(st.wins/st.games*100):0}%</b>승률</div><div><b>${st.kills}</b>격추</div></div>
-   <div class="cxBtns">${o?'<button class="pri" id="cxBClose">✅ 이 기체로 출전</button>':`<button class="pri" id="cxBGo">🔓 격납고에서 해금하기</button>`}</div>`;
+  D.innerHTML=`<h2>🎈 ${V.name}</h2><div class="ttl">${tr('codexNumber',{type:T.name,number:VARIANTS[k].indexOf(V)+1,level:lv,grade:BalloonI18n.entityName(uiLanguage,'grade',k,(GRADE[k]||['?'])[0])})}</div>
+   <div class="bio">🎈 ${BalloonI18n.entityName(uiLanguage,'variantPerk',V.id,V.perk)}<br>⭐ ${BalloonI18n.entityName(uiLanguage,'typeTrait',k,T.passive)}<br>${BalloonI18n.entityName(uiLanguage,'typeDesc',k,T.desc||'')}</div>
+   🔫 <b>${tr('weapon')}</b> · ${BalloonI18n.entityName(uiLanguage,'typeLoadout',k,T.loadout)}<br>🌀 <b>${tr('skill')}</b> · ${T.skillIcon} ${BalloonI18n.entityName(uiLanguage,'skill',T.skill,T.skillName)}<br>💥 <b>${tr('ultimate')}</b> · ${T.ultIcon||''} ${BalloonI18n.entityName(uiLanguage,'ultimate',T.ult,T.ultName||'')}
+   <div class="cxRec"><div><b>${st.games}</b>${tr('played')}</div><div><b>${st.wins}</b>${tr('wins')}</div><div><b>${st.games?Math.round(st.wins/st.games*100):0}%</b>${tr('winRate')}</div><div><b>${st.kills}</b>${tr('kills')}</div></div>
+   <div class="cxBtns">${o?`<button class="pri" id="cxBClose">${tr('chooseBalloon')}</button>`:`<button class="pri" id="cxBGo">${tr('unlockHangar')}</button>`}</div>`;
   {const b=$('cxBClose');if(b)b.onclick=cxClose;}{const b=$('cxBGo');if(b)b.onclick=()=>{cxClose();openSheet('hangar');};}
  }}
 document.querySelectorAll('.cxTab').forEach(b=>b.onclick=()=>{CX.tab=b.dataset.t;CX.sel=CX.tab==='p'?settings.pilot:null;cxRender();});
@@ -2689,19 +2808,19 @@ function wmDraw(){const sv=$('wmSvg');let h=`<defs><radialGradient id="wmg" cx="
  for(let i=0;i<26;i++){const x=rnd(i)*1100,y=rnd(i+50)*680,r=30+rnd(i+99)*60;h+=`<g opacity=".7"><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r*.8}" cy="${y+8}" r="${r*.7}" fill="#fff"/><circle cx="${x-r*.8}" cy="${y+10}" r="${r*.6}" fill="#fff"/></g>`;}
  const C=[550,250];
  for(const k in WMPOS){const [x,y]=WMPOS[k];h+=`<path d="M${C[0]} ${C[1]} Q ${(C[0]+x)/2+(y-C[1])*.15} ${(C[1]+y)/2-(x-C[0])*.15} ${x} ${y}" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" fill="none" opacity=".9"/>`;}
- h+=`<g class="wmN" data-k="fest" filter="url(#wsh)"><ellipse cx="${C[0]}" cy="${C[1]+26}" rx="92" ry="26" fill="#d9c7a8"/><ellipse cx="${C[0]}" cy="${C[1]+14}" rx="96" ry="32" fill="#fff6e0" stroke="#ffd27a" stroke-width="5"/><text x="${C[0]}" y="${C[1]+8}" font-size="54" text-anchor="middle">🎪</text><text x="${C[0]}" y="${C[1]+66}" font-size="17" text-anchor="middle" fill="#7a4a10" font-weight="800" paint-order="stroke" stroke="#fff" stroke-width="5">하늘의 대축제 경기장</text></g>`;
- h+=`<g class="wmN" data-k="boss" filter="url(#wsh)"><circle cx="1010" cy="510" r="54" fill="#3a2a5a" opacity=".9"/><circle cx="1010" cy="510" r="54" fill="none" stroke="#b08aff" stroke-width="4" stroke-dasharray="6 6"/><text x="1010" y="526" font-size="46" text-anchor="middle">⚡</text><text x="1010" y="584" font-size="15" text-anchor="middle" fill="#fff" font-weight="800" paint-order="stroke" stroke="#3a2a5a" stroke-width="5">폭풍의 눈 (보스)</text></g>`;
+ h+=`<g class="wmN" data-k="fest" filter="url(#wsh)"><ellipse cx="${C[0]}" cy="${C[1]+26}" rx="92" ry="26" fill="#d9c7a8"/><ellipse cx="${C[0]}" cy="${C[1]+14}" rx="96" ry="32" fill="#fff6e0" stroke="#ffd27a" stroke-width="5"/><text x="${C[0]}" y="${C[1]+8}" font-size="54" text-anchor="middle">🎪</text><text x="${C[0]}" y="${C[1]+66}" font-size="17" text-anchor="middle" fill="#7a4a10" font-weight="800" paint-order="stroke" stroke="#fff" stroke-width="5">${tr('arenaTitle')}</text></g>`;
+ h+=`<g class="wmN" data-k="boss" filter="url(#wsh)"><circle cx="1010" cy="510" r="54" fill="#3a2a5a" opacity=".9"/><circle cx="1010" cy="510" r="54" fill="none" stroke="#b08aff" stroke-width="4" stroke-dasharray="6 6"/><text x="1010" y="526" font-size="46" text-anchor="middle">⚡</text><text x="1010" y="584" font-size="15" text-anchor="middle" fill="#fff" font-weight="800" paint-order="stroke" stroke="#3a2a5a" stroke-width="5">${tr('eyeTitle')}</text></g>`;
  for(const k in WMPOS){const [x,y]=WMPOS[k],M=MAPS[k],c=WMCOL[k],P=PILOTS[M.home]||{},th=P.model&&THUMBS[P.model],sel=WM.sel===k;
   h+=`<g class="wmN" data-k="${k}" filter="url(#wsh)" style="transform-origin:${x}px ${y}px"><ellipse cx="${x}" cy="${y+30}" rx="70" ry="24" fill="${c[1]}"/><path d="M${x-62} ${y+26} Q ${x} ${y+96} ${x+62} ${y+26} Z" fill="${c[1]}" opacity=".85"/><ellipse cx="${x}" cy="${y+18}" rx="76" ry="30" fill="${c[0]}" stroke="${sel?'#ff7a3a':'#fff'}" stroke-width="${sel?7:4}"/>
-   <text x="${x}" y="${y+22}" font-size="44" text-anchor="middle">${M.name.split(' ')[0]}</text>
+   <text x="${x}" y="${y+22}" font-size="44" text-anchor="middle">${mapIcons[k]}</text>
    ${th?`<clipPath id="wc${k}"><circle cx="${x+58}" cy="${y-20}" r="22"/></clipPath><circle cx="${x+58}" cy="${y-20}" r="25" fill="#fff"/><image href="${th}" x="${x+36}" y="${y-42}" width="44" height="44" clip-path="url(#wc${k})"/>`:`<circle cx="${x+58}" cy="${y-20}" r="22" fill="#fff"/><text x="${x+58}" y="${y-12}" font-size="22" text-anchor="middle">${P.emoji||''}</text>`}
-   <text x="${x}" y="${y+76}" font-size="17" text-anchor="middle" fill="#2a2a5a" font-weight="800" paint-order="stroke" stroke="#fff" stroke-width="6">${M.name.split(' ').slice(1).join(' ')}</text></g>`;}
+   <text x="${x}" y="${y+76}" font-size="17" text-anchor="middle" fill="#2a2a5a" font-weight="800" paint-order="stroke" stroke="#fff" stroke-width="6">${uiLanguage==='en'?M.name:M.name.split(' ').slice(1).join(' ')}</text></g>`;}
  sv.innerHTML=h;sv.querySelectorAll('.wmN').forEach(g=>g.onclick=()=>wmSel(g.dataset.k));}
 function wmSel(k){WM.sel=k;wmDraw();const I=$('wmInfo');I.classList.remove('hidden');try{sfx('click');}catch(e){}
- if(k==='fest'){I.innerHTML=`<h3>🎪 하늘의 대축제 경기장</h3>매년 여덟 지역의 대표 조종사가 모여 최고의 비행사를 가리는 곳이에요. 개인전과 팀전이 바로 이 대회예요.<div class="cxBtns"><button class="pri" id="wmA">🏆 개인전 준비</button><button id="wmB">🤝 팀전 준비</button></div>`;$('wmA').onclick=()=>{settings.mode='ffa';menuSync();wmClose();};$('wmB').onclick=()=>{settings.mode='team';menuSync();wmClose();};return;}
- if(k==='boss'){I.innerHTML=`<h3>⚡ 폭풍의 눈</h3>정체불명의 거대 비행선 <b>폭풍의 대왕</b>이 숨어 있는 곳이에요. 조종사 넷이 힘을 합쳐야만 맞설 수 있어요.<div class="cxBtns"><button class="pri" id="wmA">⚔️ 보스전 준비</button></div>`;$('wmA').onclick=()=>{settings.mode='boss';menuSync();wmClose();};return;}
+ if(k==='fest'){I.innerHTML=`<h3>${tr('arenaTitle')}</h3>${tr('arenaIntro')}<div class="cxBtns"><button class="pri" id="wmA">${tr('arenaSolo')}</button><button id="wmB">${tr('arenaTeam')}</button></div>`;$('wmA').onclick=()=>{settings.mode='ffa';menuSync();wmClose();};$('wmB').onclick=()=>{settings.mode='team';menuSync();wmClose();};return;}
+ if(k==='boss'){I.innerHTML=`<h3>${tr('eyeTitle')}</h3>${tr('eyeIntro')}<div class="cxBtns"><button class="pri" id="wmA">${tr('eyeStart')}</button></div>`;$('wmA').onclick=()=>{settings.mode='boss';menuSync();wmClose();};return;}
  const M=MAPS[k],P=PILOTS[M.home]||{},o=pOwn(M.home);
- I.innerHTML=`<h3>${M.name}</h3>${M.desc}<br>🏠 <b>${P.emoji||''} ${P.name||''}</b>의 고향 — ${M.story||''}${o?'':' <small>(🔒 아직 만나지 못한 조종사)</small>'}<div class="cxBtns"><button class="pri" id="wmA">🗺️ 이 지역에서 전투</button><button id="wmB">👀 지역 둘러보기</button><button id="wmC">📚 ${P.name||''} 도감</button></div>`;
+ I.innerHTML=`<h3>${M.name}</h3>${M.desc}<br>🏠 <b>${P.emoji||''} ${tr('mapHome',{pilot:P.name||''})}</b> — ${M.story||''}${o?'':` <small>(${tr('mapUnknownPilot')})</small>`}<div class="cxBtns"><button class="pri" id="wmA">${tr('mapBattle')}</button><button id="wmB">${tr('mapExplore')}</button><button id="wmC">${tr('mapPilotCodex',{pilot:P.name||''})}</button></div>`;
  $('wmA').onclick=()=>{settings.map=k;menuSync();wmClose();try{sfx('click');}catch(e){}};
  $('wmB').onclick=()=>{wmClose();cxClose();LB.peek=k;settings.pilot=M.home;buildPreview();lbRender();HG.peek=true;$('hgBack').classList.remove('hidden');};
  $('wmC').onclick=()=>{wmClose();CX.tab='p';cxOpen('p');CX.sel=M.home;settings.pilot=M.home;buildPreview();cxRender();};}
@@ -2732,20 +2851,20 @@ function netCalcHp(){try{const b=new Balloon({name:'tmp',pilotKey:settings.pilot
 function netOwnedOk(){const k=settings.type,v=selVar(k);return SAVE.types.includes(k)&&(SAVE.vars||[]).includes(v.id)&&(SAVE.pilots||['ruby']).includes(settings.pilot);}
 async function netConnect(){
  if(NET.ws&&(NET.ws.readyState===0||NET.ws.readyState===1))return true;
- netStatus('🌐 서버에 연결하는 중… (잠들어 있던 서버는 깨어나는 데 최대 1분 걸려요)','wait');
+ netStatus(tr('serverConnecting'),'wait');
  const t0=performance.now();let up=false;
  while(performance.now()-t0<75000){try{const r=await fetch(netHttp(NET.url)+'/health',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ok){up=true;break;}}}catch(e){}
-  netStatus(`🌐 서버를 깨우는 중… ${Math.round((performance.now()-t0)/1000)}초`,'wait');await new Promise(r=>setTimeout(r,2500));if(!$('netPanel')||$('netPanel').classList.contains('hidden'))return false;}
- if(!up){netStatus('😢 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.','err');return false;}
+  netStatus(`${tr('serverWake')} ${Math.round((performance.now()-t0)/1000)}초`,'wait');await new Promise(r=>setTimeout(r,2500));if(!$('netPanel')||$('netPanel').classList.contains('hidden'))return false;}
+ if(!up){netStatus(tr('serverOffline'),'err');return false;}
  return new Promise(res=>{let done=false;const ws=new WebSocket(NET.url);NET.ws=ws;
   ws.onopen=()=>{};
-  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.t==='welcome'){NET.id=m.id;NET.token=m.token;NET.state='lobby';netSend({t:'hello',v:NET_PROTO,name:netName(),loadout:netLoadout()});if(!done){done=true;res(true);}if(m.resumed)feed('📶 다시 연결됐어요');return;}netOn(m);};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.t==='welcome'){NET.id=m.id;NET.token=m.token;NET.state='lobby';netSend({t:'hello',v:NET_PROTO,name:netName(),loadout:netLoadout()});if(!done){done=true;res(true);}if(m.resumed)feed(tr('resumed'));return;}netOn(m);};
   ws.onclose=()=>{const wasPlay=NET.on&&state==='play';NET.ws=null;if(!done){done=true;res(false);}
-   if(wasPlay&&NET.retry<6){NET.retry++;feed('📶 연결이 끊겨서 다시 붙는 중…');setTimeout(netResume,1200);}else if(!wasPlay){NET.state='off';netStatus('연결이 끊겼어요','err');}};
+   if(wasPlay&&NET.retry<6){NET.retry++;feed(tr('retrying'));setTimeout(netResume,1200);}else if(!wasPlay){NET.state='off';netStatus(tr('disconnected'),'err');}};
   ws.onerror=()=>{};});}
 function netResume(){if(NET.ws)return;const ws=new WebSocket(NET.url);NET.ws=ws;
  ws.onopen=()=>{ws.send(JSON.stringify({t:'resume',id:NET.id,token:NET.token}));};
- ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.t==='welcome'){NET.retry=0;assistPending.clear();netSend({t:'assist_mode',mode:assistMode});feed('📶 다시 연결됐어요');return;}netOn(m);};
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data);}catch(e){return;}if(m.t==='welcome'){if(!m.resumed)return;NET.retry=0;assistPending.clear();netSend({t:'assist_mode',mode:assistMode});feed(tr('resumed'));return;}netOn(m);};
  ws.onclose=()=>{NET.ws=null;if(NET.on&&state==='play'&&NET.retry<6){NET.retry++;setTimeout(netResume,1500);}};ws.onerror=()=>{};}
 function netDisconnect(){try{netSend({t:'leave'});NET.ws&&NET.ws.close();}catch(e){}NET.ws=null;NET.room=null;NET.state='off';}
 // ---------- incoming ----------
@@ -2797,7 +2916,7 @@ function netSpawnNpc(n){if(balloons.some(b=>b.netId===n.id))return;
  if(n.kind==='boss'){const vs=varAvail('jammer').filter(v=>MODELS[v.model]);const v=(vs.find(x=>x.id==='alchemist')||vs[0]||varAvail('jammer')[0]).id;
   const b=new Balloon({team:1,name:BOSSD.name,typeKey:'jammer',variant:v,pal:PALETTES.find(p=>p.id==='night')||PALETTES[4],emb:'crown',isPlayer:false,pos:new V3(n.p[0],n.p[1],n.p[2]),yaw:0});
   b.boss=true;b.size=3.1;b.mesh.scale.setScalar(3.1);b.maxEnv=n.hpMax;b.env=n.hp;b.mods=Object.assign({},b.mods,{dmgTaken:1});b.bs={t:0,phase:1,next:0,summ:0,warn:[],ang:0};
-  b.netRemote=true;b.netNpc=true;b.netId=n.id;balloons.push(b);boss=b;$('bossBar').classList.remove('hidden');setTimeout(()=>sfx('roar'),800);bxStart(b);return b;}
+  b.netRemote=true;b.netNpc=true;b.netId=n.id;balloons.push(b);boss=b;$('bossBar').classList.remove('hidden');setTimeout(()=>sfx('roar'),800);bxStart(b);if(n.fortress)syncFortressParts(b,n.fortress);return b;}
  const k=TYPES[n.type]?n.type:'cannon';const vs=varAvail(k).filter(v=>MODELS[v.model]);
  const b=new Balloon({team:1,name:'👾 부하',typeKey:k,variant:(vs[0]||varAvail(k)[0]).id,pal:PALETTES[(n.id.charCodeAt(1)||0)%PALETTES.length],emb:'star',isPlayer:false,pos:new V3(n.p[0],n.p[1],n.p[2]),yaw:0});
  b.maxEnv=n.hpMax;b.env=n.hp;b.netRemote=true;b.netNpc=true;b.netId=n.id;balloons.push(b);
@@ -2806,6 +2925,7 @@ function netSpawnNpc(n){if(balloons.some(b=>b.netId===n.id))return;
 function netBossEv(m){if(!NET.on||state!=='play')return;const src=netById(m.src);const tgs=(m.tg||[]).map(id=>netById(id)).filter(o=>o&&o.alive);
  if(m.k==='summon'){for(const n of m.list||[])netSpawnNpc(n);buildHUD();feed('👾 보스가 부하를 불렀어요!');return;}
  if(!src||!src.alive)return;const top=()=>src.envCenter(new V3()).add(new V3(0,40,0));
+ if(m.k==='fortress-state'){syncFortressParts(src,m.state,m.broken);return;}
  if(m.k==='phase'){if(src.bs)src.bs.phase=2;bxPhase(2);feed('😡 보스가 분노했어요! 공격이 빨라져요');ultCut(src);sfx('roar');}
  else if(m.k==='phase3'){bxPhase(3);}
  else if(m.k==='tornado'){bxTornado(src,tgs[0]||player,m.n||1);}
@@ -2852,7 +2972,7 @@ function netStartMatch(m){
   if(TEAM){b.team=(p.team===me.team)?0:1;}else if(BOSSM)b.team=0;else b.team=1;}
  player.team=0;NET.warn=[];
  if(BOSSM){for(const n of m.npcs||[])netSpawnNpc(n);setMusic('boss');}
- if(TEAM||BOSSM){for(const k of ['teamRing','teamTag'])if(player[k]){player.mesh.remove(player[k]);player[k]=null;}setupTeams(true);if(BOSSM){const bn=$('teamBanner');if(bn)bn.innerHTML=`<small>🌐 온라인 협동 보스전</small><b>우리 편 <span>🔵 ${m.players.length}명</span> vs 👑 보스!</b><em>빨간 경고 원을 피하고 다 같이 집중 공격!</em>`;}}
+ if(TEAM||BOSSM){for(const k of ['teamRing','teamTag'])if(player[k]){player.mesh.remove(player[k]);player[k]=null;}setupTeams(true);if(BOSSM){const bn=$('teamBanner');if(bn)bn.innerHTML=`<small>${uiLanguage==='en'?'🌐 Online Co-op Boss Battle':'🌐 온라인 협동 보스전'}</small><b>${uiLanguage==='en'?'Our Team':'우리 편'} <span>🔵 ${m.players.length}${uiLanguage==='en'?' players':'명'}</span> vs ${uiLanguage==='en'?'👑 Boss!':'👑 보스!'}</b><em>${uiLanguage==='en'?'Dodge red warning circles and focus your fire':'빨간 경고 원을 피하고 다 같이 집중 공격!'}</em>`;}}
  if(TEAM){const n0=balloons.filter(b=>b.team===0).length,n1=balloons.length-n0;const bn=$('teamBanner');if(bn&&bn.querySelector('small'))bn.querySelector('small').textContent=`🌐 온라인 팀전 ${n0} vs ${n1}`;}
  else setupTeams(false);
  crateT=1e9;for(const c of CRATES.splice(0))scene.remove(c.g);
@@ -2861,7 +2981,7 @@ function netStartMatch(m){
  feed(BOSSM?`🌐 온라인 협동 보스전 ${m.players.length}명 · ${MAPS[curMap].name}`:TEAM?`🌐 온라인 팀전 ${m.players.length}명 · ${MAPS[curMap].name}`:m.players.length>2?`🌐 온라인 개인전 ${m.players.length}명 · ${MAPS[curMap].name}`:`🌐 온라인 1:1 · 상대: ${opp} · ${MAPS[curMap].name}`);
  setAssist('manual',false);NET.lockT=3;netCountdown();}
 function netCountdown(){const el=$('netCd');if(!el)return;let n=3;el.classList.remove('hidden');const step=()=>{if(!NET.on||state!=='play'||n<0){el.classList.add('hidden');return;}el.textContent=n>0?n:'출발!';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{sfx(n>0?'click':'ready');}catch(e){}n--;setTimeout(step,1000);};step();}
-function netEnd(m){if(!NET.on)return;const myT=NET.match&&NET.match.players.find(p=>p.id===NET.id);const win=(m.mode==='team'||m.mode==='boss')?!!(myT&&m.winnerTeam===myT.team):m.winner===NET.id;NET.endMsg=m;const st=m.stats&&m.stats[NET.id];if(st&&player&&m.mode!=='team')player.place=st.place;
+function netEnd(m){if(!NET.on||state!=='play'||(m.matchAt!=null&&m.matchAt!==NET.match?.at))return;const myT=NET.match&&NET.match.players.find(p=>p.id===NET.id);const win=(m.mode==='team'||m.mode==='boss')?!!(myT&&m.winnerTeam===myT.team):m.winner===NET.id;NET.endMsg=m;const st=m.stats&&m.stats[NET.id];if(st&&player&&m.mode!=='team')player.place=st.place;
  if(m.reason==='disconnect'||m.reason==='leave'){feed(win?'🏆 상대가 나가서 승리했어요!':'연결이 끊겨 패배 처리됐어요');}
  if(state==='play'){state='over';if(win){player.win=true;if(m.mode!=='team')player.place=1;}else if(!st)player.place=2;setTimeout(()=>showResult(win),win?1800:2400);}}
 function netTick(dt){if(!NET.on||!player)return;
@@ -2890,7 +3010,7 @@ function netPuppets(){if(!NET.on)return;const rt=performance.now()-110;
  if(b.netRemote&&src!==player)return;
  if(b===player&&src&&src.netRemote&&!src.netNpc)return;
  const e0=b.env;_ad.apply(this,arguments);
- if(b.netRemote){const d=e0-b.env;if(d>0.01)netSend({t:'hit',to:b.netId,d:+d.toFixed(2),w:NET.curW||''});}};}
+ if(b.netRemote){const d=e0-b.env;if(b.fortressState)b.env=e0;if(d>0.01)netSend({t:'hit',to:b.netId,d:+d.toFixed(2),w:NET.curW||''});}};}
 {const _kb=killBalloon;killBalloon=function(b,src,reason){
  if(NET.on&&!NET.allowKill){if(b===player&&!NET.deadSent){NET.deadSent=true;netSend({t:'fell',r:reason||'추락'});}return;}
  return _kb.apply(this,arguments);};}
@@ -2906,46 +3026,46 @@ function netPuppets(){if(!NET.on)return;const rt=performance.now()-110;
 {const _up=usePilot;usePilot=function(b,target){const before=b.pskT||0;const r=_up.apply(this,arguments);if(NET.on&&b===player&&(b.pskT||0)>before)netSend({t:'ev',k:'pilot'});return r;};}
 {const _sm=spawnMine;spawnMine=function(owner,pos){const r=_sm.apply(this,arguments);if(NET.on&&owner===player&&!NET.replay)netSend({t:'ev',k:'mine',p:[+pos.x.toFixed(1),+pos.y.toFixed(1),+pos.z.toFixed(1)]});return r;};}
 {const _om=openMenu;openMenu=function(){const wasNet=NET.on;NET.on=false;NET.lockT=0;const pe=$('netPing');if(pe)pe.classList.add('hidden');const r=_om.apply(this,arguments);if(wasNet&&NET.ws&&NET.room){setTimeout(()=>netPanel(true),400);}return r;};}
-{const _sr=showResult;showResult=function(win){const r=_sr.apply(this,arguments);if(NET.on&&NET.endMsg&&NET.endMsg.mode==='boss'){const st=NET.endMsg.stats&&NET.endMsg.stats[NET.id];if(st){const rs=$('rStats');if(rs&&!rs.innerHTML.includes('보스에 준 피해'))rs.innerHTML+=`<br>🐉 내가 보스에 준 피해 <b>${st.bossDmg}</b>`;}}if(NET.on){const ab=$('againBtn');if(ab){ab.dataset.net='1';ab.textContent='🌐 방으로 돌아가기';}}else{const ab=$('againBtn');if(ab&&ab.dataset.net){delete ab.dataset.net;ab.textContent='다시 하기';}}return r;};}
-{const ab=$('againBtn');if(ab){const _cl=ab.onclick;ab.onclick=function(e){if(ab.dataset.net){delete ab.dataset.net;ab.textContent='다시 하기';openMenu();return;}return _cl&&_cl.call(this,e);};}}
+{const _sr=showResult;showResult=function(win){const r=_sr.apply(this,arguments);if(NET.on&&NET.endMsg&&NET.endMsg.mode==='boss'){const st=NET.endMsg.stats&&NET.endMsg.stats[NET.id];if(st){const rs=$('rStats');if(rs&&!rs.innerHTML.includes('보스에 준 피해'))rs.innerHTML+=`<br>🐉 내가 보스에 준 피해 <b>${st.bossDmg}</b>`;}}if(NET.on){const ab=$('againBtn');if(ab){ab.dataset.net='1';ab.textContent=tr('returnRoom');}}else{const ab=$('againBtn');if(ab&&ab.dataset.net){delete ab.dataset.net;ab.textContent=tr('playAgain');}}return r;};}
+{const ab=$('againBtn');if(ab){const _cl=ab.onclick;ab.onclick=function(e){if(ab.dataset.net){delete ab.dataset.net;ab.textContent=tr('playAgain');openMenu();return;}return _cl&&_cl.call(this,e);};}}
 // ---------- UI ----------
 function netStatus(t,k){const el=$('netStat');if(el){el.textContent=t;el.className='nst '+(k||'');}}
 function netToast(t){netStatus('⚠️ '+t,'err');feed('⚠️ '+t);}
 function netPanel(on){const el=$('netPanel');if(!el)return;el.classList.toggle('hidden',!on);if(on){closeSheet();netRender();}}
 function netRender(){const el=$('netBody');if(!el)return;const R=NET.room;
- if(!NET.ws||NET.ws.readyState!==1){el.innerHTML=`<p class="nlead">친구와 실시간 1:1로 겨뤄요. 방을 만들고 <b>방 코드</b>를 알려주거나, 친구의 코드로 들어가세요.</p><div class="nbtns"><button class="pri" id="netGo">🌐 서버 연결하기</button></div>`;$('netGo').onclick=async()=>{if(await netConnect()){netStatus('✅ 연결됐어요','ok');if(NET.joinCode){netSend({t:'join',code:NET.joinCode});NET.joinCode=null;}netRender();}};return;}
- if(!R){el.innerHTML=`<p class="nlead">방을 만들어 친구에게 코드를 보내거나, 받은 코드를 입력하세요.</p>
-  <div class="nmap"><small>인원</small><div>${[2,4,6,8].map(n=>`<button data-cm="${n}" class="${NET.cMax===n?'on':''}">${n}명</button>`).join('')}</div></div>
-  <div class="nmap"><small>모드</small><div><button data-cmode="ffa" class="${NET.cMode==='ffa'||(NET.cMax===2&&NET.cMode==='team')?'on':''}">🏆 개인전</button><button data-cmode="team" class="${NET.cMode==='team'&&NET.cMax>2?'on':''}" ${NET.cMax===2?'disabled':''}>🤝 팀전 ${NET.cMax>2?(NET.cMax/2)+' vs '+(NET.cMax/2):'(4명부터)'}</button><button data-cmode="boss" class="${NET.cMode==='boss'?'on':''}" ${NET.cMax>4?'disabled':''}>🐉 협동 보스전 (2~4명)</button></div></div>
-  <div class="nbtns"><button class="pri" id="netCreate">🏠 방 만들기 · ${NET.cMax}명 ${NET.cMode==='boss'?'협동 보스전':NET.cMax>2&&NET.cMode==='team'?'팀전':'개인전'}</button></div>
-  <div class="njoin"><input id="netCode" maxlength="4" placeholder="방 코드 4자리" autocomplete="off"><button id="netJoin">입장</button></div>
+ if(!NET.ws||NET.ws.readyState!==1){el.innerHTML=`<p class="nlead">${tr('netIntro')}</p><div class="nbtns"><button class="pri" id="netGo">${tr('connect')}</button></div>`;$('netGo').onclick=async()=>{if(await netConnect()){netStatus(tr('connected'),'ok');if(NET.joinCode){netSend({t:'join',code:NET.joinCode});NET.joinCode=null;}netRender();}};return;}
+ if(!R){el.innerHTML=`<p class="nlead">${tr('roomIntro')}</p>
+  <div class="nmap"><small>${tr('players')}</small><div>${[2,4,6,8].map(n=>`<button data-cm="${n}" class="${NET.cMax===n?'on':''}">${n}</button>`).join('')}</div></div>
+  <div class="nmap"><small>${tr('mode')}</small><div><button data-cmode="ffa" class="${NET.cMode==='ffa'||(NET.cMax===2&&NET.cMode==='team')?'on':''}">${MODES.ffa.name}</button><button data-cmode="team" class="${NET.cMode==='team'&&NET.cMax>2?'on':''}" ${NET.cMax===2?'disabled':''}>${MODES.team.name} ${NET.cMax>2?(NET.cMax/2)+' vs '+(NET.cMax/2):tr('teamMin')}</button><button data-cmode="boss" class="${NET.cMode==='boss'?'on':''}" ${NET.cMax>4?'disabled':''}>${tr('coOpBoss')}</button></div></div>
+  <div class="nbtns"><button class="pri" id="netCreate">${tr('createRoom')} · ${NET.cMax} · ${MODES[NET.cMode].name}</button></div>
+  <div class="njoin"><input id="netCode" maxlength="4" placeholder="${tr('codePlaceholder')}" autocomplete="off"><button id="netJoin">${tr('join')}</button></div>
   ${netOwnedOk()?'':'<p class="nwarn">🔒 지금 고른 조종사나 열기구가 아직 해금되지 않았어요. 해금된 것으로 바꿔 주세요.</p>'}`;
-  $('netCreate').onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'create',max:NET.cMax,mode:NET.cMode==='boss'?'boss':NET.cMax>2?NET.cMode:'ffa',map:settings.map==='random'?'sky':settings.map});};
+  $('netCreate').onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'create',max:NET.cMax,mode:NET.cMode==='boss'?'boss':NET.cMax>2?NET.cMode:'ffa',encounter:NET.cMode==='boss'?FortressRules.id:undefined,map:settings.map==='random'?'sky':settings.map});};
   el.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{NET.cMax=+b.dataset.cm;if(NET.cMax===2&&NET.cMode==='team')NET.cMode='ffa';if(NET.cMax>4&&NET.cMode==='boss')NET.cMode='ffa';netRender();});
   el.querySelectorAll('[data-cmode]').forEach(b=>b.onclick=()=>{const md=b.dataset.cmode;if(md==='team'&&NET.cMax===2)return;if(md==='boss'&&NET.cMax>4)NET.cMax=4;NET.cMode=md;netRender();});
-  $('netJoin').onclick=()=>{const c=$('netCode').value.trim().toUpperCase();if(c.length!==4)return netToast('코드 4자리를 입력해 주세요');if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'join',code:c});};
+  $('netJoin').onclick=()=>{const c=$('netCode').value.trim().toUpperCase();if(c.length!==4)return netToast(tr('invalidCode'));if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'join',code:c});};
   $('netCode').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('netJoin').click();};return;}
  const host=R.host===NET.id,me=R.players.find(p=>p.id===NET.id)||{},others=R.players.filter(p=>p.id!==NET.id),TEAM=R.mode==='team',BOSSM=R.mode==='boss';
- const card=p=>{if(!p)return `<div class="npl empty"><i>⏳</i><div><b>상대를 기다리는 중</b><small>방 코드를 친구에게 보내 주세요</small></div></div>`;const L=p.loadout||{},P=PILOTS[L.pilot]||PILOTS.ruby,th=THUMBS[P.model],T=TYPES[L.type]||TYPES.cannon,V=varOf(L.type in TYPES?L.type:'cannon',L.variant);
-  return `<div class="npl${TEAM?(p.team?' ntr':' ntb'):''}">${th?`<img src="${th}">`:`<i>${P.emoji}</i>`}<div><b>${p.id===NET.id?'나 · ':''}${P.emoji} ${p.name}${p.id===R.host?' 👑':''}</b><small>${V.name} · ${T.name} Lv.${L.lv||1}</small></div><span class="nrd">${p.id===R.host?'방장':p.ready?'✅ 준비':'⏳ 준비 중'}</span></div>`;};
+ const card=p=>{if(!p)return `<div class="npl empty"><i>⏳</i><div><b>${tr('waitOpponent')}</b><small>${tr('inviteFriend')}</small></div></div>`;const L=p.loadout||{},P=PILOTS[L.pilot]||PILOTS.ruby,th=THUMBS[P.model],T=TYPES[L.type]||TYPES.cannon,V=varOf(L.type in TYPES?L.type:'cannon',L.variant);
+  return `<div class="npl${TEAM?(p.team?' ntr':' ntb'):''}">${th?`<img src="${th}">`:`<i>${P.emoji}</i>`}<div><b>${p.id===NET.id?tr('you'):''}${P.emoji} ${p.name}${p.id===R.host?' 👑':''}</b><small>${V.name} · ${T.name} Lv.${L.lv||1}</small></div><span class="nrd">${p.id===R.host?tr('host'):p.ready?tr('ready'):tr('waiting')}</span></div>`;};
  const empties=n=>Array.from({length:Math.max(0,n)},()=>card(null)).join('');
  let plist='';
- if(TEAM){const col=t=>{const ps=R.players.filter(p=>(p.team|0)===t);return `<div class="nteam ${t?'nred':'nblue'}"><h4>${t?'🔴 빨강 팀':'🔵 파랑 팀'} <small>${ps.length}/${R.max/2}</small></h4>${ps.map(card).join('')}${empties(R.max/2-ps.length)}${(me.team|0)!==t&&ps.length<R.max/2?`<button class="nsw" data-team="${t}">이 팀으로 옮기기</button>`:''}</div>`;};plist=`<div class="nteams">${col(0)}${col(1)}</div>`;}
+ if(TEAM){const col=t=>{const ps=R.players.filter(p=>(p.team|0)===t);return `<div class="nteam ${t?'nred':'nblue'}"><h4>${t?tr('redTeam'):tr('blueTeam')} <small>${ps.length}/${R.max/2}</small></h4>${ps.map(card).join('')}${empties(R.max/2-ps.length)}${(me.team|0)!==t&&ps.length<R.max/2?`<button class="nsw" data-team="${t}">${tr('switchTeam')}</button>`:''}</div>`;};plist=`<div class="nteams">${col(0)}${col(1)}</div>`;}
  else plist=card(me)+others.map(card).join('')+empties(R.max-R.players.length);
  const allReady=others.length>0&&others.every(p=>p.ready)&&(!TEAM||[0,1].every(t=>R.players.some(p=>(p.team|0)===t)));
  const link=location.origin+location.pathname+'?room='+R.code;
- el.innerHTML=`<div class="ncode"><small>방 코드</small><b>${R.code}</b><button id="netCopy">🔗 초대 링크 복사</button></div>
-  ${host?`<div class="nmap"><small>방 설정 (방장)</small><div>${[2,4,6,8].map(n=>`<button data-rmax="${n}" class="${R.max===n?'on':''}" ${n<R.players.length||(BOSSM&&n>4)?'disabled':''}>${n}명</button>`).join('')}<button data-rmode="ffa" class="${R.mode!=='team'?'on':''}">🏆 개인전</button><button data-rmode="team" class="${TEAM?'on':''}" ${R.max===2?'disabled':''}>🤝 팀전</button><button data-rmode="boss" class="${BOSSM?'on':''}" ${R.players.length>4?'disabled':''}>🐉 보스전</button></div></div>`:`<div class="nmap"><small>${R.max}명 ${BOSSM?'🐉 협동 보스전':TEAM?'팀전 '+(R.max/2)+' vs '+(R.max/2):'개인전'}</small></div>`}
-  ${BOSSM?`<p class="nlead" style="margin:4px 0">🐉 다 같이 <b>👑 폭풍의 대왕</b>에 맞서요. 보스 체력은 인원수에 맞춰 늘어나고, 보스의 움직임과 공격은 서버가 정해요.</p>`:''}
+ el.innerHTML=`<div class="ncode"><small>${tr('roomCode')}</small><b>${R.code}</b><button id="netCopy">${tr('inviteCopy')}</button></div>
+  ${host?`<div class="nmap"><small>${tr('roomOptions')}</small><div>${[2,4,6,8].map(n=>`<button data-rmax="${n}" class="${R.max===n?'on':''}" ${n<R.players.length||(BOSSM&&n>4)?'disabled':''}>${n}</button>`).join('')}<button data-rmode="ffa" class="${R.mode==='ffa'?'on':''}">${MODES.ffa.name}</button><button data-rmode="team" class="${TEAM?'on':''}" ${R.max===2?'disabled':''}>${MODES.team.name}</button><button data-rmode="boss" class="${BOSSM?'on':''}" ${R.players.length>4?'disabled':''}>${MODES.boss.name}</button></div></div>`:`<div class="nmap"><small>${R.max} · ${MODES[R.mode].name}${TEAM?' '+(R.max/2)+' vs '+(R.max/2):''}</small></div>`}
+  ${BOSSM?`<p class="nlead" style="margin:4px 0">${tr('bossOnlineHint')}</p>`:''}
   ${plist}
-  <div class="nmap"><small>전투 맵 ${host?'(방장이 골라요)':''}</small><div>${Object.keys(MAPS).map(k=>`<button data-m="${k}" class="${R.map===k?'on':''}" ${host?'':'disabled'}>${MAPS[k].name}</button>`).join('')}</div></div>
-  <div class="nbtns">${host?`<button class="pri" id="netStart" ${allReady?'':'disabled'}>⚔️ 전투 시작 (${R.players.length}명)</button>`:`<button class="pri" id="netReady">${me.ready?'준비 취소':'✅ 준비 완료'}</button>`}<button id="netLeave">🚪 나가기</button></div>
-  <p class="nnote">${R.players.length<R.max?`빈자리가 ${R.max-R.players.length}개 있어요 · 2명 이상이면 바로 시작할 수 있어요 · `:''}아이템 상자와 날씨 이벤트는 온라인에서 꺼져요 · 체력과 승패는 서버가 판정해요</p>`;
+  <div class="nmap"><small>${tr('battleMap')} ${host?tr('hostPicks'):''}</small><div>${Object.keys(MAPS).map(k=>`<button data-m="${k}" class="${R.map===k?'on':''}" ${host?'':'disabled'}>${MAPS[k].name}</button>`).join('')}</div></div>
+  <div class="nbtns">${host?`<button class="pri" id="netStart" ${allReady?'':'disabled'}>${tr('start')} (${R.players.length})</button>`:`<button class="pri" id="netReady">${me.ready?tr('cancelReady'):tr('readyUp')}</button>`}<button id="netLeave">${tr('leaveRoom')}</button></div>
+  <p class="nnote">${R.players.length<R.max?`${tr('slotsRemaining')}: ${R.max-R.players.length} · ${tr('minPlayers')} · `:''}${tr('onlineNote')}</p>`;
  el.querySelectorAll('[data-rmax]').forEach(b=>b.onclick=()=>netSend({t:'cfg',max:+b.dataset.rmax}));
- el.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>netSend({t:'cfg',mode:b.dataset.rmode}));
+ el.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>netSend({t:'cfg',mode:b.dataset.rmode,encounter:b.dataset.rmode==='boss'?'storm-fortress':undefined}));
  el.querySelectorAll('.nsw').forEach(b=>b.onclick=()=>netSend({t:'team',team:+b.dataset.team}));
  $('netCopy').onclick=()=>{try{navigator.clipboard.writeText(link);netStatus('📋 초대 링크를 복사했어요: '+link,'ok');}catch(e){netStatus('초대 링크: '+link,'ok');}};
- el.querySelectorAll('.nmap button').forEach(b=>b.onclick=()=>netSend({t:'map',map:b.dataset.m}));
+ el.querySelectorAll('.nmap button[data-m]').forEach(b=>b.onclick=()=>netSend({t:'map',map:b.dataset.m}));
  {const b=$('netStart');if(b)b.onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');NET.hpMax=netCalcHp();netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'start',hpMax:NET.hpMax});};}
  {const b=$('netReady');if(b)b.onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');NET.hpMax=netCalcHp();netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'ready',on:!me.ready,hpMax:NET.hpMax});};}
  $('netLeave').onclick=()=>{netSend({t:'leave'});NET.room=null;netRender();};}
@@ -2965,17 +3085,17 @@ function bxStart(b){bxStop();BX.on=true;BX.boss=b;BX.phase=1;BX.fog0=scene.fog?s
  for(let i=0;i<46;i++){const a=i/46*Math.PI*2+rand(-.05,.05),r=rand(330,420),c=new THREE.Mesh(SPH,cm);c.scale.set(rand(40,70),rand(18,30),rand(40,70));c.position.set(ZONE.cx+Math.cos(a)*r,rand(150,230),ZONE.cz+Math.sin(a)*r);g.add(c);}
  const N=IS_TOUCH?60:160,a=new Float32Array(N*3);for(let i=0;i<N;i++){a[i*3]=ZONE.cx+rand(-260,260);a[i*3+1]=rand(0,220);a[i*3+2]=ZONE.cz+rand(-260,260);}
  const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(a,3));BX.emb=new THREE.Points(eg,new THREE.PointsMaterial({color:0xff6a3a,size:2.2,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));g.add(BX.emb);
- scene.add(g);BX.intro=3.4;{const el=$('bossIntro');if(el){el.querySelector('b').textContent='👑 폭풍의 대왕';el.querySelector('small').textContent='하늘을 집어삼키는 거대 비행선이 나타났어요!';}}bxIntroUI(true);}
+ scene.add(g);BX.intro=3.4;{const el=$('bossIntro');if(el){el.querySelector('b').textContent=tr('bossName');el.querySelector('small').textContent=tr('bossIntro');}}bxIntroUI(true);}
 function bxStop(){for(const h of BX.list)if(h.m)scene.remove(h.m);BX.list=[];if(BX.g){scene.remove(BX.g);BX.g=null;}if(BX.fog0&&scene.fog)scene.fog.color.copy(BX.fog0);if(BX.hemi0)hemi.intensity=BX.hemi0;BX.on=false;BX.boss=null;BX.intro=0;bxIntroUI(false);}
 function bxIntroUI(on){const el=$('bossIntro');if(!el)return;el.classList.toggle('on',!!on);if(on){el.classList.remove('go');void el.offsetWidth;el.classList.add('go');}}
 function bxPhase(n){if(n<=BX.phase)return;BX.phase=n;const b=BX.boss;if(!b)return;if(b.bs)b.bs.phase=Math.min(2,n)===2?2:b.bs.phase;
- if(n===3){if(b.bs)b.bs.p3=true;feed('🌩️ 최후의 폭풍! 보스가 모든 힘을 끌어모아요');ultCut(b);sfx('roar');flash=Math.max(flash,.6);camShake=Math.max(camShake,1.2);const el=$('bossIntro');if(el){el.querySelector('b').textContent='🌩️ 최후의 폭풍';el.querySelector('small').textContent='보스 체력 25% · 모든 공격이 강해져요';bxIntroUI(true);setTimeout(()=>bxIntroUI(false),1800);}}}
+ if(n===3){if(b.bs)b.bs.p3=true;feed('🌩️ 최후의 폭풍! 보스가 모든 힘을 끌어모아요');ultCut(b);sfx('roar');flash=Math.max(flash,.6);camShake=Math.max(camShake,1.2);const el=$('bossIntro');if(el){el.querySelector('b').textContent=tr('finalStorm');el.querySelector('small').textContent=tr('phaseThree');bxIntroUI(true);setTimeout(()=>bxIntroUI(false),1800);}}}
 // --- patterns ---
 function bxTornado(b,tg,n){const c=b.envCenter(new V3());for(let i=0;i<(n||1);i++){const m=new THREE.Group();const mat=new THREE.MeshBasicMaterial({color:0x9a8ac8,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
   for(let k=0;k<6;k++){const r=3+k*1.9;const t=new THREE.Mesh(new THREE.TorusGeometry(r,.7+k*.12,5,18),mat);t.rotation.x=Math.PI/2;t.position.y=-24+k*9;m.add(t);}
   const core=new THREE.Mesh(new THREE.CylinderGeometry(9,2.5,56,12,1,true),new THREE.MeshBasicMaterial({color:0xd8d0ff,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide}));m.add(core);
   const p=c.clone().add(new V3(rand(-20,20)+(i?25:0),-10,rand(-20,20)));m.position.copy(p);scene.add(m);BX.list.push({k:'tor',m,p,tg,t:6.5,cd:{},sp:BX.phase>=3?17:13});}
- floatText(c.clone().add(new V3(0,40,0)),'🌪️ 폭풍 회오리!','#c8b8ff',20,1.3);sfx('warn');}
+ floatText(c.clone().add(new V3(0,40,0)),tr('tornado'),'#c8b8ff',20,1.3);sfx('warn');}
 function bxRing(b,n,ys){const c=b.envCenter(new V3());const W={speed:30,grav:0,dmg:11,splash:0,splashDmg:0,life:6.5};
  for(const yo of ys||[0])for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(yo?Math.PI/n:0);const vel=new V3(Math.cos(a)*W.speed,0,Math.sin(a)*W.speed);const pos=c.clone().add(new V3(Math.cos(a)*10,yo,Math.sin(a)*10));
   const mesh=new THREE.Mesh(PGEO.orb,PMAT.orb);mesh.scale.setScalar(1.3);mesh.position.copy(pos);scene.add(mesh);
@@ -3018,14 +3138,10 @@ function bxCam(){if(!BX.on||BX.intro<=0||!BX.boss||!player)return false;const b=
  const dir=new V3(bp.x-pp.x,0,bp.z-pp.z).normalize();const camPos=pp.clone().addScaledVector(dir,-30+u*8).add(new V3(0,14-u*4,0));camera.position.lerp(camPos,.12);camera.lookAt(bp.x,bp.y+6*(1-u),bp.z);return true;}
 
 // story
-const STORY=[
- {e:'☁️',t:'구름 위의 여덟 지역',p:'구름 위에는 여덟 개의 왕국과 지역이 떠 있어요.<br>이곳에서 열기구는 가장 중요한 <b>탈것</b>이자 <b>전투 수단</b>이에요.'},
- {e:'🎪',t:'하늘의 대축제',p:'매년 최고의 비행사를 뽑는 <b>하늘의 대축제</b>가 열려요.<br>여덟 지역의 대표 조종사들이 저마다의 꿈을 안고 참가해요.',pilots:1},
- {e:'👑',t:'폭풍의 대왕',p:'그러던 어느 날, 정체불명의 거대한 비행선 <b>폭풍의 대왕</b>이 나타나 하늘 세계를 위협하기 시작했어요.<br>경쟁하던 조종사들은 이제 힘을 합쳐야 해요!'},
- {e:'🎈',t:'출격 준비!',p:'🏆 <b>개인전</b> — 대축제 최고의 비행사 대회<br>🤝 <b>팀전</b> — 지역 연합 대항전<br>⚔️ <b>보스전</b> — 폭풍의 대왕에 맞서는 연합 작전<br>🎓 <b>연습 비행</b> — 조종사 비행 훈련'}];
+const STORY=[{"e":"☁️","titleKey":"story0Title","bodyKey":"story0Body"},{"e":"🎪","pilots":1,"titleKey":"story1Title","bodyKey":"story1Body"},{"e":"👑","titleKey":"story2Title","bodyKey":"story2Body"},{"e":"🎈","titleKey":"story3Title","bodyKey":"story3Body"}];
 let sI=0;
-function storyShow(i){sI=i;const S=STORY[i];let pl='';if(S.pilots)pl='<div class="sp">'+PKEYS().map(k=>{const P=PILOTS[k],th=THUMBS[P.model],H=homeOf(k);return `<div>${th?`<img src="${th}">`:`<i>${P.emoji}</i>`}${P.name}<br>${H?H.name.split(' ')[0]:''}</div>`;}).join('')+'</div>';
- $('sBody').innerHTML=`<div class="sem">${S.e}</div><h2>${S.t}</h2><p>${S.p}</p>${pl}`;$('sDots').innerHTML=STORY.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('sNext').textContent=i<STORY.length-1?'다음 ▶':'🎈 시작하기';$('sSkip').style.display=i<STORY.length-1?'':'none';$('story').classList.remove('hidden');}
+function storyShow(i){sI=i;const S=STORY[i];let pl='';if(S.pilots)pl='<div class="sp">'+PKEYS().map(k=>{const P=PILOTS[k],th=THUMBS[P.model],H=homeOf(k);return `<div>${th?`<img src="${th}">`:`<i>${P.emoji}</i>`}${P.name}<br>${H?(uiLanguage==='en'?H.name:H.name.split(' ')[0]):''}</div>`;}).join('')+'</div>';
+ $('sBody').innerHTML=`<div class="sem">${S.e}</div><h2>${tr(S.titleKey)}</h2><p>${tr(S.bodyKey)}</p>${pl}`;$('sDots').innerHTML=STORY.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('');$('sNext').textContent=i<STORY.length-1?tr('next'):tr('storyBegin');$('sSkip').style.display=i<STORY.length-1?'':'none';$('story').classList.remove('hidden');}
 function storyClose(){$('story').classList.add('hidden');if(!SAVE.storySeen){SAVE.storySeen=1;saveGame();}setTimeout(()=>lbGreet(),400);}
 $('sNext').onclick=()=>{try{sfx('click');}catch(e){}if(sI<STORY.length-1)storyShow(sI+1);else storyClose();};$('sSkip').onclick=storyClose;$('lbStory').onclick=()=>storyShow(0);
 (function waitBoot(n){if($('boot')&&n<300)return setTimeout(()=>waitBoot(n+1),150);lbRender();if(!SAVE.storySeen&&state==='menu')storyShow(0);})(0);
