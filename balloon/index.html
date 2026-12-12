@@ -2113,7 +2113,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyV')cycleCam();
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fireHeld=false;mgHeld=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fireHeld=false;mgHeld=false;try{mouseBtns=0;orbitDrag=null;}catch(_){}});document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k in keys)keys[k]=false;fireHeld=false;mgHeld=false;try{mouseBtns=0;orbitDrag=null;}catch(_){}}});document.documentElement.addEventListener('mouseleave',()=>{fireHeld=false;mgHeld=false;try{mouseBtns=0;orbitDrag=null;}catch(_){}});
 const cv=renderer.domElement;
 let camYaw=null,camPitch=.3,lastTouch=0,lookT=null;
 function canLook(){return state==='play'&&!paused;}
@@ -2124,7 +2124,7 @@ let mouseBtns=0;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'){return;}lastTouch=performance.now();if(lookT===null){lookT={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId);}catch(_){}}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch'){if(lookT&&e.pointerId===lookT.id&&canLook()){lookBy(e.clientX-lookT.x,e.clientY-lookT.y,.0065);}if(lookT&&e.pointerId===lookT.id){lookT.x=e.clientX;lookT.y=e.clientY;}lastTouch=performance.now();}});
 const lookEnd=e=>{if(lookT&&e.pointerId===lookT.id)lookT=null;};cv.addEventListener('pointerup',lookEnd);cv.addEventListener('pointercancel',lookEnd);
-addEventListener('mousemove',e=>{if(!canLook())return;if(document.pointerLockElement===cv)lookBy(e.movementX||0,e.movementY||0,.0026);else if(mouseBtns&&performance.now()-lastTouch>1000)lookBy(e.movementX||0,e.movementY||0,.0045);});
+addEventListener('mousemove',e=>{if(!canLook())return;if(document.pointerLockElement===cv)lookBy(e.movementX||0,e.movementY||0,.0026);});
 cv.addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1000)return;mouseBtns|=1<<e.button;lockPtr();});
 addEventListener('mouseup',e=>{mouseBtns&=~(1<<e.button);});
 cv.addEventListener('mousedown',e=>{if(performance.now()-lastTouch<1000)return;try{window.focus();}catch(_){}if(e.button===0)fireHeld=true;if(e.button===2&&state==='play'&&player)useSkill(player,player.lock);if(e.button===1){e.preventDefault();orbitDrag=e.clientX;}});
