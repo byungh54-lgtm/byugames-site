@@ -138,6 +138,10 @@ section.block{padding:96px 0 30px}
 .eps li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff10;font-size:14px}
 .eps img{width:72px;height:44px;object-fit:cover;border-radius:7px;flex:none}
 .eps .q{width:72px;height:44px;border-radius:7px;flex:none;display:grid;place-items:center;font:20px Bungee;background:linear-gradient(135deg,#2a2160,#123a5c);color:#9fd8ff}
+.reels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 4px}
+.reels figure{margin:0}.reels video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;display:block}
+.reels figcaption{font-size:12px;color:var(--dim);margin-top:5px;text-align:center}
+@media(max-width:560px){.reels{grid-template-columns:repeat(2,1fr)}}
 .eps a.ep{display:flex;gap:12px;align-items:center;width:100%;text-decoration:none;color:inherit}
 .eps li:has(a.ep):hover{border-color:#2fd0ff66}
 .eps b{font-size:11px;padding:2px 8px;border-radius:999px;margin-left:auto;white-space:nowrap}
@@ -289,6 +293,8 @@ footer a{color:var(--muted)}
         <a class="btn web" href="https://honsul-multiplayer-test.onrender.com/play/">웹에서 바로 해보기 · 친구와 함께 · 아이폰 가능</a>
       </div>
       <p class="note">설치 없이 브라우저에서 바로 실행돼요. '함께 한잔'을 고르면 친구와 최대 4명까지 같은 술자리에 앉을 수 있어요. 화면을 한 번 누르면 소리가 나와요.</p>
+      <div class="reels" aria-label="같이 한잔 플레이 영상"><figure><video src="vid/together-gwangalli.mp4" poster="vid/together-gwangalli.jpg" muted loop playsinline autoplay preload="metadata" controls></video><figcaption>광안리 · 4명</figcaption></figure><figure><video src="vid/together-hangang.mp4" poster="vid/together-hangang.jpg" muted loop playsinline autoplay preload="metadata" controls></video><figcaption>한강 노을 · 3명</figcaption></figure><figure><video src="vid/together-winter.mp4" poster="vid/together-winter.jpg" muted loop playsinline autoplay preload="metadata" controls></video><figcaption>겨울산 · 2명</figcaption></figure><figure><video src="vid/solo-spring.mp4" poster="vid/solo-spring.jpg" muted loop playsinline autoplay preload="metadata" controls></video><figcaption>벚꽃산 · 혼자</figcaption></figure></div>
+      <div class="btns" style="margin-top:10px"><a class="btn" href="https://byugamesstudio.itch.io/table-for-one" target="_blank" rel="noopener">itch.io (영어판)</a><a class="btn" href="https://gamejolt.com/games/table-for-one/1129320" target="_blank" rel="noopener">GameJolt (영어판)</a></div>
       <div class="btns" style="margin-top:16px">
         <a class="btn" href="https://groups.google.com/g/honsul-testers">① 테스터 그룹 가입</a>
         <a class="btn" href="https://play.google.com/apps/testing/com.byugames.honsul">② 테스터 되기·설치</a>
@@ -413,6 +419,7 @@ footer a{color:var(--muted)}
   </div>
   <!-- 새 글은 맨 위에 추가 -->
   <ol class="log reveal">
+    <li><time>2026.12.13</time><h4>나혼자 혼술, 해외 인디 사이트 공개 <span class="t">나혼자 혼술</span></h4><p>영어판 「Table for One」을 itch.io와 GameJolt에 올렸어요. 광안리, 한강 노을, 겨울산, 벚꽃산에서 같이 한잔하는 영상도 새로 찍었어요. 장소마다 안주도 다르게 골랐어요.</p></li>
     <li><time>2026.12.13</time><h4>WHAT IF 「만약 배고픔이 사라진다면?」 2화 공개 <span class="t">AI 영상</span></h4><p>배고픔이 사라지고 식당과 배달, 먹방이 먼저 무너졌어요. 1년 후 사람들은 여행과 공연에서 새로운 즐거움을 찾지만, 문 닫은 옛 식당 앞에서 다시 배고픔을 그리워해요. 연구소 모니터 화면은 직접 디자인했어요.</p></li>
     <li><time>2026.12.12</time><h4>모루 EP.03 「첫 번째 임무」 공개 <span class="t">애니메이션</span></h4><p>소환자의 명령으로 눈 내리는 옛 궁궐 석실에 들어간 모루. 봉인석의 결계가 깨지는 순간, 처음 보는 인물이 모루를 막아서요. 궁궐 배경은 Blender로 직접 만들었어요.</p></li>
     <li><time>2026.12.06</time><h4>모루 EP.02 「강제 복종」 공개 <span class="t">애니메이션</span></h4><p>감자튀김 앞에서 행복하던 모루의 목걸이가 붉게 빛나요. 소환자의 명령에 끌려가는 모루, 다음 이야기가 이어져요.</p></li>
