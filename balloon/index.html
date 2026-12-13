@@ -2310,7 +2310,7 @@ function updateCamera(dt){
  const tall=camera.aspect<.8,CM=CAM_MODES[camMode];const tf=tall?1.15:1,cd=Math.hypot(CM.d,CM.u)*tf*(camMode===2?.9:.85);
  const pit=clamp(camPitch+(camMode===2?.85:camMode===1?.1:0),-.45,1.4),yaw=camYaw;orbit=angDiff(player&&player.alive?player.yaw:f.yaw,yaw);
  const lateral=f===player?(f.input.lateral||0):0;
- const tgt=tmpB.copy(f.pos).add(tmpC.set(-Math.cos(yaw)*lateral*5,6*(f.size||1),Math.sin(yaw)*lateral*5));const k=1-Math.exp(-9*dt);camLook.lerp(tgt,camLook.lengthSq()?k:1);
+ const tgt=tmpB.copy(f.pos).add(tmpC.set(0,6*(f.size||1),0));void lateral;const k=1-Math.exp(-9*dt);camLook.lerp(tgt,camLook.lengthSq()?k:1);
  const off=tmpD.set(-Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)).multiplyScalar(cd);
  camPos.copy(camLook).add(off);if(camPos.y<3)camPos.y=3;
  camera.position.copy(camPos);
