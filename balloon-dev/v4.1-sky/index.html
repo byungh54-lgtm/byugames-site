@@ -1780,7 +1780,7 @@ function updateCrates(dt){if(state!=='play')return;
  for(let i=CRATES.length-1;i>=0;i--){const c=CRATES[i];c.t+=dt;c.life-=dt;c.g.position.y=c.y0+Math.sin(c.t*1.6)*1.2;c.box.rotation.y+=dt*1.2;c.g.children[1].rotation.y=c.g.children[2].rotation.y=c.box.rotation.y;c.glow.material.opacity=.14+Math.sin(c.t*5)*.06;
   if(c.life<=0){puff(c.g.position.clone(),0xffffff,2,.6,null,2,.8);scene.remove(c.g);CRATES.splice(i,1);continue;}
   for(const b of balloons){if(!b.alive)continue;const d1=b.envCenter(tmpA).distanceTo(c.g.position),d2=tmpB.set(b.pos.x,b.pos.y,b.pos.z).distanceTo(c.g.position);
-   if(d1<8*b.size+6||d2<5*b.size+6){pickCrate(b,c);scene.remove(c.g);CRATES.splice(i,1);break;}}}}
+   const hz=Math.hypot(b.pos.x-c.g.position.x,b.pos.z-c.g.position.z),dy=c.g.position.y-b.pos.y;if(d1<11*b.size+8||d2<8*b.size+8||(hz<10*b.size+8&&dy>-8*b.size-6&&dy<(b.envY||11.2)*b.size+12)){if(b.item||b.itemRoll>0){if(b===player&&time-(c.fullMsg||-9)>2.5){c.fullMsg=time;floatText(c.g.position.clone(),(typeof uiLanguage!=='undefined'&&uiLanguage==='en')?'Item slot full — use it with G':'이미 아이템이 있어요 · G로 사용','#ffffff',10,1.2);}continue;}pickCrate(b,c);scene.remove(c.g);CRATES.splice(i,1);break;}}}}
 function pickCrate(b,c){const p=c.g.position.clone();ringFx(p,0xffe08a,1,14,.5,false);for(let i=0;i<14;i++)puff(p.clone(),[0xff8ac2,0xffe35a,0x9fe8ff][i%3],.8,.5,new V3(rand(-10,10),rand(-4,10),rand(-10,10)),1.6,.95);sfx('pickup',p,b===player?1:.5);
  if(b.item||b.itemRoll>0){if(b===player)floatText(p,'이미 아이템이 있어요','#ffffff',10,1);return;}
  b.item=IKEYS[Math.floor(Math.random()*IKEYS.length)];
