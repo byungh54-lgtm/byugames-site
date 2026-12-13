@@ -1778,6 +1778,7 @@ function updateCrates(dt){if(state!=='play')return;
  const maxC=2+Math.ceil(balloons.length/2);crateT-=dt;if(crateT<=0&&!TUT.on){crateT=rand(7,11);if(CRATES.length<maxC)spawnCrate();}
  for(let i=CRATES.length-1;i>=0;i--){const c=CRATES[i];c.t+=dt;c.life-=dt;c.g.position.y=c.y0+Math.sin(c.t*1.6)*1.2;c.box.rotation.y+=dt*1.2;c.g.children[1].rotation.y=c.g.children[2].rotation.y=c.box.rotation.y;c.glow.material.opacity=.14+Math.sin(c.t*5)*.06;
   if(c.life<=0){puff(c.g.position.clone(),0xffffff,2,.6,null,2,.8);scene.remove(c.g);CRATES.splice(i,1);continue;}
+  if(player&&player.alive&&!player.item&&!(player.itemRoll>0)){const pc=player.envCenter(tmpA);const dd=pc.distanceTo(c.g.position);if(dd<45&&dd>.1){const k=Math.min(1,dt*(2.2+30/dd));c.g.position.lerp(pc,k*.6);c.y0+= (c.g.position.y-c.y0)*.9;}}
   for(const b of balloons){if(!b.alive)continue;const d1=b.envCenter(tmpA).distanceTo(c.g.position),d2=tmpB.set(b.pos.x,b.pos.y,b.pos.z).distanceTo(c.g.position);
    const hz=Math.hypot(b.pos.x-c.g.position.x,b.pos.z-c.g.position.z),dy=c.g.position.y-b.pos.y;if(d1<11*b.size+8||d2<8*b.size+8||(hz<10*b.size+8&&dy>-8*b.size-6&&dy<(b.envY||11.2)*b.size+12)){if(b.item||b.itemRoll>0){if(b===player&&time-(c.fullMsg||-9)>2.5){c.fullMsg=time;floatText(c.g.position.clone(),(typeof uiLanguage!=='undefined'&&uiLanguage==='en')?'Item slot full — use it with G':'이미 아이템이 있어요 · G로 사용','#ffffff',10,1.2);}continue;}pickCrate(b,c);scene.remove(c.g);CRATES.splice(i,1);break;}}}}
 function pickCrate(b,c){const p=c.g.position.clone();ringFx(p,0xffe08a,1,14,.5,false);for(let i=0;i<14;i++)puff(p.clone(),[0xff8ac2,0xffe35a,0x9fe8ff][i%3],.8,.5,new V3(rand(-10,10),rand(-4,10),rand(-10,10)),1.6,.95);sfx('pickup',p,b===player?1:.5);
@@ -2148,8 +2149,9 @@ function updatePlayerInput(dt){
  const jm=Math.min(1,Math.hypot(joy.x,joy.y)),jOn=jm>.18;
  const li=(isKey('Space')||tbs.up?1:0)-(isKey('ShiftLeft')||isKey('ShiftRight')||isKey('KeyC')||tbs.down?1:0);
  if(camYaw===null)camYaw=p.yaw;
- const travel={yaw:camYaw-Math.atan2(jOn?joy.x:right,jOn?-joy.y:kth),thrust:Math.min(1,Math.hypot(right,kth))};
- p.input.lateral=jOn?joy.x:right;p.input.moveYaw=travel.yaw;p.input.thrust=jOn?Math.min(1,(jm-.18)/.62):travel.thrust;
+ const kbTurn=!jOn&&right!==0;if(kbTurn)camYaw-=right*1.9*dt;const mvR=kbTurn?0:(jOn?joy.x:right);
+ const travel={yaw:camYaw-Math.atan2(mvR,jOn?-joy.y:kth),thrust:Math.min(1,Math.hypot(mvR,kth))};
+ p.input.lateral=mvR;p.input.moveYaw=travel.yaw;p.input.thrust=jOn?Math.min(1,(jm-.18)/.62):travel.thrust;
  p.input.turn=clamp(angDiff(p.yaw,camYaw)*3.2,-1,1);p.input.lift=clamp(li,-1,1);
  if(p.manualLock&&(!p.manualLock.alive||p.pos.distanceTo(p.manualLock.pos)>600))p.manualLock=null;
  p.lock=p.manualLock||findLock(p);
