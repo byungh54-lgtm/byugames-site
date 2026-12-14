@@ -343,6 +343,7 @@ body.touch.playing.portrait:not(.rotok) #rotHint{display:flex}
 #lobby.hidden{display:none}
 #lobby>*{pointer-events:auto}
 .lbc{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,247,236,.94));border-radius:22px;box-shadow:0 8px 28px rgba(40,60,120,.18);border:3px solid #fff}
+#lbLegal{position:fixed;left:14px;bottom:6px;font-size:11px;color:#fff;opacity:.72;z-index:6;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:auto}#lbLegal a{color:#fff;text-decoration:none}#lbLegal a:hover{text-decoration:underline}@media (orientation:portrait) and (max-width:760px){#lbLegal{left:0;right:0;bottom:0;text-align:center;font-size:10px;line-height:12px}}
 #lbTop{position:fixed;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #lbTop>*{pointer-events:auto}
 #lbLogo{padding:8px 18px 8px 14px;display:flex;align-items:center;gap:10px}
@@ -577,6 +578,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 
 
 <div id="lobby" class="hidden">
+ <div id="lbLegal"><a id="lgPriv" href="https://byugames.pages.dev/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a id="lgTerms" href="https://byugames.pages.dev/terms.html" target="_blank" rel="noopener">이용약관</a></div>
  <div id="lbTop"><div id="lbLogo" class="lbc"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit" data-l10n="title">열기구 배틀</span><small data-l10n="subtitle">☁️ 하늘의 대축제 · v3.9</small></div></div>
   <div id="lbRight"><span class="lbPill">🪙 <b id="lbCoin">0</b></span><button class="lbIco" id="lbSave" data-l10n="save">💾 저장 이전</button><button class="lbIco" id="lbStory" data-l10n="story">📖 이야기</button><button class="lbIco" id="lbSettings" type="button" data-l10n-title="settings">⚙️</button><button class="lbIco" id="lbMus" onclick="toggleAud('m');lbAud()">🎵</button><button class="lbIco" id="lbSfx" onclick="toggleAud('s');lbAud()">🔔</button></div></div>
  <div id="lbPilot" class="lbc"></div>
@@ -791,6 +793,7 @@ function applyLanguage(){
  document.title=tr('title')+' — ByuGames';
  document.getElementById('tutSkip').textContent=uiLanguage==='en'?'Quit Practice ✕':'연습 그만하기 ✕';
  for(const el of document.querySelectorAll('[data-l10n]'))el.textContent=tr(el.dataset.l10n);
+ {const a=document.getElementById('lgPriv'),b=document.getElementById('lgTerms');if(a&&b){a.textContent=uiLanguage==='en'?'Privacy Policy':'개인정보 처리방침';b.textContent=uiLanguage==='en'?'Terms of Use':'이용약관';}}
  for(const el of document.querySelectorAll('[data-l10n-title]')){
   el.title=tr(el.dataset.l10nTitle);
   el.setAttribute('aria-label',el.title);
