@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#7fd0ff">
 <title>열기구 배틀 — ByuGames</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#9fd3ff;font-family:'Jua',system-ui,sans-serif;color:#2b2540;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -474,6 +472,61 @@ body.touch.playing.portrait:not(.rotok) #rotHint{display:flex}
 #assistMode{position:absolute;z-index:20;pointer-events:auto;touch-action:manipulation;left:14px;top:175px;padding:7px 12px;border:1px solid #fff8;border-radius:13px;background:#202a50e8;color:white;font-weight:800;font-size:13px;box-shadow:0 2px 5px #10152a50}
 body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));font-size:11px}#assistMode[data-mode="semi"]{background:#235673}#assistMode[data-mode="full"]{background:#7a3f31}
 </style>
+<script>
+'use strict';
+const crazyPortal = {
+  sdk: null,
+  username: null,
+  loading: false,
+  gameplay: false,
+  room: null,
+  call(action) {
+    try {
+      return action();
+    } catch (error) {
+      console.warn('CrazyGames SDK:', error);
+    }
+  }
+};
+const crazyDeadline = (promise, ms) => new Promise((resolve, reject) => {
+  const timer = setTimeout(()=>reject(new Error('CrazyGames SDK timed out')),ms);
+  Promise.resolve(promise).then(
+    value=>{clearTimeout(timer);resolve(value);},
+    error=>{clearTimeout(timer);reject(error);}
+  );
+});
+const crazyReady = (async()=>{
+  try {
+    await crazyDeadline(new Promise((resolve,reject)=>{
+      const sdkScript = document.createElement('script');
+      sdkScript.src = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+      sdkScript.onload = resolve;
+      sdkScript.onerror = reject;
+      document.head.append(sdkScript);
+    }),8000);
+    const sdk = window.CrazyGames.SDK;
+    await crazyDeadline(sdk.init(),8000);
+    if (sdk.environment === 'disabled') return;
+    crazyPortal.sdk = sdk;
+    crazyPortal.call(()=>sdk.game.loadingStart());
+    crazyPortal.loading = true;
+    if (sdk.user.isUserAccountAvailable) {
+      const setUsername = user=>{
+        crazyPortal.username = typeof user?.username === 'string' &&
+          /^[a-zA-Z0-9._]{6,20}$/.test(user.username) ? user.username : null;
+      };
+      try {
+        setUsername(await crazyDeadline(sdk.user.getUser(),3000));
+      } catch (error) {
+        console.warn('CrazyGames user unavailable:', error);
+      }
+      crazyPortal.call(()=>sdk.user.addAuthListener(setUsername));
+    }
+  } catch (error) {
+    console.warn('CrazyGames initialization unavailable:', error);
+  }
+})();
+</script>
 </head>
 <body>
 <div id="game"></div>
@@ -579,7 +632,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 
 <div id="lobby" class="hidden">
  <div id="lbLegal"><a id="lgPriv" href="https://byugames.pages.dev/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a id="lgTerms" href="https://byugames.pages.dev/terms.html" target="_blank" rel="noopener">이용약관</a></div>
- <div id="lbTop"><div id="lbLogo" class="lbc"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit" data-l10n="title">열기구 배틀</span><small data-l10n="subtitle">☁️ 하늘의 대축제 · v3.9</small></div></div>
+ <div id="lbTop"><div id="lbLogo" class="lbc" ><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit" data-l10n="title">열기구 배틀</span><small data-l10n="subtitle">☁️ 하늘의 대축제 · v3.9</small></div></div>
   <div id="lbRight"><span class="lbPill">🪙 <b id="lbCoin">0</b></span><button class="lbIco" id="lbSave" data-l10n="save">💾 저장 이전</button><button class="lbIco" id="lbStory" data-l10n="story">📖 이야기</button><button class="lbIco" id="lbSettings" type="button" data-l10n-title="settings">⚙️</button><button class="lbIco" id="lbMus" onclick="toggleAud('m');lbAud()">🎵</button><button class="lbIco" id="lbSfx" onclick="toggleAud('s');lbAud()">🔔</button></div></div>
  <div id="lbPilot" class="lbc"></div>
  <div id="lbBalloon" class="lbc"></div>
@@ -644,7 +697,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="fortress-rules.js"></script>
 <script src="assets/hangar.js"></script>
 <script src="assets/landmarks.js"></script>
-<script>
+<script id="crazy-game-source" type="text/plain">
 'use strict';
 // ---------- utils ----------
 const $=id=>document.getElementById(id);
@@ -2847,14 +2900,20 @@ $('hgBack').onclick=()=>{HG.peek=false;$('hgBack').classList.add('hidden');LB.an
 const NET_PROTO=1;
 const NET_DEFAULT='wss://byugames-balloon.onrender.com';
 const NET={cMax:2,cMode:'ffa',keep:null,on:false,ws:null,url:'',id:null,token:null,room:null,state:'off',players:{},snap:{},lastEnv:0,selfAcc:0,healAcc:0,repT:0,sendT:0,pingT:0,rtt:0,allowKill:false,deadSent:false,lockT:0,match:null,retry:0,want:null,joinCode:null,hpMax:100,lastRoomView:null};
-(function(){try{const q=new URLSearchParams(location.search);let u=q.get('server')||'';if(!u){try{u=localStorage.getItem('bb_server')||'';}catch(e){}}NET.url=u||NET_DEFAULT;const r=q.get('room');if(r)NET.joinCode=r.toUpperCase().slice(0,4);}catch(e){NET.url=NET_DEFAULT;}})();
+NET.url=NET_DEFAULT;
 const netHttp=u=>u.replace(/^ws/,'http').replace(/\/$/,'');
 function netSend(m){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(m));}
 function netLoadout(){const v=selVar(settings.type);return {type:settings.type,variant:v.id,pilot:settings.pilot,pal:settings.pal,emb:settings.emb,lv:(SAVE.lv||{})[settings.type]||1};}
-function netName(){const P=PILOTS[settings.pilot]||PILOTS.ruby;return P.name;}
+const guestName='Guest-'+Math.floor(rand(100000,1000000));
+function netName(){return crazyPortal.username || guestName;}
 function netCalcHp(){try{const b=new Balloon({name:'tmp',pilotKey:settings.pilot,typeKey:settings.type,variant:selVar(settings.type).id,pal:palById(settings.pal),emb:settings.emb,isPlayer:true,pos:new V3(0,-999,0),yaw:0});const B=lvBonus(SAVE.lv[settings.type]||1);const h=Math.round(b.maxEnv*B.hp);b.dispose();return h;}catch(e){return 100;}}
 function netOwnedOk(){const k=settings.type,v=selVar(k);return SAVE.types.includes(k)&&(SAVE.vars||[]).includes(v.id)&&(SAVE.pilots||['ruby']).includes(settings.pilot);}
-async function netConnect(){
+let netConnecting = null;
+function netConnect(){
+  if (!netConnecting) netConnecting = netConnectOnce().finally(()=>{netConnecting=null;});
+  return netConnecting;
+}
+async function netConnectOnce(){
  if(NET.ws&&(NET.ws.readyState===0||NET.ws.readyState===1))return true;
  netStatus(tr('serverConnecting'),'wait');
  const t0=performance.now();let up=false;
@@ -2877,7 +2936,7 @@ function netById(id){return id===NET.id?player:balloons.find(b=>b.netId===id);}
 function netOn(m){
  switch(m.t){
   case 'room':NET.room=m;NET.lastRoomView=m;netRender();break;
-  case 'err':netToast(m.msg||'오류');if(m.code==='noroom'||m.code==='full'||m.code==='started'){NET.room=null;netRender();}break;
+  case 'err':netToast(m.msg||'오류');netRender();break;
   case 'left':if(NET.on&&state==='play')feed('🚪 상대가 방을 나갔어요');break;
   case 'lag':if(m.id!==NET.id&&NET.on)feed(m.on?'📶 상대 연결이 불안정해요… (10초 안에 돌아오지 않으면 승리)':'📶 상대가 다시 연결됐어요');break;
   case 'start':netStartMatch(m);break;
@@ -2970,7 +3029,7 @@ function netStartMatch(m){
  for(const b of balloons.slice())if(b!==player){b.dispose();}balloons.length=0;balloons.push(player);
  const me=m.players.find(p=>p.id===NET.id),sp=m.spawns[NET.id];
  if(sp){player.pos.set(sp.p[0],sp.p[1],sp.p[2]);player.yaw=sp.yaw;player.vel.set(0,0,0);player.syncMesh();camYaw=null;}
- if(me){player.maxEnv=me.hpMax;player.env=me.hpMax;}player.netId=NET.id;NET.lastEnv=player.env;
+ if(me){player.maxEnv=me.hpMax;player.env=me.hpMax;player.name=netName();}player.netId=NET.id;NET.lastEnv=player.env;
  for(const p of m.players){if(p.id===NET.id)continue;const L=p.loadout||{},s=m.spawns[p.id];const tk=TYPES[L.type]?L.type:'cannon';
   const b=new Balloon({name:'🌐 '+p.name,pilotKey:PILOTS[L.pilot]?L.pilot:'ruby',typeKey:tk,variant:varOf(tk,L.variant).id,pal:palById(L.pal||TYPES[tk].pal),emb:L.emb||TYPES[tk].emb,isPlayer:false,pos:new V3(s.p[0],s.p[1],s.p[2]),yaw:s.yaw,team:1});
   b.netRemote=true;b.netId=p.id;b.maxEnv=p.hpMax;b.env=p.hpMax;balloons.push(b);
@@ -3052,13 +3111,12 @@ function netRender(){const el=$('netBody');if(!el)return;const R=NET.room;
   $('netCode').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$('netJoin').click();};return;}
  const host=R.host===NET.id,me=R.players.find(p=>p.id===NET.id)||{},others=R.players.filter(p=>p.id!==NET.id),TEAM=R.mode==='team',BOSSM=R.mode==='boss';
  const card=p=>{if(!p)return `<div class="npl empty"><i>⏳</i><div><b>${tr('waitOpponent')}</b><small>${tr('inviteFriend')}</small></div></div>`;const L=p.loadout||{},P=PILOTS[L.pilot]||PILOTS.ruby,th=THUMBS[P.model],T=TYPES[L.type]||TYPES.cannon,V=varOf(L.type in TYPES?L.type:'cannon',L.variant);
-  return `<div class="npl${TEAM?(p.team?' ntr':' ntb'):''}">${th?`<img src="${th}">`:`<i>${P.emoji}</i>`}<div><b>${p.id===NET.id?tr('you'):''}${P.emoji} ${p.name}${p.id===R.host?' 👑':''}</b><small>${V.name} · ${T.name} Lv.${L.lv||1}</small></div><span class="nrd">${p.id===R.host?tr('host'):p.ready?tr('ready'):tr('waiting')}</span></div>`;};
+  return `<div class="npl${TEAM?(p.team?' ntr':' ntb'):''}">${th?`<img src="${th}">`:`<i>${P.emoji}</i>`}<div><b>${p.id===NET.id?tr('you'):''}${P.emoji} ${crazyEscape(p.name)}${p.id===R.host?' 👑':''}</b><small>${V.name} · ${T.name} Lv.${L.lv||1}</small></div><span class="nrd">${p.id===R.host?tr('host'):p.ready?tr('ready'):tr('waiting')}</span></div>`;};
  const empties=n=>Array.from({length:Math.max(0,n)},()=>card(null)).join('');
  let plist='';
  if(TEAM){const col=t=>{const ps=R.players.filter(p=>(p.team|0)===t);return `<div class="nteam ${t?'nred':'nblue'}"><h4>${t?tr('redTeam'):tr('blueTeam')} <small>${ps.length}/${R.max/2}</small></h4>${ps.map(card).join('')}${empties(R.max/2-ps.length)}${(me.team|0)!==t&&ps.length<R.max/2?`<button class="nsw" data-team="${t}">${tr('switchTeam')}</button>`:''}</div>`;};plist=`<div class="nteams">${col(0)}${col(1)}</div>`;}
  else plist=card(me)+others.map(card).join('')+empties(R.max-R.players.length);
  const allReady=others.length>0&&others.every(p=>p.ready)&&(!TEAM||[0,1].every(t=>R.players.some(p=>(p.team|0)===t)));
- const link=R.code;
  el.innerHTML=`<div class="ncode"><small>${tr('roomCode')}</small><b>${R.code}</b><button id="netCopy">${tr('inviteCopy')}</button></div>
   ${host?`<div class="nmap"><small>${tr('roomOptions')}</small><div>${[2,4,6,8].map(n=>`<button data-rmax="${n}" class="${R.max===n?'on':''}" ${n<R.players.length||(BOSSM&&n>4)?'disabled':''}>${n}</button>`).join('')}<button data-rmode="ffa" class="${R.mode==='ffa'?'on':''}">${MODES.ffa.name}</button><button data-rmode="team" class="${TEAM?'on':''}" ${R.max===2?'disabled':''}>${MODES.team.name}</button><button data-rmode="boss" class="${BOSSM?'on':''}" ${R.players.length>4?'disabled':''}>${MODES.boss.name}</button></div></div>`:`<div class="nmap"><small>${R.max} · ${MODES[R.mode].name}${TEAM?' '+(R.max/2)+' vs '+(R.max/2):''}</small></div>`}
   ${BOSSM?`<p class="nlead" style="margin:4px 0">${tr('bossOnlineHint')}</p>`:''}
@@ -3069,7 +3127,17 @@ function netRender(){const el=$('netBody');if(!el)return;const R=NET.room;
  el.querySelectorAll('[data-rmax]').forEach(b=>b.onclick=()=>netSend({t:'cfg',max:+b.dataset.rmax}));
  el.querySelectorAll('[data-rmode]').forEach(b=>b.onclick=()=>netSend({t:'cfg',mode:b.dataset.rmode,encounter:b.dataset.rmode==='boss'?'storm-fortress':undefined}));
  el.querySelectorAll('.nsw').forEach(b=>b.onclick=()=>netSend({t:'team',team:+b.dataset.team}));
- $('netCopy').onclick=()=>{try{navigator.clipboard.writeText(link);netStatus('📋 초대 링크를 복사했어요: '+link,'ok');}catch(e){netStatus('초대 링크: '+link,'ok');}};
+ $('netCopy').onclick=async()=>{
+  const link=crazyPortal.call(()=>crazyPortal.sdk?.game.inviteLink({room:R.code}));
+  const valid=typeof link==='string'&&/^https:\/\//i.test(link);
+  const value=valid?link:R.code;
+  try {
+    await navigator.clipboard.writeText(value);
+    netStatus(valid?(uiLanguage==='en'?'Invite link copied':'초대 링크를 복사했어요'):(uiLanguage==='en'?'Room code copied: ':'방 코드를 복사했어요: ')+value,'ok');
+  } catch {
+    netStatus((valid?(uiLanguage==='en'?'Invite link: ':'초대 링크: '):(uiLanguage==='en'?'Room code: ':'방 코드: '))+value,'ok');
+  }
+ };
  el.querySelectorAll('.nmap button[data-m]').forEach(b=>b.onclick=()=>netSend({t:'map',map:b.dataset.m}));
  {const b=$('netStart');if(b)b.onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');NET.hpMax=netCalcHp();netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'start',hpMax:NET.hpMax});};}
  {const b=$('netReady');if(b)b.onclick=()=>{if(!netOwnedOk())return netToast('해금된 조종사·열기구로 바꿔 주세요');NET.hpMax=netCalcHp();netSend({t:'loadout',loadout:netLoadout(),name:netName()});netSend({t:'ready',on:!me.ready,hpMax:NET.hpMax});};}
@@ -3155,7 +3223,90 @@ $('sNext').onclick=()=>{try{sfx('click');}catch(e){}if(sI<STORY.length-1)storySh
 let last=performance.now();
 const FPSM={t:0,f:0};
 function applyQuality(){if(QL<=1)renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,QL===1?1.5:1));if(QL===0){sun.castShadow=false;}renderer.setSize(innerWidth,innerHeight);}
+function crazyEscape(value){
+  return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+let crazyPending=null, crazyRouting=false;
+function crazyQueueInvite(params){
+  const code=typeof params?.room==='string'?params.room.trim().toUpperCase():'';
+  if(!/^[A-Z0-9]{4}$/.test(code)) return false;
+  if(NET.room?.code!==code) crazyPending={code};
+  return true;
+}
+function initCrazyMultiplayer(){
+  const game=crazyPortal.sdk?.game;
+  if(!game)return;
+  crazyPortal.call(()=>{
+    game.addJoinRoomListener(crazyQueueInvite);
+    if(!crazyQueueInvite(game.inviteParams) && game.isInstantMultiplayer) crazyPending={create:true};
+  });
+}
+async function crazyRouteMatch(){
+  if(crazyRouting || !crazyPending || !modelsReady() || $('boot')?.isConnected)return;
+  crazyRouting=true;
+  const initial=crazyPending;
+  try {
+    // End the current local match before changing rooms. A valid in-round
+    // invite came from a user action in the portal's social UI.
+    if(state!=='menu'){
+      if(NET.on) {netSend({t:'leave'});NET.room=null;}
+      openMenu();
+    }
+    if(!$('story').classList.contains('hidden')) storyClose();
+    netPanel(true);
+    const connected=await netConnect();
+    const request=crazyPending || initial;
+    crazyPending=null;
+    if(!connected)return;
+    if(!netOwnedOk()){
+      Object.assign(settings,{type:'cannon',pilot:'ruby'});
+      SAVE.vsel.cannon='royal';
+      menuSync();
+    }
+    netSend({t:'loadout',loadout:netLoadout(),name:netName()});
+    if(request.create) netSend({t:'create',max:2,mode:'ffa',map:'sky'});
+    else if(NET.room?.code!==request.code) netSend({t:'join',code:request.code});
+    netRender();
+  } catch(error) {
+    console.warn('CrazyGames invite unavailable:',error);
+    crazyPending=null;
+  } finally {crazyRouting=false;}
+}
+function crazySync(){
+  const game=crazyPortal.sdk?.game;
+  if(!game)return;
+  if(crazyPortal.loading && (modelsReady()||!$('boot'))){
+    crazyPortal.loading=false;
+    crazyPortal.call(()=>game.loadingStop());
+  }
+  const playable=state==='play'&&!paused&&!document.hidden&&!SIM.on &&
+    $('pauseOv').classList.contains('hidden') && (!NET.on||NET.lockT<=0) && (!BX.on||BX.intro<=0);
+  if(playable!==crazyPortal.gameplay){
+    crazyPortal.gameplay=playable;
+    crazyPortal.call(()=>playable?game.gameplayStart():game.gameplayStop());
+  }
+  const socketOpen=NET.ws?.readyState===WebSocket.OPEN;
+  const room=(socketOpen||NET.on)&&NET.room;
+  const joinable=Boolean(room&&socketOpen&&state==='menu'&&room.state==='lobby'&&room.players.length<room.max);
+  const signature=room?room.code+':'+joinable:null;
+  if(signature!==crazyPortal.room){
+    crazyPortal.room=signature;
+    crazyPortal.call(()=>room?game.updateRoom({roomId:room.code,isJoinable:joinable,inviteParams:{room:room.code}}):game.leftRoom());
+  }
+  if(crazyPending)void crazyRouteMatch();
+}
+addEventListener('pagehide',()=>{
+  const game=crazyPortal.sdk?.game;
+  if(!game)return;
+  if(crazyPortal.gameplay)crazyPortal.call(()=>game.gameplayStop());
+  if(crazyPortal.room)crazyPortal.call(()=>game.leftRoom());
+  crazyPortal.gameplay=false;
+  crazyPortal.room=null;
+});
+
 function loop(now){
+ crazySync();
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  if((state==='play'||state==='over')&&!paused){
   matchTime+=state==='play'&&!SIM.on?dt:0;
@@ -3186,8 +3337,16 @@ $('tutBtn').onclick=()=>{if(!modelsReady())return;tutBegin();};$('tutSkip').oncl
 $('rotOk').onclick=()=>document.body.classList.add('rotok');
 $('simBtn').onclick=()=>{if(!modelsReady())return;simBegin(40);};
 addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANVAS'){SIM.target=SIM.n;}});
-setTimeout(cloudInit,50);
+initCrazyMultiplayer();
 requestAnimationFrame(loop);
+</script>
+<script>
+crazyReady.then(()=>{
+  const source = document.getElementById('crazy-game-source');
+  const script = document.createElement('script');
+  script.textContent = source.textContent;
+  source.replaceWith(script);
+});
 </script>
 </body>
 </html>
