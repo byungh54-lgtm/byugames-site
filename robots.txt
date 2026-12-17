@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://byugamesstudio.com/sitemap.xml
