@@ -1374,7 +1374,7 @@ function buildWorld(id){
   else{const n=islands.length;makePillar(Math.cos(a)*d,Math.sin(a)*d,30+srand()*30,80+srand()*120,M,PK);islands.length=n;}}
  if(id==='night'){nightLights();}
  const ringM=new THREE.Mesh(new THREE.TorusGeometry(ARENA+25,.6,6,96),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));ringM.rotation.x=Math.PI/2;ringM.position.y=0;WORLD.add(ringM);
- if(window.MapLandmarks)MapLandmarks.attach(WORLD,id);
+ if(window.MapLandmarks)MapLandmarks.attach(WORLD,id);if(window.CozyIslands)CozyIslands.afterWorld(WORLD,id);
  THUMB_DIRTY=true;
 }
 let THUMB_DIRTY=false;

@@ -7,15 +7,16 @@ window.CozyIslands = (() => {
   const off = new URLSearchParams(location.search).has('no-cozy');
   const cache = {};
   function srgb(c) { return c.clone().convertLinearToSRGB(); }
+  const OUTLINE = (() => { const m = new THREE.MeshBasicMaterial({ color: 0x5a3a2e, side: THREE.BackSide }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.085;'); }; return m; })();
   function toGame(root) {
-    const made = new Map();
+    const made = new Map(), outlines = [];
     root.traverse(o => {
       if (!o.isMesh) return;
       const s = o.material;
       if (!made.has(s)) {
         let map = s.map || null;
         if (map) { map.encoding = THREE.LinearEncoding; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4; map.needsUpdate = true; }
-        const color = map ? new THREE.Color(.78, .78, .78) : srgb(s.color).multiplyScalar(.86);
+        const color = map ? (/grass/.test(s.name) ? new THREE.Color(.66, .7, .62) : new THREE.Color(.8, .78, .76)) : srgb(s.color).multiplyScalar(.86);
         const em = (s.emissive && (s.emissive.r + s.emissive.g + s.emissive.b) > 0) ? srgb(s.emissive).multiplyScalar(.75) : new THREE.Color(0);
         const opt = { color, map, emissive: em };
         const m = new THREE.MeshLambertMaterial(opt);
@@ -23,7 +24,9 @@ window.CozyIslands = (() => {
       }
       o.material = made.get(s);
       o.castShadow = false; o.receiveShadow = true;
+      if (!/^(f\d|path|fence|gold|win|glass|spark|lf\d|coin|crest|fg\d)/.test(s.name)) outlines.push(o);
     });
+    for (const o of outlines) { const e = new THREE.Mesh(o.geometry, OUTLINE); e.name = 'cozy-outline'; e.castShadow = e.receiveShadow = false; o.add(e); }
     for (const s of made.keys()) s.dispose();
   }
   function load(id) {
@@ -53,5 +56,36 @@ window.CozyIslands = (() => {
       g.add(m); g.updateMatrixWorld(true);
     });
   }
-  return { decorate, maps: Object.keys(CFG) };
+  // 맵 전체 분위기: 파스텔 하늘·바다·산, 가운데 랜드마크 성 → 손그림 성 마을
+  const LOOK = { sky: { sky: ['#5ea4ec', '#cfe6fb', '#ffe6cf'], fog: 0xe6eef8, sea: 0x9ccbd4, seaE: 0x24434e, shal: 0xcff2f0, peak: 0xdfe2f6, peakK: .25, landmark: [-150, 45, -520, 95] } };
+  function afterWorld(world, id) {
+    if (off || !LOOK[id] || typeof THREE === 'undefined') return;
+    const L = LOOK[id];
+    const c = document.createElement('canvas'); c.width = 2; c.height = 256; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, L.sky[0]); g.addColorStop(.55, L.sky[1]); g.addColorStop(1, L.sky[2]); x.fillStyle = g; x.fillRect(0, 0, 2, 256);
+    scene.background = new THREE.CanvasTexture(c);
+    scene.fog.color.set(L.fog); if (typeof FOG_CLEAR !== 'undefined') FOG_CLEAR.set(L.fog);
+    const pk = new THREE.Color(L.peak);
+    world.children.forEach(o => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      if (m && m.isMeshPhongMaterial && m.map) { m.color.set(L.sea); m.emissive.set(L.seaE); m.specular.set(0x9fc4cc); }
+      else if (m && m.isMeshBasicMaterial && m.transparent && o.geometry.type === 'RingGeometry') m.color.set(L.shal);
+      else if (m && m.vertexColors && m.fog === false && o.geometry.attributes.color) {
+        const ca = o.geometry.attributes.color, t = new THREE.Color();
+        for (let i = 0; i < ca.count; i++) { t.setRGB(ca.getX(i), ca.getY(i), ca.getZ(i)).lerp(pk, L.peakK); ca.setXYZ(i, t.r, t.g, t.b); }
+        ca.needsUpdate = true;
+      }
+    });
+    if (L.landmark) world.userData.landmarkFor = 'cozy';
+    if (L.landmark && THREE.GLTFLoader) load(id).then(v => {
+      if (!v || !v.V0 || curMap !== id) return;
+      const [lx, ly, lz, rad] = L.landmark;
+      world.children.forEach(o => { if (o.name === 'landmark-' + id) o.visible = false; });
+      const m = v.V0.clone(true); m.scale.setScalar(rad / ((v.V0.userData && v.V0.userData.R) || 12));
+      m.position.set(lx, ly, lz); m.rotation.y = Math.atan2(-lx, -lz); m.name = 'cozy-landmark';
+      m.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); }); world.add(m); m.updateMatrixWorld(true);
+    });
+  }
+  return { decorate, afterWorld, maps: Object.keys(CFG) };
 })();
