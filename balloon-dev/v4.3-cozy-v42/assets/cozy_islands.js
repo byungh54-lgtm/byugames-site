@@ -123,5 +123,23 @@ window.CozyIslands = (() => {
       m.traverse(o => { o.matrixAutoUpdate = false; o.updateMatrix(); }); world.add(m); m.updateMatrixWorld(true);
     });
   }
+  // 보스전 폭풍 구름 고리: 각진 덩어리 → 둥근 먹구름 뭉치
+  let BXM = null;
+  setInterval(() => {
+    if (off || typeof BX === 'undefined' || !BX.g || BX.g.userData.cozy || !LOOK[curMap]) return;
+    if (!CG) { CG = new THREE.SphereGeometry(1, 20, 14); CM = new THREE.MeshLambertMaterial({ color: 0xfffaf6, emissive: 0x4a4658 }); }
+    if (!BXM) BXM = new THREE.MeshLambertMaterial({ color: 0x8a82a8, emissive: 0x2a2640, transparent: true, opacity: .95 });
+    BX.g.userData.cozy = true;
+    for (const c of BX.g.children.slice()) {
+      if (!c.isMesh || c.geometry !== SPH) continue;
+      c.geometry = CG; c.material = BXM; c.scale.y *= .8;
+      for (let k = 0; k < 3; k++) {
+        const p = new THREE.Mesh(CG, BXM); const f = .45 + k * .12;
+        p.scale.set(c.scale.x * f, c.scale.y * (f + .25), c.scale.z * f);
+        p.position.set(c.position.x + (k - 1) * c.scale.x * .55, c.position.y + c.scale.y * (.35 + .15 * k), c.position.z + (k % 2 ? 1 : -1) * c.scale.z * .3);
+        BX.g.add(p);
+      }
+    }
+  }, 800);
   return { decorate, afterWorld, maps: Object.keys(CFG) };
 })();
