@@ -128,15 +128,18 @@ window.CozyIslands = (() => {
   setInterval(() => {
     if (off || typeof BX === 'undefined' || !BX.g || BX.g.userData.cozy || !LOOK[curMap]) return;
     if (!CG) { CG = new THREE.SphereGeometry(1, 20, 14); CM = new THREE.MeshLambertMaterial({ color: 0xfffaf6, emissive: 0x4a4658 }); }
-    if (!BXM) BXM = new THREE.MeshLambertMaterial({ color: 0x8a82a8, emissive: 0x2a2640, transparent: true, opacity: .95 });
+    if (!BXM) BXM = new THREE.MeshLambertMaterial({ color: 0xaaa4c8, emissive: 0x3a3652, transparent: true, opacity: .9 });
     BX.g.userData.cozy = true;
+    let t = 12345; const rnd = () => { t = (t * 9301 + 49297) % 233280; return t / 233280; };
     for (const c of BX.g.children.slice()) {
       if (!c.isMesh || c.geometry !== SPH) continue;
-      c.geometry = CG; c.material = BXM; c.scale.y *= .8;
-      for (let k = 0; k < 3; k++) {
-        const p = new THREE.Mesh(CG, BXM); const f = .45 + k * .12;
-        p.scale.set(c.scale.x * f, c.scale.y * (f + .25), c.scale.z * f);
-        p.position.set(c.position.x + (k - 1) * c.scale.x * .55, c.position.y + c.scale.y * (.35 + .15 * k), c.position.z + (k % 2 ? 1 : -1) * c.scale.z * .3);
+      const s = c.scale.x * .55, cx = c.position.x, cy = c.position.y, cz = c.position.z;
+      BX.g.remove(c);
+      const n = 6 + Math.floor(rnd() * 3);
+      for (let k = 0; k < n; k++) {
+        const p = new THREE.Mesh(CG, BXM); const r = s * (.5 + rnd() * .45);
+        p.scale.set(r, r * .78, r);
+        p.position.set(cx + (rnd() * 2 - 1) * s * 1.3, cy + (rnd() * .8 - .2) * s * .6, cz + (rnd() * 2 - 1) * s * .7);
         BX.g.add(p);
       }
     }
