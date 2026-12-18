@@ -57,7 +57,7 @@ window.CozyIslands = (() => {
     });
   }
   // 맵 전체 분위기: 파스텔 하늘·바다·산, 가운데 랜드마크 성 → 손그림 성 마을
-  const LOOK = { sky: { sky: ['#5ea4ec', '#cfe6fb', '#ffe6cf'], fog: 0xe6eef8, sea: 0x9ccbd4, seaE: 0x24434e, shal: 0xcff2f0, peak: 0xdfe2f6, peakK: .25, landmark: [-150, 45, -520, 95] } };
+  const LOOK = { sky: { sky: ['#5ea4ec', '#cfe6fb', '#ffe6cf'], fog: 0xe6eef8, seaBase: '#4f9fbf', shal: 0xcff2f0, peak: 0xdfe2f6, peakK: .25, landmark: [-150, 45, -520, 95] } };
   function afterWorld(world, id) {
     if (off || !LOOK[id] || typeof THREE === 'undefined') return;
     const L = LOOK[id];
@@ -69,7 +69,16 @@ window.CozyIslands = (() => {
     world.children.forEach(o => {
       if (!o.isMesh) return;
       const m = o.material;
-      if (m && m.isMeshPhongMaterial && m.map) { m.color.set(L.sea); m.emissive.set(L.seaE); m.specular.set(0x9fc4cc); }
+      if (m && m.isMeshPhongMaterial && m.map) {
+        const cv = m.map.image;
+        if (cv && cv.getContext) {
+          const x2 = cv.getContext('2d'), W = cv.width, H = cv.height;
+          x2.fillStyle = L.seaBase; x2.fillRect(0, 0, W, H);
+          for (let i = 0; i < 220; i++) { const px = Math.random() * W, py = Math.random() * H, w = 6 + Math.random() * 26; x2.strokeStyle = `rgba(225,245,250,${.10 + Math.random() * .22})`; x2.lineWidth = 1 + Math.random() * 2; x2.beginPath(); x2.moveTo(px, py); x2.quadraticCurveTo(px + w / 2, py - 3, px + w, py); x2.stroke(); }
+          m.map.needsUpdate = true;
+        }
+        m.color.set(0xffffff); m.emissive.set(0x000000); m.specular.set(0x8fb8c4); m.shininess = 60;
+      }
       else if (m && m.isMeshBasicMaterial && m.transparent && o.geometry.type === 'RingGeometry') m.color.set(L.shal);
       else if (m && m.vertexColors && m.fog === false && o.geometry.attributes.color) {
         const ca = o.geometry.attributes.color, t = new THREE.Color();
