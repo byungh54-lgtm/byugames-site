@@ -706,7 +706,10 @@ function mountSteamCosmetics() {
         active?t('장착 중','Equipped'):owned?t('보유 중','Owned'):item.price+' 🪙',info);
       if(item.category==='shell')add('small',t('외형 전용','Visual only'),info);
       if(item.asset)add('small',t('개발용 임시 외형','Development placeholder'),info);
-      add('small',fits?t('현재 기체에 호환','Compatible with selection'):t('현재 기체에 비호환','Incompatible with selection'),info);
+      {const owner=item.category==='hull'?hulls.find(h=>h.model===item.model):null;
+      const ownerName=owner?BalloonI18n.entityName(uiLanguage,'variant',owner.id,owner.name):'';
+      add('small',owner?(fits?t('🎈 '+ownerName+' 전용 · 지금 기체','🎈 For '+ownerName+' · current craft'):t('🎈 '+ownerName+' 전용 · 위에서 기체를 바꾸면 미리보기','🎈 For '+ownerName+' · switch craft above to preview')):
+        fits?t('현재 기체에 호환','Compatible with selection'):t('현재 기체에 비호환','Incompatible with selection'),info);}
       if(locked)continue;
       const actions=add('div','',info);
       actions.className='hangar-actions';
