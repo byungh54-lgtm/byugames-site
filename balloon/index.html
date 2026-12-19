@@ -344,7 +344,6 @@ body.touch.playing.portrait:not(.rotok) #rotHint{display:flex}
 #lobby.hidden{display:none}
 #lobby>*{pointer-events:auto}
 .lbc{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,247,236,.94));border-radius:22px;box-shadow:0 8px 28px rgba(40,60,120,.18);border:3px solid #fff}
-#lbLegal{position:fixed;left:14px;bottom:6px;font-size:11px;color:#fff;opacity:.72;z-index:6;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:auto}#lbLegal a{color:#fff;text-decoration:none}#lbLegal a:hover{text-decoration:underline}@media (orientation:portrait) and (max-width:760px){#lbLegal{left:0;right:0;bottom:0;text-align:center;font-size:10px;line-height:12px}}
 #lbTop{position:fixed;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #lbTop>*{pointer-events:auto}
 #lbLogo{padding:8px 18px 8px 14px;display:flex;align-items:center;gap:10px}
@@ -474,6 +473,7 @@ body.touch.playing.portrait:not(.rotok) #rotHint{display:flex}
 @media (max-height:560px){#bossIntro b{font-size:34px}#bossIntro small{font-size:12px}}
 #assistMode{position:absolute;z-index:20;pointer-events:auto;touch-action:manipulation;left:14px;top:175px;padding:7px 12px;border:1px solid #fff8;border-radius:13px;background:#202a50e8;color:white;font-weight:800;font-size:13px;box-shadow:0 2px 5px #10152a50}
 body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));font-size:11px}#assistMode[data-mode="semi"]{background:#235673}#assistMode[data-mode="full"]{background:#7a3f31}
+#lbLegal{position:fixed;left:14px;bottom:6px;font-size:11px;color:#fff;opacity:.72;z-index:6;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:auto}#lbLegal a{color:#fff;text-decoration:none}#lbLegal a:hover{text-decoration:underline}@media (orientation:portrait) and (max-width:760px){#lbLegal{left:0;right:0;bottom:0;text-align:center;font-size:10px;line-height:12px}}
 </style>
 </head>
 <body>
@@ -2315,8 +2315,7 @@ function updateCamera(dt){
  if(camYaw===null)camYaw=f.yaw;
  const tall=camera.aspect<.8,CM=CAM_MODES[camMode];const tf=tall?1.15:1,cd=Math.hypot(CM.d,CM.u)*tf*(camMode===2?.9:.85);
  const pit=clamp(camPitch+(camMode===2?.85:camMode===1?.1:0),-.45,1.4),yaw=camYaw;orbit=angDiff(player&&player.alive?player.yaw:f.yaw,yaw);
- const lateral=f===player?(f.input.lateral||0):0;
- const tgt=tmpB.copy(f.pos).add(tmpC.set(0,6*(f.size||1),0));void lateral;const k=1-Math.exp(-9*dt);camLook.lerp(tgt,camLook.lengthSq()?k:1);
+ const tgt=tmpB.copy(f.pos).add(tmpC.set(0,6*(f.size||1),0));const k=1-Math.exp(-9*dt);camLook.lerp(tgt,camLook.lengthSq()?k:1);
  const off=tmpD.set(-Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit)).multiplyScalar(cd);
  camPos.copy(camLook).add(off);if(camPos.y<3)camPos.y=3;
  camera.position.copy(camPos);
