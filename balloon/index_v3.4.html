@@ -2,9 +2,17 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="canonical" href="https://byugamesstudio.com/balloon/">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#7fd0ff">
-<title>열기구 배틀 시제품</title>
+<title>열기구 배틀 — ByuGames</title>
+<meta name="description" content="귀여운 열기구들의 치열한 하늘 배틀! 조종사 8명, 맵 8곳, 보스전까지 — ByuGames 웹 시제품">
+<meta property="og:type" content="website"><meta property="og:title" content="열기구 배틀 — ByuGames">
+<meta property="og:description" content="보기엔 귀여운 열기구, 싸움은 치열하게. 브라우저에서 바로 플레이">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="열기구 배틀">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎈%3C/text%3E%3C/svg%3E">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -521,7 +529,7 @@ body.touch.playing.portrait:not(.rotok) #rotHint{display:flex}
 
 
 <div id="lobby" class="hidden">
- <div id="lbTop"><div id="lbLogo" class="lbc"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit">열기구 배틀</span><small>☁️ 하늘의 대축제 · v3.4</small></div></div>
+ <div id="lbTop"><div id="lbLogo" class="lbc" onclick="if(location.hostname.indexOf('claude')<0)location.href='../'" style="cursor:pointer"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit">열기구 배틀</span><small>☁️ 하늘의 대축제 · v3.4</small></div></div>
   <div id="lbRight"><span class="lbPill">🪙 <b id="lbCoin">0</b></span><button class="lbIco" id="lbStory">📖 이야기</button><button class="lbIco" id="lbMus" onclick="toggleAud('m');lbAud()">🎵</button><button class="lbIco" id="lbSfx" onclick="toggleAud('s');lbAud()">🔔</button></div></div>
  <div id="lbPilot" class="lbc"></div>
  <div id="lbBalloon" class="lbc"></div>
