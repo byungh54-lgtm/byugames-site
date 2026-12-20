@@ -30,6 +30,7 @@ window.CozyIslands = (() => {
           else if (/^rocki/.test(s.name)) color.setRGB(1.0,1.12,1.4);
           if (/^wini/.test(s.name)) em.multiplyScalar(1.4);
         }
+        if(id==='gear'){ color.multiplyScalar(1.4); em.add(new THREE.Color(.09,.07,.05)); }
         if(id==='storm'){ color.multiplyScalar(1.45); em.add(new THREE.Color(.07,.08,.1)); }
         if(id==='night'){
           if (/^(winn|lant|golde|cry|cball|starf|page)/.test(s.name)) em.multiplyScalar(1.45);
