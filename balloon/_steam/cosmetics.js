@@ -228,6 +228,8 @@ function mountSteamCosmetics() {
     return false;
   }
   function addTrail(root,item,balloon,showroom) {
+    // The hangar deck hides anything at basket height, so the showroom lifts and enlarges the demo.
+    if(showroom){const lift=new THREE.Group();lift.position.y=3.8;lift.scale.setScalar(1.7);root.add(lift);root=lift;}
     const name=suffix(item);
     const soft=name==='mist'||name==='rose';
     const band=ribbon(`v42/trail/trail_${name}_ribbon.png`,soft);
@@ -243,18 +245,18 @@ function mountSteamCosmetics() {
       const speed=showroom?33:balloon.vel.length();
       const length=.9+Math.min(11,speed*.19);
       band.position.set(0,.5,-3-length/2);
-      band.scale.set(length,1,1);
+      band.scale.set(length,showroom?1.9:1,1);
       band.visible=speed>3;
       for(const [i,sprite] of spray.entries()){
         const age=(now*.001+i/count)%1;
         sprite.visible=i<Math.min(count,1+Math.floor(speed/5));
         sprite.position.set(Math.sin(i*2+age*4)*age,.6+age*.65,-3-age*length);
-        sprite.scale.setScalar(.55+age*.65);
+        sprite.scale.setScalar((.55+age*.65)*(showroom?1.7:1));
       }
     }});
   }
   let flagSource=null,flagPending=null;
-  function addFlag(root,item,balloon) {
+  function addFlag(root,item,balloon,showroom) {
     if(!flagPending){
       flagPending=new Promise(resolve=>{
         new THREE.GLTFLoader().load(asset('v42/banner/banner_flag_common.glb'),
@@ -274,7 +276,7 @@ function mountSteamCosmetics() {
       }));
       const origin=cloth.geometry.attributes.position.array.slice();
       flag.position.fromArray(decorativeOffsets[balloon.V.model]||decorativeOffsets.balloon);
-      flag.scale.setScalar(.78);
+      flag.scale.setScalar(showroom?1.5:.78);if(showroom)flag.position.y+=1.2;
       root.add(flag);
       effects.add({root,dispose:()=>cloth.geometry.dispose(),tick(now){
         const positions=cloth.geometry.attributes.position;
@@ -326,7 +328,7 @@ function mountSteamCosmetics() {
     const root=new THREE.Group();
     root.name='cosmetic-effects';
     if(flag||trail)decoration.add(root);
-    if(flag)addFlag(root,flag,balloon);
+    if(flag)addFlag(root,flag,balloon,showroom);
     if(trail)addTrail(root,trail,balloon,showroom);
   }
   const renderPreview=buildPreview;
@@ -491,6 +493,7 @@ function mountSteamCosmetics() {
   let hull=null,pilotKey=null,model=null,modelStamp=null;
   let defaults=[],decorations=null,shellSample=null;
   let yaw=0,pitch=.13,distance=1,fit=32,targetY=7;
+  let shellHit=null,shellHitName='',demoHeading=0;
   let savedPreview=null,savedPreviewVisibility=true;
   let purchase=null;
 
@@ -498,6 +501,15 @@ function mountSteamCosmetics() {
     yaw=0;
     pitch=.13;
     distance=1;
+  }
+  function focusPreview(slot) {
+    const side=demoHeading+Math.PI/2;
+    if(slot==='trail'){yaw=side;pitch=.2;distance=1.35;}
+    else if(slot==='shell'){yaw=side;pitch=.16;distance=1.7;}
+    else if(slot==='banner'){
+      const o=decorativeOffsets[hull?.model]||decorativeOffsets.balloon;
+      yaw=demoHeading-Math.atan2(o[0],o[2]);pitch=.24;distance=.8;
+    }
   }
   function zoom(factor) {
     distance=clamp(distance*factor,.65,2);
@@ -523,11 +535,17 @@ function mountSteamCosmetics() {
     const look={...currentLook(),...trials};
     applyOutfit(model,look,decorations,true);
     const shell=byId.get(look.shell);
-    shellSample=null;
+    shellSample=null;shellHit=null;
     if(shell){
       shellSample=new THREE.Group();
       addShell(shellSample,shell);
+      shellSample.scale.setScalar(2.6);
       decorations.add(shellSample);
+      shellHitName=`v42/shell/shell_${suffix(shell)}_impact_8f_4x2.png`;
+      shellHit=new THREE.Sprite(effectMaterial(shellHitName,[4,2,0]));
+      shellHit.scale.setScalar(10);
+      shellHit.visible=false;
+      decorations.add(shellHit);
     }
   }
   function ensureModel() {
@@ -628,7 +646,19 @@ function mountSteamCosmetics() {
       targetY+Math.sin(pitch)*radius,PREVIEW_POS.z+Math.cos(heading)*radius*Math.cos(pitch));
     showroomCamera.lookAt(PREVIEW_POS.x,targetY,PREVIEW_POS.z);
     if(model)model.mesh.rotation.y=yaw;
-    if(shellSample)shellSample.position.set(1.4,.6,3+(performance.now()%1000)/140);
+    demoHeading=heading;
+    if(shellSample){
+      // 1.7 s loop: fire from the bow, fly, burst, short pause.
+      const phase=(now%1700)/1700,fly=Math.min(1,phase/.5);
+      shellSample.visible=phase<.5;
+      shellSample.position.set(0,4.6,4+fly*11);
+      if(shellHit){
+        const frame=Math.floor((phase-.5)*1.7*24);
+        shellHit.visible=frame>=0&&frame<8;
+        shellHit.position.set(0,4.6,15);
+        if(shellHit.visible)shellHit.material=effectMaterial(shellHitName,[4,2,frame]);
+      }
+    }
     if(preview!==savedPreview){
       savedPreview=preview;
       savedPreviewVisibility=preview?.mesh.visible??true;
@@ -710,6 +740,7 @@ function mountSteamCosmetics() {
       const previewButton=action(t('미리보기','Preview'),actions,()=>{
         trials[item.category]=item.id;
         purchase=null;
+        focusPreview(item.category);
         updateOutfit();
         render(item.id);
       });

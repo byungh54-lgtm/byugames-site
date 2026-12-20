@@ -480,6 +480,7 @@ body.touch.playing.portrait:not(.rotok) #rotHint{display:flex}
 @media (max-height:560px){#bossIntro b{font-size:34px}#bossIntro small{font-size:12px}}
 #assistMode{position:absolute;z-index:20;pointer-events:auto;touch-action:manipulation;left:14px;top:175px;padding:7px 12px;border:1px solid #fff8;border-radius:13px;background:#202a50e8;color:white;font-weight:800;font-size:13px;box-shadow:0 2px 5px #10152a50}
 body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));font-size:11px}#assistMode[data-mode="semi"]{background:#235673}#assistMode[data-mode="full"]{background:#7a3f31}
+#lbLegal{position:fixed;left:14px;bottom:6px;font-size:11px;color:#fff;opacity:.72;z-index:6;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:auto}#lbLegal a{color:#fff;text-decoration:none}#lbLegal a:hover{text-decoration:underline}@media (orientation:portrait) and (max-width:760px){#lbLegal{left:0;right:0;bottom:0;text-align:center;font-size:10px;line-height:12px}}
 </style>
 <style>
 #touch .tb[data-act="up"] small,#touch .tb[data-act="down"] small{font-size:10px;letter-spacing:-.2px}
@@ -654,7 +655,8 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 
 
 <div id="lobby" class="hidden">
- <div id="lbTop"><div id="lbLogo" class="lbc"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit" data-l10n="title">열기구 배틀</span><small data-l10n="subtitle">☁️ 하늘의 대축제 · v3.9</small></div></div>
+ <div id="lbLegal"><a id="lgPriv" href="https://byugames.pages.dev/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a id="lgTerms" href="https://byugames.pages.dev/terms.html" target="_blank" rel="noopener">이용약관</a></div>
+ <div id="lbTop"><div id="lbLogo" class="lbc" onclick="if(location.hostname.indexOf('claude')<0)location.href='/'" style="cursor:pointer"><span class="lg">🎈</span><div><span class="lg" style="font-size:inherit" data-l10n="title">열기구 배틀</span><small data-l10n="subtitle">☁️ 하늘의 대축제 · v3.9</small></div></div>
   <div id="lbRight"><span class="lbPill">🪙 <b id="lbCoin">0</b></span><button class="lbIco" id="lbSave" data-l10n="save">💾 저장 이전</button><button class="lbIco" id="lbStory" data-l10n="story">📖 이야기</button><button class="lbIco" id="lbSettings" type="button" data-l10n-title="settings">⚙️</button><button class="lbIco" id="lbMus" onclick="toggleAud('m');lbAud()">🎵</button><button class="lbIco" id="lbSfx" onclick="toggleAud('s');lbAud()">🔔</button></div></div>
  <div id="lbPilot" class="lbc"></div>
  <div id="lbBalloon" class="lbc"></div>
@@ -715,11 +717,11 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js"></script>
+<script src="balloon-i18n.js?v=4.3.0t"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js"></script>
-<script src="assets/landmarks.js"></script>
-<script src="assets/cozy_islands.js"></script>
+<script src="assets/hangar.js?v=4.3.0t"></script>
+<script src="assets/landmarks.js?v=4.3.0t"></script>
+<script src="assets/cozy_islands.js?v=4.3.0t"></script>
 <script src="assets/map_effects.js"></script>
 <script>
 'use strict';
@@ -870,6 +872,7 @@ function applyLanguage(){
  document.title=tr('title')+' — ByuGames';
  document.getElementById('tutSkip').textContent=uiLanguage==='en'?'Quit Practice ✕':'연습 그만하기 ✕';
  for(const el of document.querySelectorAll('[data-l10n]'))el.textContent=tr(el.dataset.l10n);
+ {const a=document.getElementById('lgPriv'),b=document.getElementById('lgTerms');if(a&&b){a.textContent=uiLanguage==='en'?'Privacy Policy':'개인정보 처리방침';b.textContent=uiLanguage==='en'?'Terms of Use':'이용약관';}}
  for(const el of document.querySelectorAll('[data-l10n-title]')){
   el.title=tr(el.dataset.l10nTitle);
   el.setAttribute('aria-label',el.title);
@@ -2306,7 +2309,7 @@ function updatePlayerInput(dt){
  const jm=Math.min(1,Math.hypot(joy.x,joy.y)),jOn=jm>.18;
  const li=(isKey('Space')||tbs.up?1:0)-(isKey('ShiftLeft')||isKey('ShiftRight')||isKey('KeyC')||tbs.down?1:0);
  if(camYaw===null)camYaw=p.yaw;
- const kbTurn=!jOn&&right!==0;if(kbTurn)camYaw-=right*1.9*dt;const mvR=kbTurn?0:(jOn?joy.x:right);
+ const kbTurn=!jOn&&right!==0;if(kbTurn)camYaw-=right*1.9*dt;if(jOn&&Math.abs(joy.x)>.2)camYaw-=(joy.x-Math.sign(joy.x)*.2)/.8*1.5*dt;const mvR=kbTurn?0:(jOn?joy.x:right);
  const travel={yaw:camYaw-Math.atan2(mvR,jOn?-joy.y:kth),thrust:Math.min(1,Math.hypot(mvR,kth))};
  p.input.lateral=mvR;p.input.moveYaw=travel.yaw;p.input.thrust=jOn?Math.min(1,(jm-.18)/.62):travel.thrust;
  p.input.turn=clamp(angDiff(p.yaw,camYaw)*3.2,-1,1);p.input.lift=clamp(li,-1,1);
@@ -3429,11 +3432,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=prev4"></script>
-<script src="_steam/challenges.js?v=prev4"></script>
-<script src="_steam/gamepad.js?v=prev4"></script>
-<script src="_steam/cosmetics.js?v=prev4"></script>
-<script src="_steam/leviathan.js?v=prev4"></script>
+<script src="_steam/challenge-rules.js?v=4.3.0t"></script>
+<script src="_steam/challenges.js?v=4.3.0t"></script>
+<script src="_steam/gamepad.js?v=4.3.0t"></script>
+<script src="_steam/cosmetics.js?v=4.3.0t"></script>
+<script src="_steam/leviathan.js?v=4.3.0t"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
