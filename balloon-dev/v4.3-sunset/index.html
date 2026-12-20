@@ -717,12 +717,12 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.3.4a"></script>
+<script src="balloon-i18n.js?v=4.3.4b"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=4.3.4a"></script>
-<script src="assets/landmarks.js?v=4.3.4a"></script>
-<script src="assets/cozy_islands.js?v=4.3.4a"></script>
-<script src="assets/map_effects.js?v=4.3.4a"></script>
+<script src="assets/hangar.js?v=4.3.4b"></script>
+<script src="assets/landmarks.js?v=4.3.4b"></script>
+<script src="assets/cozy_islands.js?v=4.3.4b"></script>
+<script src="assets/map_effects.js?v=4.3.4b"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -2686,7 +2686,7 @@ function startGame(){
   const pilot=player,id=curMap;
   CozyIslands.ready(WORLD,id).then(ok=>{
    if(pilot===player&&state==='play'&&curMap===id&&!NET.on)MapEffects.start(WORLD,id,NET.on,ok,CEIL,IS_TOUCH,{
-    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else sfx('boost',null,.5);},ride:(b,kind)=>{if(b===player){floatText(b.envCenter(new V3()).add(new V3(0,12,0)),kind==='lane'?(uiLanguage==='en'?'💨 Canyon tailwind!':'💨 협곡 바람 탑승!'):(uiLanguage==='en'?'♨️ Steam ride!':'♨️ 증기 탑승!'),'#fff2c8',15,1.3);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
+    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else sfx('boost',null,.5);},me:()=>player,rush:k=>{const f=((camera.aspect<.8&&camMode>0)?68:62)+5*k;if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix();}},ride:(b,kind,combo,lap)=>{if(b===player){const en=uiLanguage==='en';const txt=kind!=='lane'?(en?'♨️ Steam ride!':'♨️ 증기 탑승!'):lap?(en?'🏁 Full lap!':'🏁 한 바퀴 완주!'):combo>=6?(combo===6?(en?'⚡ CANYON RUSH — top speed!':'⚡ CANYON RUSH — 최대 질주!'):combo+' COMBO'):combo>=3?(combo===3?(en?'🔥 3 COMBO · faster!':'🔥 3 COMBO · 가속!'):combo+' COMBO'):combo===2?'2 COMBO':(en?'💨 Canyon tailwind!':'💨 협곡 바람 탑승!');floatText(b.envCenter(new V3()).add(new V3(0,12,0)),txt,combo>=6?'#ffd24a':'#fff2c8',combo>=6||lap?18:15,1.3);if(lap||combo===6)sfx('ready',b.pos);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
      if(b===player){feed(uiLanguage==='en'?'⭐ Shooting star! Speed +25% for 3s':'⭐ 별똥별 획득! 3초간 속도 +25%');sfx('boost',b.pos);}
     }
    });
@@ -3432,11 +3432,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.3.4a"></script>
-<script src="_steam/challenges.js?v=4.3.4a"></script>
-<script src="_steam/gamepad.js?v=4.3.4a"></script>
-<script src="_steam/cosmetics.js?v=4.3.4a"></script>
-<script src="_steam/leviathan.js?v=4.3.4a"></script>
+<script src="_steam/challenge-rules.js?v=4.3.4b"></script>
+<script src="_steam/challenges.js?v=4.3.4b"></script>
+<script src="_steam/gamepad.js?v=4.3.4b"></script>
+<script src="_steam/cosmetics.js?v=4.3.4b"></script>
+<script src="_steam/leviathan.js?v=4.3.4b"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
