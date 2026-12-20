@@ -5,6 +5,8 @@
   const CFG = {
     // Ice Kingdom: lower drag with equally lower thrust keeps top speed but lengthens turns and stops.
     ice:{kind:'glide',factor:.5},
+    // Storm Sea: a telegraphed gust shoves every craft sideways. Position only, like the updraft.
+    storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
       kind: 'pollen', radius: 15, centers: [[55, 55], [-92, -65], [106, -111]],
@@ -240,9 +242,60 @@
     }};
   }
 
+  // One shared timer and direction for the whole arena.
+  function gusts(cfg,context,random=Math.random){
+    const g={phase:'wait',left:cfg.first,x:1,z:0,power:0};
+    function tick(dt){
+      g.left-=dt;
+      if(g.phase==='wait'&&g.left<=0){
+        const a=random()*Math.PI*2;g.x=Math.sin(a);g.z=Math.cos(a);
+        g.phase='warn';g.left=cfg.warning;
+        context?.say?.('🌬️ 돌풍 예고! 바람 줄기 방향으로 곧 밀려요','🌬️ Gust incoming! You will be pushed along the wind streaks');
+      }else if(g.phase==='warn'&&g.left<=0){g.phase='blow';g.left=cfg.blow;}
+      else if(g.phase==='blow'&&g.left<=0){g.phase='wait';g.left=cfg.every-cfg.warning-cfg.blow;}
+      // Ease in and out so the shove never snaps.
+      const target=g.phase==='blow'?Math.min(1,g.left/.5,(cfg.blow-g.left)/.5):0;
+      g.power=Math.max(0,target);
+    }
+    function push(b,dt,weather){
+      if(!g.power||b.boss||b.falling||b.removed)return;
+      b.pos.x+=g.x*cfg.speed*g.power*dt;b.pos.z+=g.z*cfg.speed*g.power*dt;
+    }
+    return {move:()=>0,push,tick,state:g,focus:context?.focus};
+  }
+  function gustView(T,cfg,ceiling,mobile,sim){
+    const n=mobile?60:110,span=150,len=22;
+    const seeds=Array.from({length:n},(_,i)=>[(i*.61803)%1,(i*.75488)%1,(i*.38197)%1]);
+    const pos=new Float32Array(n*6);
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));
+    const mat=new T.LineBasicMaterial({color:0xeaf6ff,transparent:true,opacity:0,depthWrite:false});
+    const lines=new T.LineSegments(geo,mat);lines.frustumCulled=false;lines.name='gust-streaks';
+    const group=new T.Group();group.add(lines);
+    let travel=0;
+    return {group,
+      tick(dt){
+        sim.tick(dt);
+        const g=sim.state,show=g.phase==='warn'?.5:g.phase==='blow'?1:0;
+        mat.opacity+=(show-mat.opacity)*Math.min(1,dt*6);
+        lines.visible=mat.opacity>.02;
+        if(!lines.visible)return;
+        travel+=dt*(g.phase==='blow'?70:28);
+        const c=sim.focus?.();if(c)group.position.set(c.x,0,c.z);
+        const sx=g.z,sz=-g.x; // perpendicular
+        for(let i=0;i<n;i++){
+          const [a,b,h]=seeds[i];
+          const along=((a*span+travel)%span)-span/2,side=(b-.5)*span,y=(c?c.y:60)+(h-.5)*70;
+          const x=g.x*along+sx*side,z=g.z*along+sz*side;
+          pos.set([x,y,z,x+g.x*len,y,z+g.z*len],i*6);
+        }
+        geo.attributes.position.needsUpdate=true;
+      },
+      dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();}};
+  }
   const drivers={
     pollen:{physics:cfg=>({move:pollen(cfg)}),view:pollenView},
     meteor:{physics:meteors,view:starView},
+    gust:{physics:gusts,view:gustView},
     glide:{physics:(cfg,context)=>{context?.intro?.();return {move:()=>0,glide:cfg.factor};},
       view:T=>({group:new T.Group(),tick(){},dispose(){this.group.parent?.remove(this.group);}})}
   };
@@ -259,7 +312,7 @@
     const sim=driver.physics(cfg,context);
     const view=driver.view(root.THREE,cfg,ceiling,mobile,sim);
     world.add(view.group);
-    active={id,view,move:sim.move,glide:sim.glide||1};
+    active={id,view,move:sim.move,glide:sim.glide||1,push:sim.push};
   }
   function tick(dt,id,online){
     if(!active)return;
@@ -267,8 +320,8 @@
     active.view.tick(dt);
   }
   function apply(b,dt,id,online,weather){
-    if(active && !online && active.id===id)b.pos.y+=active.move(b,dt,weather);
+    if(active && !online && active.id===id){b.pos.y+=active.move(b,dt,weather);if(active.push)active.push(b,dt,weather);}
   }
-  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors};
+  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts};
   else root.MapEffects={start,stop,tick,apply,glide:id=>active&&active.id===id?active.glide:1};
 })(globalThis);
