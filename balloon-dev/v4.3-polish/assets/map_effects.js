@@ -4,7 +4,7 @@
   'use strict';
   const CFG = {
     // Sky Kingdom (starter map): a royal fanfare opens three rainbow rings. Flying through one adds a little ultimate charge. No damage, no pushing.
-    sky:{kind:'festival',first:12,every:28,announce:3,open:10,rings:3,radius:14,charge:5,cap:10,near:80,far:150,low:70,high:120},
+    sky:{kind:'festival',first:12,every:28,announce:3,open:10,rings:3,radius:20,charge:5,cap:10,near:80,far:150,low:70,high:120},
     // Ice Kingdom: lower drag with equally lower thrust keeps top speed but lengthens turns and stops.
     ice:{kind:'glide',factor:.5},
     // Storm Sea: a telegraphed gust shoves every craft sideways. Position only, like the updraft.
@@ -825,16 +825,16 @@
   function festivalView(T,cfg,ceiling,mobile,sim){
     const group=new T.Group();group.name='royal-festival';
     const F=sim.state,R=cfg.radius;
-    const seg=mobile?40:64,tor=new T.TorusGeometry(R,1.5,mobile?6:8,seg);
+    const seg=mobile?40:64,tor=new T.TorusGeometry(R,2.6,mobile?6:8,seg);
     // Rainbow by angle around the ring, baked once into vertex colours.
     const pa=tor.attributes.position,col=new Float32Array(pa.count*3),c=new T.Color();
     for(let i=0;i<pa.count;i++){c.setHSL((Math.atan2(pa.getY(i),pa.getX(i))/(Math.PI*2)+1)%1,.95,.62);col.set([c.r,c.g,c.b],i*3);}
     tor.setAttribute('color',new T.BufferAttribute(col,3));
-    const beamG=new T.CylinderGeometry(.7,.7,1,6,1,true);
+    const beamG=new T.CylinderGeometry(1.8,1.8,1,8,1,true);
     const n=Math.min(40,cfg.rings*(mobile?10:13)),sp=new Float32Array(n*3),sc=new Float32Array(n*3);
     for(let i=0;i<n;i++){c.setHSL((i*.61803)%1,.9,.7);sc.set([c.r,c.g,c.b],i*3);}
     const sparkG=new T.BufferGeometry();sparkG.setAttribute('position',new T.BufferAttribute(sp,3));sparkG.setAttribute('color',new T.BufferAttribute(sc,3));
-    const sparkM=new T.PointsMaterial({size:mobile?2.2:2.6,vertexColors:true,transparent:true,opacity:0,depthWrite:false});
+    const sparkM=new T.PointsMaterial({size:mobile?3.4:4,vertexColors:true,transparent:true,opacity:0,depthWrite:false});
     const sparks=new T.Points(sparkG,sparkM);sparks.frustumCulled=false;group.add(sparks);
     const parts=Array.from({length:cfg.rings},()=>{
       const rm=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false});
@@ -858,12 +858,12 @@
           p.ring.position.set(r.x,r.y,r.z);p.ring.rotation.set(0,r.face,0);
           p.ring.scale.setScalar(open?1+.04*Math.sin(clock*4+i):.55+.45*k);
           p.rm.opacity=(open?(done?.22:.95):.5)*k;
-          p.beam.position.set(r.x,r.y+R+60,r.z);p.beam.scale.set(1,120,1);
-          p.bm.opacity=(done?.05:.28)*k;
+          p.beam.position.set(r.x,r.y+R+90,r.z);p.beam.scale.set(1,180,1);
+          p.bm.opacity=(done?.06:.5+.12*Math.sin(clock*5+i))*k;
           if(!open)return;
           const per=n/cfg.rings|0;
           for(let j=0;j<per;j++){
-            const q=i*per+j,a=j/per*Math.PI*2+clock*.9,w=R+2+1.5*Math.sin(clock*3+j);
+            const q=i*per+j,a=j/per*Math.PI*2+clock*.9,w=R+4+2.5*Math.sin(clock*3+j);
             const lx=Math.cos(a)*w,ly=Math.sin(a)*w;
             sp.set([r.x+lx*Math.cos(r.face),r.y+ly,r.z-lx*Math.sin(r.face)],q*3);
           }
