@@ -7,7 +7,7 @@
     ice:{kind:'glide',factor:.5},
     // Storm Sea: a telegraphed gust shoves every craft sideways. Position only, like the updraft.
     // Clockwork City: chimney vents puff a warning, then a short strong burst lifts any craft inside.
-    gear:{kind:'steam',vents:4,ring:95,radius:13,every:9,warning:1.4,burst:1.8,speed:20},
+    gear:{kind:'steam',vents:6,ring:80,radius:18,every:8,warning:2,burst:2.5,speed:32,maxLift:40,cycle:30,rallyWarn:3,rallyBurst:3},
     storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
@@ -294,64 +294,144 @@
       },
       dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();}};
   }
+  // Clockwork City. Every vent follows one arena clock, so the pattern is
+  // identical for all crafts: staggered single bursts, then a bell and a
+  // full "grand run" where all vents fire together. Lift is a capped
+  // position offset; it never accumulates in a craft's velocity.
   function steam(cfg,context){
     const isles=context?.islands||[];
-    const free=(x,z)=>isles.every(({c,r})=>Math.hypot(c.x-x,c.z-z)>r+cfg.radius+8);
+    const free=(x,z)=>isles.every(({c,r})=>Math.hypot(c.x-x,c.z-z)>r+cfg.radius+6);
     const vents=[];
     for(let i=0;i<cfg.vents;i++){
       let x=0,z=0;
-      for(let k=0;k<40;k++){
-        const a=i*2*Math.PI/cfg.vents+.6+k*.37,d=cfg.ring+(k%5)*14-(k%3)*10;
+      for(let k=0;k<60;k++){
+        const a=i*2*Math.PI/cfg.vents+.5+k*.29,d=(i%2?cfg.ring*1.45:cfg.ring)+(k%5)*12-(k%3)*9;
         x=Math.sin(a)*d;z=Math.cos(a)*d;
         if(free(x,z))break;
       }
-      vents.push({x,z,phase:'wait',left:3+i*cfg.every/cfg.vents,power:0});
+      vents.push({x,z,phase:'wait',power:0,burst:0});
     }
-    let told=false;
+    const lifted=new WeakMap();
+    const calm=cfg.cycle-cfg.rallyWarn-cfg.rallyBurst;
+    let clock=0,rally='calm',told=false;
     function tick(dt){
-      for(const v of vents){
-        v.left-=dt;
-        if(v.phase==='wait'&&v.left<=0){v.phase='warn';v.left=cfg.warning;}
-        else if(v.phase==='warn'&&v.left<=0){v.phase='burst';v.left=cfg.burst;}
-        else if(v.phase==='burst'&&v.left<=0){v.phase='wait';v.left=cfg.every-cfg.warning-cfg.burst;}
-        v.power=v.phase==='burst'?Math.max(0,Math.min(1,v.left/.35,(cfg.burst-v.left)/.25)):0;
+      clock+=dt;
+      const t=clock%cfg.cycle;
+      const now=t<calm?'calm':t<calm+cfg.rallyWarn?'warn':'burst';
+      if(now!==rally){
+        rally=now;
+        if(now==='warn')context?.say?.('🔔 시계탑 대가동! 곧 모든 굴뚝이 한꺼번에 터져요','🔔 Clock tower grand run! Every chimney is about to burst','bell');
       }
-      if(!told){told=true;context?.say?.('♨️ 굴뚝 증기: 하얀 기둥이 솟을 때 올라타면 순간 상승!','♨️ Chimney steam: ride a white column when it bursts for a quick lift!');}
+      vents.forEach((v,i)=>{
+        let phase='wait',left=0,span=cfg.burst;
+        if(now==='warn')phase='warn';
+        else if(now==='burst'){phase='burst';span=cfg.rallyBurst;left=cfg.cycle-t;}
+        else{
+          const u=(t+cfg.every-i*cfg.every/vents.length)%cfg.every;
+          // Skip a single burst that would run into the grand run's warning.
+          const ends=t-u+cfg.warning+cfg.burst;
+          if(ends<=calm){
+            if(u<cfg.warning)phase='warn';
+            else if(u<cfg.warning+cfg.burst){phase='burst';left=cfg.warning+cfg.burst-u;}
+          }
+        }
+        if(phase==='burst'&&v.phase!=='burst')v.burst++;
+        v.phase=phase;
+        v.power=phase==='burst'?Math.max(0,Math.min(1,left/.35,(span-left)/.25)):0;
+      });
+      if(!told&&clock>2){told=true;context?.say?.('♨️ 굴뚝 증기: 주황 원이 깜빡이면 곧 터져요. 올라타면 순간 상승!','♨️ Chimney steam: a blinking orange ring bursts next. Ride it for a quick lift!');}
     }
     function move(b,dt,weather){
       if(b.boss||b.falling||b.removed)return 0;
-      let up=0;
-      for(const v of vents)if(v.power&&(b.pos.x-v.x)**2+(b.pos.z-v.z)**2<=cfg.radius**2)up=Math.max(up,v.power);
-      return up*cfg.speed*dt;
+      let best=null;
+      for(const v of vents)if(v.power&&(b.pos.x-v.x)**2+(b.pos.z-v.z)**2<=cfg.radius**2&&(!best||v.power>best.power))best=v;
+      if(!best)return 0;
+      let ride=lifted.get(b);
+      if(!ride||ride.vent!==best||ride.burst!==best.burst){
+        ride={vent:best,burst:best.burst,sum:0};lifted.set(b,ride);
+        context?.ride?.(b);
+      }
+      const step=Math.min(best.power*cfg.speed*dt,cfg.maxLift-ride.sum);
+      if(step<=0)return 0;
+      ride.sum+=step;
+      return step;
     }
-    return {move,tick,vents};
+    return {move,tick,vents,rally:()=>rally};
+  }
+  function gearShape(T,teeth,r){
+    const shape=new T.Shape(),n=teeth*4;
+    for(let k=0;k<=n;k++){
+      const a=k/n*2*Math.PI,rr=(k%4<2)?r:r*.84;
+      k?shape.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):shape.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);
+    }
+    const hole=new T.Path();hole.absarc(0,0,r*.34,0,2*Math.PI,true);shape.holes.push(hole);
+    return shape;
   }
   function steamView(T,cfg,ceiling,mobile,sim){
     const group=new T.Group();group.name='steam-vents';
-    const tube=new T.CylinderGeometry(cfg.radius,cfg.radius*.8,ceiling,mobile?16:28,1,true);
-    const ringGeo=new T.TorusGeometry(cfg.radius,.5,6,mobile?24:40);
-    const parts=sim.vents.map(v=>{
-      const mat=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
-      const col=new T.Mesh(tube,mat);col.position.set(v.x,ceiling/2,v.z);col.frustumCulled=false;
-      const rmat=new T.MeshBasicMaterial({color:0xffe2b0,transparent:true,opacity:.5,depthWrite:false});
-      const rings=[.12,.4,.7].map(h=>{const r=new T.Mesh(ringGeo,rmat);r.rotation.x=Math.PI/2;r.position.set(v.x,ceiling*h,v.z);group.add(r);return r;});
-      group.add(col);
-      return {v,mat,rmat,col,rings};
+    const owned=[];
+    const keep=o=>{owned.push(o);return o;};
+    const disc=keep(new T.CircleGeometry(cfg.radius,mobile?24:40));
+    const rim=keep(new T.TorusGeometry(cfg.radius,.7,6,mobile?28:48));
+    const ball=keep(new T.SphereGeometry(1,mobile?8:12,mobile?6:8));
+    const tube=keep(new T.CylinderGeometry(cfg.radius*.9,cfg.radius*.7,ceiling,mobile?14:24,1,true));
+    const puffs=mobile?8:12;
+    const parts=sim.vents.map((v,vi)=>{
+      const pad=keep(new T.MeshBasicMaterial({color:0xffa24a,transparent:true,opacity:.18,depthWrite:false,side:T.DoubleSide}));
+      const ring=keep(new T.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.55,depthWrite:false}));
+      const fog=keep(new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+      const cloud=keep(new T.MeshLambertMaterial({color:0xffffff,emissive:0x8a8a92,transparent:true,opacity:0,depthWrite:false}));
+      const floor=new T.Mesh(disc,pad);floor.rotation.x=-Math.PI/2;floor.position.set(v.x,1.5,v.z);
+      const rings=[.02,.35,.7].map(h=>{const r=new T.Mesh(rim,ring);r.rotation.x=Math.PI/2;r.position.set(v.x,Math.max(2,ceiling*h),v.z);return r;});
+      const col=new T.Mesh(tube,fog);col.position.set(v.x,ceiling/2,v.z);
+      const balls=Array.from({length:puffs},(_,k)=>{const m=new T.Mesh(ball,cloud);m.userData={seed:(k*.61803+vi*.37)%1,a:k*2.4+vi};return m;});
+      for(const o of [floor,...rings,col,...balls]){o.frustumCulled=false;group.add(o);}
+      return {v,pad,ring,fog,cloud,balls,col,rings};
+    });
+    // Big brass gears turning between the islands. Decoration only.
+    const brass=keep(new T.MeshLambertMaterial({color:0xd9a441,emissive:0x4a3210,side:T.DoubleSide}));
+    const dark=keep(new T.MeshLambertMaterial({color:0x9a6a34,emissive:0x2a1a08,side:T.DoubleSide}));
+    const gears=[[150,70,.4,26,14,1],[-175,105,2.3,32,16,-1],[60,135,3.9,22,12,1],[-40,55,5.3,28,14,-1]].slice(0,mobile?3:4).map(([d,y,a,r,teeth,dir],k)=>{
+      const g=keep(new T.ExtrudeGeometry(gearShape(T,teeth,r),{depth:r*.16,bevelEnabled:false,curveSegments:mobile?6:10}));
+      g.translate(0,0,-r*.08);
+      const wheel=new T.Mesh(g,k%2?dark:brass);
+      const hub=new T.Mesh(keep(new T.CylinderGeometry(r*.2,r*.2,r*.3,12)),k%2?brass:dark);hub.rotation.x=Math.PI/2;
+      const holder=new T.Group();holder.add(wheel,hub);
+      holder.position.set(Math.sin(a)*d*1.35,y,Math.cos(a)*d*1.35);
+      holder.rotation.y=a+Math.PI/2;holder.name='clockwork-gear';
+      group.add(holder);
+      return {wheel,dir,rate:(6+k*2)*Math.PI/180};
     });
     let clock=0;
     return {group,
       tick(dt){
         sim.tick(dt);clock+=dt;
+        const rally=sim.rally();
+        for(const g of gears)g.wheel.rotation.z+=g.dir*g.rate*(rally==='calm'?1:2)*dt;
         for(const p of parts){
-          const target=p.v.phase==='burst'?.42*p.v.power+.1:p.v.phase==='warn'?.1+.08*Math.sin(clock*18):0;
-          p.mat.opacity+=(target-p.mat.opacity)*Math.min(1,dt*10);
-          p.col.visible=p.mat.opacity>.01;
-          p.rmat.opacity=p.v.phase==='wait'?.28:.75;
-          const rise=p.v.phase==='burst'?(clock*.9)%1:0;
-          p.rings.forEach((r,i)=>{r.position.y=ceiling*(((i+1)/4+rise)%1);});
+          const {v}=p,warn=v.phase==='warn',burst=v.phase==='burst';
+          p.pad.opacity=burst?.42:warn?.28+.22*Math.sin(clock*16):.14;
+          p.ring.opacity=burst?.9:warn?.75:.4;
+          const fogTarget=burst?.16+.16*v.power:0;
+          p.fog.opacity+=(fogTarget-p.fog.opacity)*Math.min(1,dt*8);
+          p.col.visible=p.fog.opacity>.01;
+          const cloudTarget=burst?.9*v.power+.05:warn?.35:0;
+          p.cloud.opacity+=(cloudTarget-p.cloud.opacity)*Math.min(1,dt*8);
+          const show=p.cloud.opacity>.02;
+          const rise=burst?clock*.75:warn?clock*.12:0;
+          const top=burst?ceiling*.85:ceiling*.12;
+          p.rings.forEach((r,i)=>{r.position.y=burst?Math.max(2,ceiling*(((i+1)/4+clock*.6)%1)):Math.max(2,ceiling*[.02,.35,.7][i]);});
+          for(const m of p.balls){
+            m.visible=show;
+            if(!show)continue;
+            const {seed,a}=m.userData,f=(seed+rise)%1;
+            const spread=cfg.radius*(.25+.5*f);
+            m.position.set(v.x+Math.cos(a+f*3)*spread,2+f*top,v.z+Math.sin(a+f*3)*spread);
+            m.scale.setScalar((burst?7:3.5)*(.7+f*.9));
+          }
         }
       },
-      dispose(){group.parent?.remove(group);tube.dispose();ringGeo.dispose();for(const p of parts){p.mat.dispose();p.rmat.dispose();}}};
+      dispose(){group.parent?.remove(group);for(const o of owned)o.dispose();}};
   }
   const drivers={
     pollen:{physics:cfg=>({move:pollen(cfg)}),view:pollenView},
