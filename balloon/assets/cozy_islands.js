@@ -5,6 +5,7 @@
 window.CozyIslands = (() => {
   const CFG = {
     night: { file:'cozy_night.glb' },
+    ice: { file:'cozy_pengki.glb' },
     sky: { file: 'cozy_kingdom.glb' },
     bloom: { file: 'cozy_garden.glb' }
   };
@@ -22,6 +23,11 @@ window.CozyIslands = (() => {
         if (map) { map.encoding = THREE.LinearEncoding; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4; map.needsUpdate = true; }
         const color = map ? (/grass/.test(s.name) ? new THREE.Color(.66, .7, .62) : new THREE.Color(.8, .78, .76)) : srgb(s.color).multiplyScalar(.86);
         const em = (s.emissive && (s.emissive.r + s.emissive.g + s.emissive.b) > 0) ? srgb(s.emissive).multiplyScalar(.75) : new THREE.Color(0);
+        if(id==='ice'){
+          if (/^(snow|ice|lake)/.test(s.name)) color.copy(srgb(s.color)).multiplyScalar(/^snow/.test(s.name)?.97:.92);
+          else if (/^rocki/.test(s.name)) color.setRGB(1.0,1.12,1.4);
+          if (/^wini/.test(s.name)) em.multiplyScalar(1.4);
+        }
         if(id==='night'){
           if (/^(winn|lant|golde|cry|cball|starf|page)/.test(s.name)) em.multiplyScalar(1.45);
           else if (map) color.multiplyScalar(.83);
@@ -32,7 +38,7 @@ window.CozyIslands = (() => {
       }
       o.material = made.get(s);
       o.castShadow = false; o.receiveShadow = true;
-      if (id === 'night') return;
+      if (id === 'night' || id === 'ice') return;
       if (id === 'bloom' && (IS_TOUCH || !/^(petal|roof|pinktrim|plaster|wood|pk)/.test(s.name))) return;
       if (!/^(f\d|path|fence|gold|win|glass|spark|lf\d|coin|crest|fg\d)/.test(s.name)) outlines.push(o);
     });
@@ -46,7 +52,7 @@ window.CozyIslands = (() => {
     if (!terrainCache.has(src)) {
       const faces=[], box=new THREE.Box3();
       src.traverse(o=>{
-        if (!o.isMesh || !/^cozy-(rock|soil|grass)$/.test(o.material.name)) return;
+        if (!o.isMesh || !/^cozy-(rock|rocki|soil|grass|snow)$/.test(o.material.name)) return;
         const {index,attributes:{position}}=o.geometry;
         const vertex=i=>new THREE.Vector3().fromBufferAttribute(position,index?index.getX(i):i);
         for(let i=0;i<(index?index.count:position.count);i+=3){
@@ -127,7 +133,7 @@ window.CozyIslands = (() => {
             if (/^V\d+$/.test(o.name) && o.getObjectByProperty('isMesh',true)) v[o.name] = o;
           });
           if (broken || !v.V0) return resolve(null);
-          if (id === 'bloom' || id === 'night') {
+          if (id === 'bloom' || id === 'night' || id === 'ice') {
             const valid = o => Number.isFinite(o.userData.R) && o.userData.R > 0;
             if (!Object.values(v).every(valid)) return resolve(null);
             v.islands = Object.keys(v).filter(k => k !== 'V0').sort();
@@ -226,6 +232,7 @@ window.CozyIslands = (() => {
   }
   // 맵 전체 분위기: 파스텔 하늘·바다·산, 가운데 랜드마크 성 → 손그림 성 마을
   const LOOK = {
+    ice: { sky:['#5c9be0','#bfe0fb','#e2f1fd'],fog:0xcfe5f6,seaBase:'#3f9fd8',shal:0x9fdcff,peak:0xeaf4ff,peakK:.3,clouds:true,landmark:[-260,40,-470,100] },
     night: { sky:['#100d36','#372377','#856bbc'],fog:0x443972,seaBase:'#151443',shal:0x806bea,peak:0x7162ad,peakK:.28,clouds:false,landmark:[270,40,-470,100] },
     bloom: { sky: ['#91b4f6','#ffdeee','#fff4dd'], fog: 0xffe2ef, seaBase: '#70c7ca', shal: 0xffb4d7, peak: 0xffd9f1, peakK: .3, clouds: true, landmark: [-340,35,-400,95] },
     sky: { sky: ['#5ea4ec', '#cfe6fb', '#ffe6cf'], fog: 0xe6eef8, seaBase: '#4f9fbf', shal: 0xcff2f0, peak: 0xdfe2f6, peakK: .25, clouds: true, landmark: [-150, 45, -520, 95] } };
@@ -328,5 +335,5 @@ window.CozyIslands = (() => {
       }
     }
   }, 800);
-  return { decorate, afterWorld, ready, maps: Object.keys(CFG) };
+  return { decorate, afterWorld, ready, maps: Object.keys(CFG), off };
 })();

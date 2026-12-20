@@ -3,6 +3,8 @@
 (function (root) {
   'use strict';
   const CFG = {
+    // Ice Kingdom: lower drag with equally lower thrust keeps top speed but lengthens turns and stops.
+    ice:{kind:'glide',factor:.5},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
       kind: 'pollen', radius: 15, centers: [[55, 55], [-92, -65], [106, -111]],
@@ -240,7 +242,9 @@
 
   const drivers={
     pollen:{physics:cfg=>({move:pollen(cfg)}),view:pollenView},
-    meteor:{physics:meteors,view:starView}
+    meteor:{physics:meteors,view:starView},
+    glide:{physics:(cfg,context)=>{context?.intro?.();return {move:()=>0,glide:cfg.factor};},
+      view:T=>({group:new T.Group(),tick(){},dispose(){this.group.parent?.remove(this.group);}})}
   };
   let active=null;
   function stop(){
@@ -255,7 +259,7 @@
     const sim=driver.physics(cfg,context);
     const view=driver.view(root.THREE,cfg,ceiling,mobile,sim);
     world.add(view.group);
-    active={id,view,move:sim.move};
+    active={id,view,move:sim.move,glide:sim.glide||1};
   }
   function tick(dt,id,online){
     if(!active)return;
@@ -266,5 +270,5 @@
     if(active && !online && active.id===id)b.pos.y+=active.move(b,dt,weather);
   }
   if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors};
-  else root.MapEffects={start,stop,tick,apply};
+  else root.MapEffects={start,stop,tick,apply,glide:id=>active&&active.id===id?active.glide:1};
 })(globalThis);
