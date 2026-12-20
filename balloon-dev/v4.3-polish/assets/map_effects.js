@@ -357,7 +357,7 @@
         if(!m.g.visible)return;
         m.g.position.set(s.x,0,s.z);m.ring.position.y=c?c.y:60;
         const urgency=warn?1-L.left/cfg.boltWarn:1;
-        m.cm.opacity=warn?.07+.1*urgency+.05*Math.sin(clock*(8+urgency*16)):.3*L.flash/.45;
+        m.cm.opacity=warn?.16+.16*urgency+.07*Math.sin(clock*(8+urgency*16)):.3*L.flash/.45;
         m.rm.opacity=warn?.55+.4*Math.sin(clock*(8+urgency*16)):0;
         m.bm.opacity=hit?Math.min(1,L.flash/.2):0;
       });
