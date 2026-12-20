@@ -639,8 +639,8 @@
     const parts=sim.spots.map((s,si)=>{
       const pad=keep(new T.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}));
       const ring=keep(new T.MeshBasicMaterial({color:0x3a1410,transparent:true,opacity:.85,depthWrite:false}));
-      const fire=keep(new T.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
-      const glob=keep(new T.MeshBasicMaterial({color:0xffc23a,transparent:true,opacity:0,depthWrite:false}));
+      const fire=keep(new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+      const glob=keep(new T.MeshBasicMaterial({color:0xfff6b0,transparent:true,opacity:0,depthWrite:false}));
       const floor=new T.Mesh(disc,pad);floor.rotation.x=-Math.PI/2;floor.position.set(s.x,-7.6,s.z);
       const edge=new T.Mesh(rim,ring);edge.rotation.x=Math.PI/2;edge.position.set(s.x,-7.4,s.z);
       const col=new T.Mesh(tube,fire);col.position.set(s.x,0,s.z);
@@ -657,7 +657,7 @@
           p.pad.opacity=blast?.55:warn?.35+.3*Math.sin(clock*18):.1;
           p.ring.color.setHex(warn||blast?0xffe26a:0x3a1410);
           const top=cfg.height*s.power;
-          p.fire.opacity=blast?.55+.2*Math.sin(clock*30):0;
+          p.fire.opacity=blast?.7+.2*Math.sin(clock*30):0;
           p.col.visible=blast&&top>1;
           if(p.col.visible){p.col.scale.set(1,top+8,1);p.col.position.y=-8+(top+8)/2;}
           p.glob.opacity=blast?.95:warn?.8:0;
