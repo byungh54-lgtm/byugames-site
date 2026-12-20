@@ -12,7 +12,8 @@
     sunset:{kind:'lane',rings:12,course:200,radius:22,height:80,wave:14,speeds:[15,22,30],window:6,release:1.5,corridor:48},
     // Lava Land: marked vents on the lava floor flash a warning, then a lava column burns any craft flying low inside it.
     volcano:{kind:'eruption',spots:8,ring:70,radius:17,height:78,every:5,pair:2,warning:2.5,blast:2.2,dps:17},
-    storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10},
+    // Storm Sea: gusts plus telegraphed lightning. Strikes are timed apart from the gust so the wind never shoves a craft into a marked zone.
+    storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10,bolts:3,boltFirst:2,boltWarn:3,boltRadius:16,boltDamage:.07,boltNear:26,boltReach:150},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
       kind: 'pollen', radius: 15, centers: [[55, 55], [-92, -65], [106, -111]],
@@ -263,11 +264,43 @@
       const target=g.phase==='blow'?Math.min(1,g.left/.5,(cfg.blow-g.left)/.5):0;
       g.power=Math.max(0,target);
     }
+    // Lightning: each event marks zones for boltWarn seconds, then strikes once.
+    const L={phase:'wait',left:cfg.boltFirst,spots:[],event:0,flash:0};
+    const struck=new WeakMap();
+    function place(){
+      const c=context?.focus?.(),spots=[];
+      for(let i=0;i<(cfg.bolts||0);i++){
+        const a=random()*Math.PI*2;
+        // The first bolt lands near the player so the rule is always felt; the rest scatter.
+        const d=i===0?random()*cfg.boltNear:40+random()*cfg.boltReach;
+        const ox=i===0&&c?c.x:0,oz=i===0&&c?c.z:0;
+        spots.push({x:ox+Math.sin(a)*d,z:oz+Math.cos(a)*d});
+      }
+      return spots;
+    }
+    function bolt(dt){
+      if(!cfg.bolts)return;
+      L.left-=dt;L.flash=Math.max(0,L.flash-dt);
+      if(L.phase==='wait'&&L.left<=0){
+        L.phase='warn';L.left=cfg.boltWarn;L.spots=place();L.event++;
+        context?.say?.('⚡ 낙뢰 예고! 노란 빛기둥 밖으로 피하세요','⚡ Lightning incoming! Leave the yellow columns','thunder');
+      }else if(L.phase==='warn'&&L.left<=0){
+        L.phase='strike';L.left=.25;L.flash=.45;context?.thunder?.();
+      }else if(L.phase==='strike'&&L.left<=0){L.phase='wait';L.left=cfg.every-cfg.boltWarn-.25;}
+    }
+    const tickAll=dt=>{tick(dt);bolt(dt);};
     function push(b,dt,weather){
-      if(!g.power||b.boss||b.falling||b.removed)return;
+      if(b.boss||b.falling||b.removed)return;
+      if(L.phase==='strike'&&struck.get(b)!==L.event){
+        for(const s of L.spots){
+          if((b.pos.x-s.x)**2+(b.pos.z-s.z)**2>cfg.boltRadius**2)continue;
+          struck.set(b,L.event);context?.zap?.(b,cfg.boltDamage);break;
+        }
+      }
+      if(!g.power)return;
       b.pos.x+=g.x*cfg.speed*g.power*dt;b.pos.z+=g.z*cfg.speed*g.power*dt;
     }
-    return {move:()=>0,push,tick,state:g,focus:context?.focus};
+    return {move:()=>0,push,tick:tickAll,state:g,bolts:L,focus:context?.focus};
   }
   function gustView(T,cfg,ceiling,mobile,sim){
     const n=mobile?60:110,span=150,len=22;
@@ -278,15 +311,68 @@
     const lines=new T.LineSegments(geo,mat);lines.frustumCulled=false;lines.name='gust-streaks';
     const group=new T.Group();group.add(lines);
     let travel=0;
+    // Rain: one reused line batch that follows the player.
+    const rn=mobile?80:140,rspan=130,rpos=new Float32Array(rn*6);
+    const rgeo=new T.BufferGeometry();rgeo.setAttribute('position',new T.BufferAttribute(rpos,3));
+    const rmat=new T.LineBasicMaterial({color:0xbfe2f5,transparent:true,opacity:.42,depthWrite:false});
+    const rain=new T.LineSegments(rgeo,rmat);rain.frustumCulled=false;rain.name='storm-rain';
+    const rseed=Array.from({length:rn},(_,i)=>[(i*.61803)%1,(i*.75488)%1,(i*.38197)%1]);
+    const world=new T.Group();world.name='storm-bolts';if(cfg.bolts)group.add(rain);
+    let fall=0;
+    // Lightning markers and bolts, built once and reused every event.
+    const L=sim.bolts,R=cfg.boltRadius,H=460;
+    const colG=new T.CylinderGeometry(R,R,H,mobile?16:28,1,true);
+    const ringG=new T.TorusGeometry(R,.8,6,mobile?24:40);
+    const zig=[];for(let k=0;k<=9;k++)zig.push((k===0||k===9)?0:(((k*7919)%13)/13-.5)*.9);
+    const bv=[];
+    for(const axis of [0,1])for(let k=0;k<9;k++){
+      const y0=.5-k/9,y1=.5-(k+1)/9,a=zig[k],b=zig[k+1],w=.09;
+      const P=(o,y,side)=>axis?[0,y,o+side*w]:[o+side*w,y,0];
+      bv.push(...P(a,y0,-1),...P(a,y0,1),...P(b,y1,1),...P(a,y0,-1),...P(b,y1,1),...P(b,y1,-1));
+    }
+    const boltG=new T.BufferGeometry();boltG.setAttribute('position',new T.BufferAttribute(new Float32Array(bv),3));
+    const marks=Array.from({length:cfg.bolts||0},()=>{
+      const cm=new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+      const rm=new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false});
+      const bm=new T.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+      const col=new T.Mesh(colG,cm),ring=new T.Mesh(ringG,rm),bolt=new T.Mesh(boltG,bm);
+      col.position.y=H/2-10;ring.rotation.x=Math.PI/2;bolt.scale.set(R*1.6,H,R*1.6);bolt.position.y=H/2-10;
+      const g=new T.Group();g.add(col,ring,bolt);g.visible=false;
+      for(const o of [col,ring,bolt])o.frustumCulled=false;
+      world.add(g);return {g,cm,rm,bm,ring};
+    });
+    group.add(world);
+    let clock=0;
+    function storm(dt,c){
+      clock+=dt;fall=(fall+dt*95)%120;
+      for(let i=0;i<rn;i++){
+        const [a,b,h]=rseed[i];
+        const x=(c?c.x:0)+(a-.5)*rspan,z=(c?c.z:0)+(b-.5)*rspan,y=(c?c.y:60)+60-((h*120+fall)%120);
+        rpos.set([x,y,z,x+1.2,y-7,z+.6],i*6);
+      }
+      rgeo.attributes.position.needsUpdate=true;
+      const warn=L.phase==='warn',hit=L.flash>0;
+      marks.forEach((m,i)=>{
+        const s=L.spots[i];m.g.visible=!!s&&(warn||hit);
+        if(!m.g.visible)return;
+        m.g.position.set(s.x,0,s.z);m.ring.position.y=c?c.y:60;
+        const urgency=warn?1-L.left/cfg.boltWarn:1;
+        m.cm.opacity=warn?.07+.1*urgency+.05*Math.sin(clock*(8+urgency*16)):.3*L.flash/.45;
+        m.rm.opacity=warn?.55+.4*Math.sin(clock*(8+urgency*16)):0;
+        m.bm.opacity=hit?Math.min(1,L.flash/.2):0;
+      });
+    }
     return {group,
       tick(dt){
         sim.tick(dt);
         const g=sim.state,show=g.phase==='warn'?.5:g.phase==='blow'?1:0;
         mat.opacity+=(show-mat.opacity)*Math.min(1,dt*6);
         lines.visible=mat.opacity>.02;
+        const c=sim.focus?.();
+        if(cfg.bolts)storm(dt,c);
         if(!lines.visible)return;
         travel+=dt*(g.phase==='blow'?70:28);
-        const c=sim.focus?.();if(c)group.position.set(c.x,0,c.z);
+        if(c)lines.position.set(c.x,0,c.z);
         const sx=g.z,sz=-g.x; // perpendicular
         for(let i=0;i<n;i++){
           const [a,b,h]=seeds[i];
@@ -296,7 +382,7 @@
         }
         geo.attributes.position.needsUpdate=true;
       },
-      dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();}};
+      dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();rgeo.dispose();rmat.dispose();colG.dispose();ringG.dispose();boltG.dispose();for(const m of marks){m.cm.dispose();m.rm.dispose();m.bm.dispose();}}};
   }
   // Clockwork City. Every vent follows one arena clock, so the pattern is
   // identical for all crafts: staggered single bursts, then a bell and a
