@@ -232,7 +232,7 @@ window.CozyIslands = (() => {
   }
   // 맵 전체 분위기: 파스텔 하늘·바다·산, 가운데 랜드마크 성 → 손그림 성 마을
   const LOOK = {
-    ice: { sky:['#6fa8e2','#cfe8ff','#f4fbff'],fog:0xe4f1fb,seaBase:'#a9d6ee',shal:0xe6f6ff,peak:0xeaf4ff,peakK:.3,clouds:true,landmark:[-260,40,-470,100] },
+    ice: { sky:['#5c9be0','#bfe0fb','#e2f1fd'],fog:0xcfe5f6,seaBase:'#3f9fd8',shal:0x9fdcff,peak:0xeaf4ff,peakK:.3,clouds:true,landmark:[-260,40,-470,100] },
     night: { sky:['#100d36','#372377','#856bbc'],fog:0x443972,seaBase:'#151443',shal:0x806bea,peak:0x7162ad,peakK:.28,clouds:false,landmark:[270,40,-470,100] },
     bloom: { sky: ['#91b4f6','#ffdeee','#fff4dd'], fog: 0xffe2ef, seaBase: '#70c7ca', shal: 0xffb4d7, peak: 0xffd9f1, peakK: .3, clouds: true, landmark: [-340,35,-400,95] },
     sky: { sky: ['#5ea4ec', '#cfe6fb', '#ffe6cf'], fog: 0xe6eef8, seaBase: '#4f9fbf', shal: 0xcff2f0, peak: 0xdfe2f6, peakK: .25, clouds: true, landmark: [-150, 45, -520, 95] } };
