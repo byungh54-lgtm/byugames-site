@@ -134,6 +134,7 @@ window.CozyIslands = (() => {
             if (!v.islands.length) return resolve(null);
           }
           toGame(g.scene,id);
+          FlightResources.cache(g.scene);
           resolve(v);
         } catch (_) { resolve(null); }
       }, undefined, () => resolve(null));
@@ -176,7 +177,7 @@ window.CozyIslands = (() => {
     }
     if (SCENERY.snow) {
       const m = SCENERY.snow.material;
-      m.map = blossom; m.size = 2.5; m.needsUpdate = true;
+      m.map = FlightResources.keep(blossom); m.size = 2.5; m.needsUpdate = true;
     }
   }
   function puffCluster(s, n, seed) {
@@ -210,7 +211,8 @@ window.CozyIslands = (() => {
   function cozyClouds(world) {
     if (typeof SPH === 'undefined') return;
     if (!CG) { CG = new THREE.SphereGeometry(1, 20, 14); CM = new THREE.MeshLambertMaterial({ color: 0xfffaf6, emissive: 0x4a4658 }); CM.name = 'cozy-cloud'; }
-    if (curMap === 'bloom' && !gardenCloud) gardenCloud = new THREE.SphereGeometry(1,IS_TOUCH?8:12,IS_TOUCH?6:8);
+    FlightResources.keep(CG); FlightResources.keep(CM);
+    if (curMap === 'bloom' && !gardenCloud) gardenCloud = FlightResources.keep(new THREE.SphereGeometry(1,IS_TOUCH?8:12,IS_TOUCH?6:8));
     const kids = world.children.slice(); let k = 0;
     for (const o of kids) {
       if (o.isGroup && o.children.length && o.children.every(c => c.isMesh && c.geometry === SPH && c.material.transparent)) {
@@ -310,6 +312,7 @@ window.CozyIslands = (() => {
     if (off || typeof BX === 'undefined' || !BX.g || BX.g.userData.cozy || !LOOK[curMap] || WORLD.userData.landmarkFor !== 'cozy') return;
     if (!CG) { CG = new THREE.SphereGeometry(1, 20, 14); CM = new THREE.MeshLambertMaterial({ color: 0xfffaf6, emissive: 0x4a4658 }); }
     if (!BXM) BXM = new THREE.MeshLambertMaterial({ color: 0xaaa4c8, emissive: 0x3a3652, transparent: true, opacity: .9 });
+    FlightResources.keep(CG); FlightResources.keep(CM); FlightResources.keep(BXM);
     BX.g.userData.cozy = true;
     let t = 12345; const rnd = () => { t = (t * 9301 + 49297) % 233280; return t / 233280; };
     for (const c of BX.g.children.slice()) {

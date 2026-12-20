@@ -90,7 +90,9 @@
     leviathan.leviathan=encounter;
     const baseDispose=leviathan.dispose.bind(leviathan);
     leviathan.dispose=()=>{
-      for(const material of ownedMaterials.values())material.dispose();
+      // The GLB template owns the cloned geometry. This encounter owns the materials.
+      leviathan.mesh.remove(art);
+      for(const material of ownedMaterials.values())FlightResources.free(material);
       baseDispose();
     };
     balloons.push(leviathan);
