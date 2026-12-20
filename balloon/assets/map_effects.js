@@ -3,6 +3,8 @@
 (function (root) {
   'use strict';
   const CFG = {
+    // Sky Kingdom (starter map): a royal fanfare opens three rainbow rings. Flying through one adds a little ultimate charge. No damage, no pushing.
+    sky:{kind:'festival',first:12,every:28,announce:3,open:10,rings:3,radius:20,charge:5,cap:10,near:80,far:150,low:70,high:120},
     // Ice Kingdom: lower drag with equally lower thrust keeps top speed but lengthens turns and stops.
     ice:{kind:'glide',factor:.5},
     // Storm Sea: a telegraphed gust shoves every craft sideways. Position only, like the updraft.
@@ -12,7 +14,8 @@
     sunset:{kind:'lane',rings:12,course:200,radius:22,height:80,wave:14,speeds:[15,22,30],window:6,release:1.5,corridor:48},
     // Lava Land: marked vents on the lava floor flash a warning, then a lava column burns any craft flying low inside it.
     volcano:{kind:'eruption',spots:8,ring:70,radius:17,height:78,every:5,pair:2,warning:2.5,blast:2.2,dps:17},
-    storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10},
+    // Storm Sea: gusts plus telegraphed lightning. Strikes are timed apart from the gust so the wind never shoves a craft into a marked zone.
+    storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10,bolts:3,boltFirst:2,boltWarn:3,boltRadius:16,boltDamage:.07,boltNear:26,boltReach:150},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
       kind: 'pollen', radius: 15, centers: [[55, 55], [-92, -65], [106, -111]],
@@ -263,11 +266,52 @@
       const target=g.phase==='blow'?Math.min(1,g.left/.5,(cfg.blow-g.left)/.5):0;
       g.power=Math.max(0,target);
     }
+    // Lightning: each event marks zones for boltWarn seconds, then strikes once.
+    const L={phase:'wait',left:cfg.boltFirst,spots:[],event:0,flash:0};
+    const struck=new WeakMap();
+    function place(){
+      const spots=[];
+      for(let i=0;i<(cfg.bolts||0);i++){
+        const a=random()*Math.PI*2;
+        // The first bolt lands near one random living craft (player or AI alike); the rest scatter.
+        const crafts=i===0?(context?.crafts?.()||[]):[];
+        const t=crafts.length?crafts[Math.floor(random()*crafts.length)].pos:null;
+        const d=i===0&&t?random()*cfg.boltNear:40+random()*cfg.boltReach;
+        const ox=i===0&&t?t.x:0,oz=i===0&&t?t.z:0;
+        spots.push({x:ox+Math.sin(a)*d,z:oz+Math.cos(a)*d});
+      }
+      return spots;
+    }
+    function bolt(dt){
+      if(!cfg.bolts)return;
+      L.left-=dt;L.flash=Math.max(0,L.flash-dt);
+      if(L.phase==='wait'&&L.left<=0){
+        L.phase='warn';L.left=cfg.boltWarn;L.spots=place();L.event++;L.alerted=false;
+        context?.say?.('⚡ 낙뢰 예고! 노란 빛기둥 밖으로 피하세요','⚡ Lightning incoming! Leave the yellow columns','thunder');
+      }else if(L.phase==='warn'&&L.left<=0){
+        L.inside=false;L.phase='strike';L.left=.25;L.flash=.45;context?.thunder?.();
+      }else if(L.phase==='strike'&&L.left<=0){L.phase='wait';L.left=cfg.every-cfg.boltWarn-.25;}
+    }
+    function inside(){
+      const c=context?.focus?.();
+      return !!c&&L.spots.some(s=>(c.x-s.x)**2+(c.z-s.z)**2<=cfg.boltRadius**2);
+    }
+    const tickAll=dt=>{
+      tick(dt);bolt(dt);
+      if(L.phase==='warn'){L.inside=inside();if(L.inside&&!L.alerted){L.alerted=true;context?.danger?.();}}
+    };
     function push(b,dt,weather){
-      if(!g.power||b.boss||b.falling||b.removed)return;
+      if(b.boss||b.falling||b.removed)return;
+      if(L.phase==='strike'&&struck.get(b)!==L.event){
+        for(const s of L.spots){
+          if((b.pos.x-s.x)**2+(b.pos.z-s.z)**2>cfg.boltRadius**2)continue;
+          struck.set(b,L.event);context?.zap?.(b,cfg.boltDamage);break;
+        }
+      }
+      if(!g.power)return;
       b.pos.x+=g.x*cfg.speed*g.power*dt;b.pos.z+=g.z*cfg.speed*g.power*dt;
     }
-    return {move:()=>0,push,tick,state:g,focus:context?.focus};
+    return {move:()=>0,push,tick:tickAll,state:g,bolts:L,focus:context?.focus};
   }
   function gustView(T,cfg,ceiling,mobile,sim){
     const n=mobile?60:110,span=150,len=22;
@@ -278,15 +322,76 @@
     const lines=new T.LineSegments(geo,mat);lines.frustumCulled=false;lines.name='gust-streaks';
     const group=new T.Group();group.add(lines);
     let travel=0;
+    // Rain: one reused line batch that follows the player.
+    const rn=mobile?80:140,rspan=130,rpos=new Float32Array(rn*6);
+    const rgeo=new T.BufferGeometry();rgeo.setAttribute('position',new T.BufferAttribute(rpos,3));
+    const rmat=new T.LineBasicMaterial({color:0xbfe2f5,transparent:true,opacity:.42,depthWrite:false});
+    const rain=new T.LineSegments(rgeo,rmat);rain.frustumCulled=false;rain.name='storm-rain';
+    const rseed=Array.from({length:rn},(_,i)=>[(i*.61803)%1,(i*.75488)%1,(i*.38197)%1]);
+    const world=new T.Group();world.name='storm-bolts';if(cfg.bolts)group.add(rain);
+    let fall=0;
+    // Lightning markers and bolts, built once and reused every event.
+    const L=sim.bolts,R=cfg.boltRadius,H=460;
+    const colG=new T.CylinderGeometry(R,R,H,mobile?16:28,1,true);
+    const posts=mobile?10:16,pv=[];
+    for(let k=0;k<posts;k++){const a=k/posts*Math.PI*2;pv.push(Math.sin(a)*R,-10,Math.cos(a)*R,Math.sin(a)*R,H-10,Math.cos(a)*R);}
+    const postG=new T.BufferGeometry();postG.setAttribute('position',new T.BufferAttribute(new Float32Array(pv),3));
+    const ringG=new T.TorusGeometry(R,.8,6,mobile?24:40);
+    const zig=[];for(let k=0;k<=9;k++)zig.push((k===0||k===9)?0:(((k*7919)%13)/13-.5)*.9);
+    const bv=[];
+    for(const axis of [0,1])for(let k=0;k<9;k++){
+      const y0=.5-k/9,y1=.5-(k+1)/9,a=zig[k],b=zig[k+1],w=.09;
+      const P=(o,y,side)=>axis?[0,y,o+side*w]:[o+side*w,y,0];
+      bv.push(...P(a,y0,-1),...P(a,y0,1),...P(b,y1,1),...P(a,y0,-1),...P(b,y1,1),...P(b,y1,-1));
+    }
+    const boltG=new T.BufferGeometry();boltG.setAttribute('position',new T.BufferAttribute(new Float32Array(bv),3));
+    const marks=Array.from({length:cfg.bolts||0},()=>{
+      const cm=new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+      const rm=new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false});
+      const bm=new T.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+      const pm=new T.LineBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false});
+      const post=new T.LineSegments(postG,pm);post.frustumCulled=false;
+      const col=new T.Mesh(colG,cm),ring=new T.Mesh(ringG,rm),bolt=new T.Mesh(boltG,bm);
+      col.position.y=H/2-10;ring.rotation.x=Math.PI/2;bolt.scale.set(R*1.6,H,R*1.6);bolt.position.y=H/2-10;
+      const g=new T.Group();g.add(col,ring,bolt,post);g.visible=false;
+      for(const o of [col,ring,bolt])o.frustumCulled=false;
+      world.add(g);return {g,cm,rm,bm,pm,ring};
+    });
+    group.add(world);
+    let clock=0;
+    function storm(dt,c){
+      clock+=dt;fall=(fall+dt*95)%120;
+      for(let i=0;i<rn;i++){
+        const [a,b,h]=rseed[i];
+        const x=(c?c.x:0)+(a-.5)*rspan,z=(c?c.z:0)+(b-.5)*rspan,y=(c?c.y:60)+60-((h*120+fall)%120);
+        rpos.set([x,y,z,x+1.2,y-7,z+.6],i*6);
+      }
+      rgeo.attributes.position.needsUpdate=true;
+      const warn=L.phase==='warn',hit=L.flash>0;
+      marks.forEach((m,i)=>{
+        const s=L.spots[i];m.g.visible=!!s&&(warn||hit);
+        if(!m.g.visible)return;
+        m.g.position.set(s.x,0,s.z);m.ring.position.y=c?c.y:60;
+        const urgency=warn?1-L.left/cfg.boltWarn:1;
+        // Outline-led warning: a faint fill that almost vanishes for a craft standing inside it.
+        const mine=c&&(c.x-s.x)**2+(c.z-s.z)**2<=(R+6)**2;
+        m.cm.opacity=warn?(mine?.04:.07+.04*urgency):(mine?.08:.22)*L.flash/.45;
+        m.pm.opacity=warn?.5+.4*Math.sin(clock*(8+urgency*16)):0;
+        m.rm.opacity=warn?.55+.4*Math.sin(clock*(8+urgency*16)):0;
+        m.bm.opacity=hit?Math.min(1,L.flash/.2):0;
+      });
+    }
     return {group,
       tick(dt){
         sim.tick(dt);
         const g=sim.state,show=g.phase==='warn'?.5:g.phase==='blow'?1:0;
         mat.opacity+=(show-mat.opacity)*Math.min(1,dt*6);
         lines.visible=mat.opacity>.02;
+        const c=sim.focus?.();
+        if(cfg.bolts)storm(dt,c);
         if(!lines.visible)return;
         travel+=dt*(g.phase==='blow'?70:28);
-        const c=sim.focus?.();if(c)group.position.set(c.x,0,c.z);
+        if(c)lines.position.set(c.x,0,c.z);
         const sx=g.z,sz=-g.x; // perpendicular
         for(let i=0;i<n;i++){
           const [a,b,h]=seeds[i];
@@ -296,7 +401,7 @@
         }
         geo.attributes.position.needsUpdate=true;
       },
-      dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();}};
+      dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();rgeo.dispose();rmat.dispose();colG.dispose();ringG.dispose();boltG.dispose();postG.dispose();for(const m of marks){m.cm.dispose();m.rm.dispose();m.bm.dispose();m.pm.dispose();}}};
   }
   // Clockwork City. Every vent follows one arena clock, so the pattern is
   // identical for all crafts: staggered single bursts, then a bell and a
@@ -674,10 +779,104 @@
       },
       dispose(){group.parent?.remove(group);for(const o of owned)o.dispose();}};
   }
+  function festival(cfg,context,random=Math.random){
+    const isles=context?.islands||[];
+    const free=(x,z)=>isles.every(({c,r})=>Math.hypot(c.x-x,c.z-z)>r+cfg.radius+6);
+    const F={phase:'wait',left:cfg.first,rings:[],event:0};
+    const got=new WeakMap();
+    function place(){
+      const base=random()*Math.PI*2,rings=[];
+      for(let i=0;i<cfg.rings;i++){
+        let x=0,z=0,a=0;
+        for(let k=0;k<40;k++){
+          a=base+i*2*Math.PI/cfg.rings+(random()-.5)*.6+k*.37;
+          const d=cfg.near+random()*(cfg.far-cfg.near);
+          x=Math.sin(a)*d;z=Math.cos(a)*d;
+          if(free(x,z))break;
+        }
+        rings.push({x,y:cfg.low+random()*(cfg.high-cfg.low),z,face:a});
+      }
+      return rings;
+    }
+    function tick(dt){
+      F.left-=dt;
+      if(F.phase==='wait'&&F.left<=0){
+        F.phase='announce';F.left=cfg.announce;F.rings=place();F.event++;
+        context?.say?.('🎺 왕실 축제! 무지개 고리를 통과하면 필살기가 차요','🎺 Royal festival! Fly through a rainbow ring to charge your ultimate','bell');
+      }else if(F.phase==='announce'&&F.left<=0){F.phase='open';F.left=cfg.open;}
+      else if(F.phase==='open'&&F.left<=0){F.phase='wait';F.left=cfg.every-cfg.announce-cfg.open;}
+    }
+    // Each craft is rewarded once per ring and at most cfg.cap per festival. Rings never disappear for others.
+    function push(b,dt,weather){
+      if(F.phase!=='open'||b.boss||b.falling||b.removed)return;
+      let mine=got.get(b);
+      if(!mine||mine.event!==F.event){mine={event:F.event,rings:new Set(),total:0};got.set(b,mine);}
+      if(mine.total>=cfg.cap)return;
+      F.rings.forEach((r,i)=>{
+        if(mine.rings.has(i)||mine.total>=cfg.cap)return;
+        if((b.pos.x-r.x)**2+(b.pos.y-r.y)**2+(b.pos.z-r.z)**2>(cfg.radius*.9)**2)return;
+        mine.rings.add(i);mine.total+=cfg.charge;
+        context?.cheer?.(b,cfg.charge,mine.total>=cfg.cap);
+      });
+    }
+    const taken=(b,i)=>{const m=b&&got.get(b);return !!m&&m.event===F.event&&(m.rings.has(i)||m.total>=cfg.cap);};
+    return {move:()=>0,push,tick,state:F,taken,me:context?.me};
+  }
+  function festivalView(T,cfg,ceiling,mobile,sim){
+    const group=new T.Group();group.name='royal-festival';
+    const F=sim.state,R=cfg.radius;
+    const seg=mobile?40:64,tor=new T.TorusGeometry(R,2.6,mobile?6:8,seg);
+    // Rainbow by angle around the ring, baked once into vertex colours.
+    const pa=tor.attributes.position,col=new Float32Array(pa.count*3),c=new T.Color();
+    for(let i=0;i<pa.count;i++){c.setHSL((Math.atan2(pa.getY(i),pa.getX(i))/(Math.PI*2)+1)%1,.95,.62);col.set([c.r,c.g,c.b],i*3);}
+    tor.setAttribute('color',new T.BufferAttribute(col,3));
+    const beamG=new T.CylinderGeometry(1.8,1.8,1,8,1,true);
+    const n=Math.min(40,cfg.rings*(mobile?10:13)),sp=new Float32Array(n*3),sc=new Float32Array(n*3);
+    for(let i=0;i<n;i++){c.setHSL((i*.61803)%1,.9,.7);sc.set([c.r,c.g,c.b],i*3);}
+    const sparkG=new T.BufferGeometry();sparkG.setAttribute('position',new T.BufferAttribute(sp,3));sparkG.setAttribute('color',new T.BufferAttribute(sc,3));
+    const sparkM=new T.PointsMaterial({size:mobile?3.4:4,vertexColors:true,transparent:true,opacity:0,depthWrite:false});
+    const sparks=new T.Points(sparkG,sparkM);sparks.frustumCulled=false;group.add(sparks);
+    const parts=Array.from({length:cfg.rings},()=>{
+      const rm=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false});
+      const bm=new T.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+      const ring=new T.Mesh(tor,rm),beam=new T.Mesh(beamG,bm);
+      ring.frustumCulled=beam.frustumCulled=false;ring.visible=beam.visible=false;
+      group.add(ring,beam);return {ring,beam,rm,bm};
+    });
+    let clock=0;
+    return {group,
+      tick(dt){
+        sim.tick(dt);clock+=dt;
+        const on=F.phase==='announce'||F.phase==='open',open=F.phase==='open',me=sim.me?.();
+        // Fade in during the fanfare, fade out over the last second.
+        const k=!on?0:open?Math.min(1,F.left/1):1-F.left/cfg.announce;
+        sparkM.opacity=open?.9*k:0;sparks.visible=open;
+        parts.forEach((p,i)=>{
+          const r=F.rings[i];p.ring.visible=p.beam.visible=on&&!!r;
+          if(!p.ring.visible)return;
+          const done=open&&sim.taken(me,i);
+          p.ring.position.set(r.x,r.y,r.z);p.ring.rotation.set(0,r.face,0);
+          p.ring.scale.setScalar(open?1+.04*Math.sin(clock*4+i):.55+.45*k);
+          p.rm.opacity=(open?(done?.22:.95):.5)*k;
+          p.beam.position.set(r.x,r.y+R+90,r.z);p.beam.scale.set(1,180,1);
+          p.bm.opacity=(done?.06:.5+.12*Math.sin(clock*5+i))*k;
+          if(!open)return;
+          const per=n/cfg.rings|0;
+          for(let j=0;j<per;j++){
+            const q=i*per+j,a=j/per*Math.PI*2+clock*.9,w=R+4+2.5*Math.sin(clock*3+j);
+            const lx=Math.cos(a)*w,ly=Math.sin(a)*w;
+            sp.set([r.x+lx*Math.cos(r.face),r.y+ly,r.z-lx*Math.sin(r.face)],q*3);
+          }
+        });
+        if(open)sparkG.attributes.position.needsUpdate=true;
+      },
+      dispose(){group.parent?.remove(group);tor.dispose();beamG.dispose();sparkG.dispose();sparkM.dispose();for(const p of parts){p.rm.dispose();p.bm.dispose();}}};
+  }
   const drivers={
     pollen:{physics:cfg=>({move:pollen(cfg)}),view:pollenView},
     meteor:{physics:meteors,view:starView},
     gust:{physics:gusts,view:gustView},
+    festival:{physics:festival,view:festivalView},
     eruption:{physics:eruptions,view:eruptionView},
     lane:{physics:lanes,view:laneView},
     steam:{physics:steam,view:steamView},
@@ -707,6 +906,6 @@
   function apply(b,dt,id,online,weather){
     if(active && !online && active.id===id){b.pos.y+=active.move(b,dt,weather);if(active.push)active.push(b,dt,weather);}
   }
-  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam,lanes,eruptions};
+  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam,lanes,eruptions,festival};
   else root.MapEffects={start,stop,tick,apply,glide:id=>active&&active.id===id?active.glide:1};
 })(globalThis);

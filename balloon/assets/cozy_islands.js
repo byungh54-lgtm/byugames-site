@@ -16,7 +16,7 @@ window.CozyIslands = (() => {
   const off = new URLSearchParams(location.search).has('no-cozy');
   const cache = {};
   function srgb(c) { return c.clone().convertLinearToSRGB(); }
-  const OUTLINE = (() => { const m = new THREE.MeshBasicMaterial({ color: 0x5a3a2e, side: THREE.BackSide }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.085;'); }; return m; })();
+  const OUTLINE = (() => { const m = new THREE.MeshBasicMaterial({ color: 0x9a7460, side: THREE.BackSide }); m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.04;'); }; return m; })();
   function toGame(root,id) {
     const made = new Map(), outlines = [];
     root.traverse(o => {
@@ -34,11 +34,14 @@ window.CozyIslands = (() => {
         }
         if(id==='volcano'){ color.multiplyScalar(1.5); em.add(new THREE.Color(.10,.05,.04)); if (/^(lava|or\d|fl\d|spring)/.test(s.name)) em.multiplyScalar(1.4); }
         if(id==='gear'){ color.multiplyScalar(1.4); em.add(new THREE.Color(.09,.07,.05)); }
-        if(id==='storm'){ color.multiplyScalar(1.45); em.add(new THREE.Color(.07,.08,.1)); }
+        if(id==='storm'){ if (/grass/.test(s.name)) color.setRGB(.62,.57,.58); else color.multiplyScalar(1.45); em.add(new THREE.Color(.07,.08,.1)); }
         if(id==='night'){
           if (/^(winn|lant|golde|cry|cball|starf|page)/.test(s.name)) em.multiplyScalar(1.45);
           else if (map) color.multiplyScalar(.83);
         }
+        // Soften the near-black soil rim and unlit undersides that read as black edges.
+        if (/^soil/.test(s.name)) { color.multiplyScalar(1.45); em.add(new THREE.Color(.09,.06,.05)); }
+        if (id==='night' && /^(rock|soil)/.test(s.name)) em.add(new THREE.Color(.07,.07,.16));
         const opt = { color, map, emissive: em };
         const m = new THREE.MeshLambertMaterial(opt);
         m.name = 'cozy-' + s.name; made.set(s, m);
@@ -46,7 +49,7 @@ window.CozyIslands = (() => {
       o.material = made.get(s);
       o.castShadow = false; o.receiveShadow = true;
       if (id === 'night' || id === 'ice' || ((id === 'storm' || id === 'gear' || id === 'sunset' || id === 'volcano') && IS_TOUCH)) return;
-      if (id === 'bloom' && (IS_TOUCH || !/^(petal|roof|pinktrim|plaster|wood|pk)/.test(s.name))) return;
+      if (id === 'bloom' && (IS_TOUCH || !/^(roof|pinktrim|plaster|wood)/.test(s.name))) return;
       if (!/^(f\d|path|fence|gold|win|glass|spark|lf\d|coin|crest|fg\d)/.test(s.name)) outlines.push(o);
     });
     for (const o of outlines) { const e = new THREE.Mesh(o.geometry, OUTLINE); e.name = 'cozy-outline'; e.castShadow = e.receiveShadow = false; o.add(e); }
@@ -242,7 +245,7 @@ window.CozyIslands = (() => {
     volcano: { sky:['#3a0d14','#8a2a1a','#ff8a3a'],fog:0x6a2a1e,seaBase:'#ff5a10',shal:0xffa040,peak:0x5a2a22,peakK:.3,clouds:false,landmark:[-280,35,-450,100] },
     sunset: { sky:['#ee7f55','#ffbf88','#ffe8c6'],fog:0xf7c79a,seaBase:'#c98a55',shal:0xffc890,peak:0xdc8c62,peakK:.3,clouds:true,landmark:[280,35,-450,100] },
     gear: { sky:['#e59a5c','#f6d3a0','#fff0d4'],fog:0xf2d6ad,seaBase:'#4f8f98',shal:0xffd8a0,peak:0xd6b08a,peakK:.3,clouds:true,landmark:[-300,35,-440,100] },
-    storm: { sky:['#33466a','#7d93b2','#c6d2e0'],fog:0x8c9fb8,seaBase:'#1c6a8c',shal:0x58b4cc,peak:0x6c7f98,peakK:.3,clouds:false,landmark:[300,35,-430,100] },
+    storm: { sky:['#162038','#2f4a66','#5f8792'],fog:0x45607a,seaBase:'#0e4660',shal:0x2f8c98,wave:0x124a5e,peak:0x3c4d66,peakK:.3,clouds:false,landmark:[300,35,-430,100] },
     ice: { sky:['#5c9be0','#bfe0fb','#e2f1fd'],fog:0xcfe5f6,seaBase:'#3f9fd8',shal:0x9fdcff,peak:0xeaf4ff,peakK:.3,clouds:true,landmark:[-260,40,-470,100] },
     night: { sky:['#100d36','#372377','#856bbc'],fog:0x443972,seaBase:'#151443',shal:0x806bea,peak:0x7162ad,peakK:.28,clouds:false,landmark:[270,40,-470,100] },
     bloom: { sky: ['#91b4f6','#ffdeee','#fff4dd'], fog: 0xffe2ef, seaBase: '#70c7ca', shal: 0xffb4d7, peak: 0xffd9f1, peakK: .3, clouds: true, landmark: [-340,35,-400,95] },
@@ -300,6 +303,7 @@ window.CozyIslands = (() => {
         }
         m.color.set(0xffffff); m.emissive.set(0x000000); m.specular.set(0x8fb8c4); m.shininess = 60;
       }
+      else if (L.wave && m && m.isMeshPhongMaterial && !m.map && o.geometry.type === 'PlaneGeometry') { m.color.set(L.wave); m.specular.set(0x4f8494); }
       else if (m && m.isMeshBasicMaterial && m.transparent && o.geometry.type === 'RingGeometry') m.color.set(L.shal);
       else if (m && m.vertexColors && m.fog === false && o.geometry.attributes.color) {
         const ca = o.geometry.attributes.color, t = new THREE.Color();

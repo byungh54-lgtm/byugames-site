@@ -717,12 +717,12 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.3.5"></script>
+<script src="balloon-i18n.js?v=4.3.6"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=4.3.5"></script>
-<script src="assets/landmarks.js?v=4.3.5"></script>
-<script src="assets/cozy_islands.js?v=4.3.5"></script>
-<script src="assets/map_effects.js?v=4.3.5"></script>
+<script src="assets/hangar.js?v=4.3.6"></script>
+<script src="assets/landmarks.js?v=4.3.6"></script>
+<script src="assets/cozy_islands.js?v=4.3.6"></script>
+<script src="assets/map_effects.js?v=4.3.6"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -2686,7 +2686,7 @@ function startGame(){
   const pilot=player,id=curMap;
   CozyIslands.ready(WORLD,id).then(ok=>{
    if(pilot===player&&state==='play'&&curMap===id&&!NET.on)MapEffects.start(WORLD,id,NET.on,ok,CEIL,IS_TOUCH,{
-    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else sfx('boost',null,.5);},burn:(b,amount,first)=>{if(b.falling||b.removed)return;b.env-=amount;if(first&&b===player){floatText(b.envCenter(new V3()).add(new V3(0,12,0)),uiLanguage==='en'?'🔥 Lava burst! Climb!':'🔥 용암 분출! 위로 피하세요','#ffb04a',16,1.4);sfx('hit',b.pos);}if(b.env<=0)killBalloon(b,null,'용암 분출에 휩쓸림');},me:()=>player,rush:k=>{const f=((camera.aspect<.8&&camMode>0)?68:62)+5*k;if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix();}},ride:(b,kind,combo,lap)=>{if(b===player){const en=uiLanguage==='en';const txt=kind!=='lane'?(en?'♨️ Steam ride!':'♨️ 증기 탑승!'):lap?(en?'🏁 Full lap!':'🏁 한 바퀴 완주!'):combo>=6?(combo===6?(en?'⚡ CANYON RUSH — top speed!':'⚡ CANYON RUSH — 최대 질주!'):combo+' COMBO'):combo>=3?(combo===3?(en?'🔥 3 COMBO · faster!':'🔥 3 COMBO · 가속!'):combo+' COMBO'):combo===2?'2 COMBO':(en?'💨 Canyon tailwind!':'💨 협곡 바람 탑승!');floatText(b.envCenter(new V3()).add(new V3(0,12,0)),txt,combo>=6?'#ffd24a':'#fff2c8',combo>=6||lap?18:15,1.3);if(lap||combo===6)sfx('ready',b.pos);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
+    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else if(cue==='thunder')sfx('warn',null,.7);else sfx('boost',null,.5);},cheer:(b,pct,full)=>{if(b.falling||b.removed)return;b.ult=Math.min(100,(b.ult||0)+pct);if(b===player){floatText(b.envCenter(new V3()).add(new V3(0,12,0)),(uiLanguage==='en'?'🌈 Ultimate +':'🌈 필살기 +')+pct+'%'+(full?(uiLanguage==='en'?' · festival max':' · 축제 최대'):''),'#fff2b0',16,1.4);sfx('coin',b.pos);}},crafts:()=>balloons.filter(b=>!b.boss&&!b.falling&&!b.removed),danger:()=>{if(!player||player.falling)return;floatText(player.envCenter(new V3()).add(new V3(0,12,0)),uiLanguage==='en'?'⚡ Lightning zone — move out!':'⚡ 낙뢰 위험! 벗어나세요','#ffe45a',16,1.6);sfx('warn',null,.8);},zap:(b,frac)=>{if(b.falling||b.removed)return;b.env-=b.maxEnv*frac;if(b===player){floatText(b.envCenter(new V3()).add(new V3(0,12,0)),uiLanguage==='en'?'⚡ Struck by lightning!':'⚡ 낙뢰에 맞았어요!','#ffe45a',16,1.4);sfx('hit',b.pos);}if(b.env<=0)killBalloon(b,null,'낙뢰에 맞음');},thunder:()=>{sfx('zap',null,.9);sfx('boom',null,.8);},burn:(b,amount,first)=>{if(b.falling||b.removed)return;b.env-=amount;if(first&&b===player){floatText(b.envCenter(new V3()).add(new V3(0,12,0)),uiLanguage==='en'?'🔥 Lava burst! Climb!':'🔥 용암 분출! 위로 피하세요','#ffb04a',16,1.4);sfx('hit',b.pos);}if(b.env<=0)killBalloon(b,null,'용암 분출에 휩쓸림');},me:()=>player,rush:k=>{const f=((camera.aspect<.8&&camMode>0)?68:62)+5*k;if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix();}},ride:(b,kind,combo,lap)=>{if(b===player){const en=uiLanguage==='en';const txt=kind!=='lane'?(en?'♨️ Steam ride!':'♨️ 증기 탑승!'):lap?(en?'🏁 Full lap!':'🏁 한 바퀴 완주!'):combo>=6?(combo===6?(en?'⚡ CANYON RUSH — top speed!':'⚡ CANYON RUSH — 최대 질주!'):combo+' COMBO'):combo>=3?(combo===3?(en?'🔥 3 COMBO · faster!':'🔥 3 COMBO · 가속!'):combo+' COMBO'):combo===2?'2 COMBO':(en?'💨 Canyon tailwind!':'💨 협곡 바람 탑승!');floatText(b.envCenter(new V3()).add(new V3(0,12,0)),txt,combo>=6?'#ffd24a':'#fff2c8',combo>=6||lap?18:15,1.3);if(lap||combo===6)sfx('ready',b.pos);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
      if(b===player){feed(uiLanguage==='en'?'⭐ Shooting star! Speed +25% for 3s':'⭐ 별똥별 획득! 3초간 속도 +25%');sfx('boost',b.pos);}
     }
    });
@@ -3432,11 +3432,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.3.5"></script>
-<script src="_steam/challenges.js?v=4.3.5"></script>
-<script src="_steam/gamepad.js?v=4.3.5"></script>
-<script src="_steam/cosmetics.js?v=4.3.5"></script>
-<script src="_steam/leviathan.js?v=4.3.5"></script>
+<script src="_steam/challenge-rules.js?v=4.3.6"></script>
+<script src="_steam/challenges.js?v=4.3.6"></script>
+<script src="_steam/gamepad.js?v=4.3.6"></script>
+<script src="_steam/cosmetics.js?v=4.3.6"></script>
+<script src="_steam/leviathan.js?v=4.3.6"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
