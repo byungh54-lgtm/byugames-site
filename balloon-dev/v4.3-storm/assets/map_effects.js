@@ -264,7 +264,7 @@
     return {move:()=>0,push,tick,state:g,focus:context?.focus};
   }
   function gustView(T,cfg,ceiling,mobile,sim){
-    const n=mobile?70:140,span=150,len=9;
+    const n=mobile?60:110,span=150,len=22;
     const seeds=Array.from({length:n},(_,i)=>[(i*.61803)%1,(i*.75488)%1,(i*.38197)%1]);
     const pos=new Float32Array(n*6);
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));
@@ -275,7 +275,7 @@
     return {group,
       tick(dt){
         sim.tick(dt);
-        const g=sim.state,show=g.phase==='warn'?.4:g.phase==='blow'?.85:0;
+        const g=sim.state,show=g.phase==='warn'?.5:g.phase==='blow'?1:0;
         mat.opacity+=(show-mat.opacity)*Math.min(1,dt*6);
         lines.visible=mat.opacity>.02;
         if(!lines.visible)return;
