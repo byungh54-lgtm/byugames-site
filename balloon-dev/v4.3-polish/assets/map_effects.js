@@ -3,6 +3,8 @@
 (function (root) {
   'use strict';
   const CFG = {
+    // Sky Kingdom (starter map): a royal fanfare opens three rainbow rings. Flying through one adds a little ultimate charge. No damage, no pushing.
+    sky:{kind:'festival',first:12,every:28,announce:3,open:10,rings:3,radius:14,charge:5,cap:10,near:80,far:150,low:70,high:120},
     // Ice Kingdom: lower drag with equally lower thrust keeps top speed but lengthens turns and stops.
     ice:{kind:'glide',factor:.5},
     // Storm Sea: a telegraphed gust shoves every craft sideways. Position only, like the updraft.
@@ -777,10 +779,104 @@
       },
       dispose(){group.parent?.remove(group);for(const o of owned)o.dispose();}};
   }
+  function festival(cfg,context,random=Math.random){
+    const isles=context?.islands||[];
+    const free=(x,z)=>isles.every(({c,r})=>Math.hypot(c.x-x,c.z-z)>r+cfg.radius+6);
+    const F={phase:'wait',left:cfg.first,rings:[],event:0};
+    const got=new WeakMap();
+    function place(){
+      const base=random()*Math.PI*2,rings=[];
+      for(let i=0;i<cfg.rings;i++){
+        let x=0,z=0,a=0;
+        for(let k=0;k<40;k++){
+          a=base+i*2*Math.PI/cfg.rings+(random()-.5)*.6+k*.37;
+          const d=cfg.near+random()*(cfg.far-cfg.near);
+          x=Math.sin(a)*d;z=Math.cos(a)*d;
+          if(free(x,z))break;
+        }
+        rings.push({x,y:cfg.low+random()*(cfg.high-cfg.low),z,face:a});
+      }
+      return rings;
+    }
+    function tick(dt){
+      F.left-=dt;
+      if(F.phase==='wait'&&F.left<=0){
+        F.phase='announce';F.left=cfg.announce;F.rings=place();F.event++;
+        context?.say?.('🎺 왕실 축제! 무지개 고리를 통과하면 필살기가 차요','🎺 Royal festival! Fly through a rainbow ring to charge your ultimate','bell');
+      }else if(F.phase==='announce'&&F.left<=0){F.phase='open';F.left=cfg.open;}
+      else if(F.phase==='open'&&F.left<=0){F.phase='wait';F.left=cfg.every-cfg.announce-cfg.open;}
+    }
+    // Each craft is rewarded once per ring and at most cfg.cap per festival. Rings never disappear for others.
+    function push(b,dt,weather){
+      if(F.phase!=='open'||b.boss||b.falling||b.removed)return;
+      let mine=got.get(b);
+      if(!mine||mine.event!==F.event){mine={event:F.event,rings:new Set(),total:0};got.set(b,mine);}
+      if(mine.total>=cfg.cap)return;
+      F.rings.forEach((r,i)=>{
+        if(mine.rings.has(i)||mine.total>=cfg.cap)return;
+        if((b.pos.x-r.x)**2+(b.pos.y-r.y)**2+(b.pos.z-r.z)**2>(cfg.radius*.9)**2)return;
+        mine.rings.add(i);mine.total+=cfg.charge;
+        context?.cheer?.(b,cfg.charge,mine.total>=cfg.cap);
+      });
+    }
+    const taken=(b,i)=>{const m=b&&got.get(b);return !!m&&m.event===F.event&&(m.rings.has(i)||m.total>=cfg.cap);};
+    return {move:()=>0,push,tick,state:F,taken,me:context?.me};
+  }
+  function festivalView(T,cfg,ceiling,mobile,sim){
+    const group=new T.Group();group.name='royal-festival';
+    const F=sim.state,R=cfg.radius;
+    const seg=mobile?40:64,tor=new T.TorusGeometry(R,1.5,mobile?6:8,seg);
+    // Rainbow by angle around the ring, baked once into vertex colours.
+    const pa=tor.attributes.position,col=new Float32Array(pa.count*3),c=new T.Color();
+    for(let i=0;i<pa.count;i++){c.setHSL((Math.atan2(pa.getY(i),pa.getX(i))/(Math.PI*2)+1)%1,.95,.62);col.set([c.r,c.g,c.b],i*3);}
+    tor.setAttribute('color',new T.BufferAttribute(col,3));
+    const beamG=new T.CylinderGeometry(.7,.7,1,6,1,true);
+    const n=Math.min(40,cfg.rings*(mobile?10:13)),sp=new Float32Array(n*3),sc=new Float32Array(n*3);
+    for(let i=0;i<n;i++){c.setHSL((i*.61803)%1,.9,.7);sc.set([c.r,c.g,c.b],i*3);}
+    const sparkG=new T.BufferGeometry();sparkG.setAttribute('position',new T.BufferAttribute(sp,3));sparkG.setAttribute('color',new T.BufferAttribute(sc,3));
+    const sparkM=new T.PointsMaterial({size:mobile?2.2:2.6,vertexColors:true,transparent:true,opacity:0,depthWrite:false});
+    const sparks=new T.Points(sparkG,sparkM);sparks.frustumCulled=false;group.add(sparks);
+    const parts=Array.from({length:cfg.rings},()=>{
+      const rm=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false});
+      const bm=new T.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+      const ring=new T.Mesh(tor,rm),beam=new T.Mesh(beamG,bm);
+      ring.frustumCulled=beam.frustumCulled=false;ring.visible=beam.visible=false;
+      group.add(ring,beam);return {ring,beam,rm,bm};
+    });
+    let clock=0;
+    return {group,
+      tick(dt){
+        sim.tick(dt);clock+=dt;
+        const on=F.phase==='announce'||F.phase==='open',open=F.phase==='open',me=sim.me?.();
+        // Fade in during the fanfare, fade out over the last second.
+        const k=!on?0:open?Math.min(1,F.left/1):1-F.left/cfg.announce;
+        sparkM.opacity=open?.9*k:0;sparks.visible=open;
+        parts.forEach((p,i)=>{
+          const r=F.rings[i];p.ring.visible=p.beam.visible=on&&!!r;
+          if(!p.ring.visible)return;
+          const done=open&&sim.taken(me,i);
+          p.ring.position.set(r.x,r.y,r.z);p.ring.rotation.set(0,r.face,0);
+          p.ring.scale.setScalar(open?1+.04*Math.sin(clock*4+i):.55+.45*k);
+          p.rm.opacity=(open?(done?.22:.95):.5)*k;
+          p.beam.position.set(r.x,r.y+R+60,r.z);p.beam.scale.set(1,120,1);
+          p.bm.opacity=(done?.05:.28)*k;
+          if(!open)return;
+          const per=n/cfg.rings|0;
+          for(let j=0;j<per;j++){
+            const q=i*per+j,a=j/per*Math.PI*2+clock*.9,w=R+2+1.5*Math.sin(clock*3+j);
+            const lx=Math.cos(a)*w,ly=Math.sin(a)*w;
+            sp.set([r.x+lx*Math.cos(r.face),r.y+ly,r.z-lx*Math.sin(r.face)],q*3);
+          }
+        });
+        if(open)sparkG.attributes.position.needsUpdate=true;
+      },
+      dispose(){group.parent?.remove(group);tor.dispose();beamG.dispose();sparkG.dispose();sparkM.dispose();for(const p of parts){p.rm.dispose();p.bm.dispose();}}};
+  }
   const drivers={
     pollen:{physics:cfg=>({move:pollen(cfg)}),view:pollenView},
     meteor:{physics:meteors,view:starView},
     gust:{physics:gusts,view:gustView},
+    festival:{physics:festival,view:festivalView},
     eruption:{physics:eruptions,view:eruptionView},
     lane:{physics:lanes,view:laneView},
     steam:{physics:steam,view:steamView},
@@ -810,6 +906,6 @@
   function apply(b,dt,id,online,weather){
     if(active && !online && active.id===id){b.pos.y+=active.move(b,dt,weather);if(active.push)active.push(b,dt,weather);}
   }
-  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam,lanes,eruptions};
+  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam,lanes,eruptions,festival};
   else root.MapEffects={start,stop,tick,apply,glide:id=>active&&active.id===id?active.glide:1};
 })(globalThis);
