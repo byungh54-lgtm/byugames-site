@@ -2605,7 +2605,7 @@ function startGame(){
  camera.clearViewOffset();orbit=0;camYaw=null;camPitch=.3;camLook.set(0,0,0);
  resetZone();resetWeather();zoneMesh.visible=true;updateZone(0);
  setTimeout(()=>{if(state==='play')feed(tr('highTip'));},1500);setTimeout(()=>{if(state==='play')feed(tr('windTip'));},4500);setTimeout(()=>{if(state==='play')feed(tr('burnerTip'));},7500);
- setAssist('manual',false);state='play';matchTime=0;resultShown=false;vig=0;
+ setAssist('manual',false);state='play';if(HG.peek){HG.peek=false;LB.ang=HG.base;}$('hgBack').classList.add('hidden');matchTime=0;resultShown=false;vig=0;
  if(window.CozyIslands&&window.MapEffects&&!NET.on){
   const pilot=player,id=curMap;
   CozyIslands.ready(WORLD,id).then(ok=>{

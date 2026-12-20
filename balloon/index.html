@@ -642,7 +642,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.2.1"></script>
+<script src="balloon-i18n.js?v=4.2.2"></script>
 <script src="fortress-rules.js"></script>
 <script src="assets/hangar.js"></script>
 <script src="assets/landmarks.js"></script>
@@ -2459,7 +2459,7 @@ function startGame(){
  camera.clearViewOffset();orbit=0;camYaw=null;camPitch=.3;camLook.set(0,0,0);
  resetZone();resetWeather();zoneMesh.visible=true;updateZone(0);
  setTimeout(()=>{if(state==='play')feed(tr('highTip'));},1500);setTimeout(()=>{if(state==='play')feed(tr('windTip'));},4500);setTimeout(()=>{if(state==='play')feed(tr('burnerTip'));},7500);
- setAssist('manual',false);state='play';matchTime=0;resultShown=false;vig=0;
+ setAssist('manual',false);state='play';if(HG.peek){HG.peek=false;LB.ang=HG.base;}$('hgBack').classList.add('hidden');matchTime=0;resultShown=false;vig=0;
  $('menu').classList.add('hidden');$('result').classList.add('hidden');$('hud').classList.remove('hidden');
  $('touch').classList.toggle('hidden',!window.__touch);
  $('camBtn').textContent='📷 '+tr('hudCam'+camMode);$('camBtn').onclick=e=>{e.stopPropagation();cycleCam();};
@@ -3190,11 +3190,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.2.1"></script>
-<script src="_steam/challenges.js?v=4.2.1"></script>
-<script src="_steam/gamepad.js?v=4.2.1"></script>
-<script src="_steam/cosmetics.js?v=4.2.1"></script>
-<script src="_steam/leviathan.js?v=4.2.1"></script>
+<script src="_steam/challenge-rules.js?v=4.2.2"></script>
+<script src="_steam/challenges.js?v=4.2.2"></script>
+<script src="_steam/gamepad.js?v=4.2.2"></script>
+<script src="_steam/cosmetics.js?v=4.2.2"></script>
+<script src="_steam/leviathan.js?v=4.2.2"></script>
 <script id="v42-web-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
