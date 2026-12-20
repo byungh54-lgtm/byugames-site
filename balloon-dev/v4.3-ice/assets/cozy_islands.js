@@ -25,7 +25,7 @@ window.CozyIslands = (() => {
         const em = (s.emissive && (s.emissive.r + s.emissive.g + s.emissive.b) > 0) ? srgb(s.emissive).multiplyScalar(.75) : new THREE.Color(0);
         if(id==='ice'){
           if (/^(snow|ice|lake)/.test(s.name)) color.copy(srgb(s.color)).multiplyScalar(/^snow/.test(s.name)?.97:.92);
-          else if (/^rocki/.test(s.name)) color.setRGB(.60,.70,.90);
+          else if (/^rocki/.test(s.name)) color.setRGB(1.0,1.12,1.4);
           if (/^wini/.test(s.name)) em.multiplyScalar(1.4);
         }
         if(id==='night'){
