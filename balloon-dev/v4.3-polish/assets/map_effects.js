@@ -268,12 +268,14 @@
     const L={phase:'wait',left:cfg.boltFirst,spots:[],event:0,flash:0};
     const struck=new WeakMap();
     function place(){
-      const c=context?.focus?.(),spots=[];
+      const spots=[];
       for(let i=0;i<(cfg.bolts||0);i++){
         const a=random()*Math.PI*2;
-        // The first bolt lands near the player so the rule is always felt; the rest scatter.
-        const d=i===0?random()*cfg.boltNear:40+random()*cfg.boltReach;
-        const ox=i===0&&c?c.x:0,oz=i===0&&c?c.z:0;
+        // The first bolt lands near one random living craft (player or AI alike); the rest scatter.
+        const crafts=i===0?(context?.crafts?.()||[]):[];
+        const t=crafts.length?crafts[Math.floor(random()*crafts.length)].pos:null;
+        const d=i===0&&t?random()*cfg.boltNear:40+random()*cfg.boltReach;
+        const ox=i===0&&t?t.x:0,oz=i===0&&t?t.z:0;
         spots.push({x:ox+Math.sin(a)*d,z:oz+Math.cos(a)*d});
       }
       return spots;
@@ -282,13 +284,20 @@
       if(!cfg.bolts)return;
       L.left-=dt;L.flash=Math.max(0,L.flash-dt);
       if(L.phase==='wait'&&L.left<=0){
-        L.phase='warn';L.left=cfg.boltWarn;L.spots=place();L.event++;
+        L.phase='warn';L.left=cfg.boltWarn;L.spots=place();L.event++;L.alerted=false;
         context?.say?.('⚡ 낙뢰 예고! 노란 빛기둥 밖으로 피하세요','⚡ Lightning incoming! Leave the yellow columns','thunder');
       }else if(L.phase==='warn'&&L.left<=0){
-        L.phase='strike';L.left=.25;L.flash=.45;context?.thunder?.();
+        L.inside=false;L.phase='strike';L.left=.25;L.flash=.45;context?.thunder?.();
       }else if(L.phase==='strike'&&L.left<=0){L.phase='wait';L.left=cfg.every-cfg.boltWarn-.25;}
     }
-    const tickAll=dt=>{tick(dt);bolt(dt);};
+    function inside(){
+      const c=context?.focus?.();
+      return !!c&&L.spots.some(s=>(c.x-s.x)**2+(c.z-s.z)**2<=cfg.boltRadius**2);
+    }
+    const tickAll=dt=>{
+      tick(dt);bolt(dt);
+      if(L.phase==='warn'){L.inside=inside();if(L.inside&&!L.alerted){L.alerted=true;context?.danger?.();}}
+    };
     function push(b,dt,weather){
       if(b.boss||b.falling||b.removed)return;
       if(L.phase==='strike'&&struck.get(b)!==L.event){
@@ -322,6 +331,9 @@
     // Lightning markers and bolts, built once and reused every event.
     const L=sim.bolts,R=cfg.boltRadius,H=460;
     const colG=new T.CylinderGeometry(R,R,H,mobile?16:28,1,true);
+    const posts=mobile?10:16,pv=[];
+    for(let k=0;k<posts;k++){const a=k/posts*Math.PI*2;pv.push(Math.sin(a)*R,-10,Math.cos(a)*R,Math.sin(a)*R,H-10,Math.cos(a)*R);}
+    const postG=new T.BufferGeometry();postG.setAttribute('position',new T.BufferAttribute(new Float32Array(pv),3));
     const ringG=new T.TorusGeometry(R,.8,6,mobile?24:40);
     const zig=[];for(let k=0;k<=9;k++)zig.push((k===0||k===9)?0:(((k*7919)%13)/13-.5)*.9);
     const bv=[];
@@ -335,11 +347,13 @@
       const cm=new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
       const rm=new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false});
       const bm=new T.MeshBasicMaterial({color:0xf4fbff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+      const pm=new T.LineBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false});
+      const post=new T.LineSegments(postG,pm);post.frustumCulled=false;
       const col=new T.Mesh(colG,cm),ring=new T.Mesh(ringG,rm),bolt=new T.Mesh(boltG,bm);
       col.position.y=H/2-10;ring.rotation.x=Math.PI/2;bolt.scale.set(R*1.6,H,R*1.6);bolt.position.y=H/2-10;
-      const g=new T.Group();g.add(col,ring,bolt);g.visible=false;
+      const g=new T.Group();g.add(col,ring,bolt,post);g.visible=false;
       for(const o of [col,ring,bolt])o.frustumCulled=false;
-      world.add(g);return {g,cm,rm,bm,ring};
+      world.add(g);return {g,cm,rm,bm,pm,ring};
     });
     group.add(world);
     let clock=0;
@@ -357,7 +371,10 @@
         if(!m.g.visible)return;
         m.g.position.set(s.x,0,s.z);m.ring.position.y=c?c.y:60;
         const urgency=warn?1-L.left/cfg.boltWarn:1;
-        m.cm.opacity=warn?.16+.16*urgency+.07*Math.sin(clock*(8+urgency*16)):.3*L.flash/.45;
+        // Outline-led warning: a faint fill that almost vanishes for a craft standing inside it.
+        const mine=c&&(c.x-s.x)**2+(c.z-s.z)**2<=(R+6)**2;
+        m.cm.opacity=warn?(mine?.04:.07+.04*urgency):(mine?.08:.22)*L.flash/.45;
+        m.pm.opacity=warn?.5+.4*Math.sin(clock*(8+urgency*16)):0;
         m.rm.opacity=warn?.55+.4*Math.sin(clock*(8+urgency*16)):0;
         m.bm.opacity=hit?Math.min(1,L.flash/.2):0;
       });
@@ -382,7 +399,7 @@
         }
         geo.attributes.position.needsUpdate=true;
       },
-      dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();rgeo.dispose();rmat.dispose();colG.dispose();ringG.dispose();boltG.dispose();for(const m of marks){m.cm.dispose();m.rm.dispose();m.bm.dispose();}}};
+      dispose(){group.parent?.remove(group);geo.dispose();mat.dispose();rgeo.dispose();rmat.dispose();colG.dispose();ringG.dispose();boltG.dispose();postG.dispose();for(const m of marks){m.cm.dispose();m.rm.dispose();m.bm.dispose();m.pm.dispose();}}};
   }
   // Clockwork City. Every vent follows one arena clock, so the pattern is
   // identical for all crafts: staggered single bursts, then a bell and a
