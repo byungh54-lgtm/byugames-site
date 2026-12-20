@@ -59,6 +59,7 @@ window.RoyalHangar = (() => {
       asset = gltf.scene;
       if (mobile || comparison) useBakedMaterials(asset);
       else useTexturedMaterials(asset);
+      FlightResources.cache(asset);
       performance.measure('royal-hangar-load', { start: started, end: performance.now() });
       if (state === 'menu') buildHangar();
     }, undefined, error => console.warn('Royal hangar unavailable; original hangar retained.', error));
@@ -74,11 +75,7 @@ window.RoyalHangar = (() => {
     restoreWorld();
     if (mounted !== HG.g || !mounted) {
       if (HG.g) {
-        scene.remove(HG.g);
-        HG.g.traverse(object => {
-          if (object.geometry && object.geometry !== SPH) object.geometry.dispose();
-        });
-        // Original toon materials and textures are shared with the game.
+        FlightResources.drop(HG.g,true);
       }
       mounted = new THREE.Group();
       mounted.name = 'Royal Aerodrome';

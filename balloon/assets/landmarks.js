@@ -36,7 +36,7 @@ window.MapLandmarks = (() => {
     if (cache[id]) return cache[id];
     const c = CFG[id];
     cache[id] = new Promise(resolve => {
-      new THREE.GLTFLoader().load('assets/landmarks/' + c.file, g => { toGameMaterials(g.scene); resolve(g.scene); }, undefined, () => resolve(null));
+      new THREE.GLTFLoader().load('assets/landmarks/' + c.file, g => { toGameMaterials(g.scene); resolve(FlightResources.cache(g.scene)); }, undefined, () => resolve(null));
     });
     return cache[id];
   }

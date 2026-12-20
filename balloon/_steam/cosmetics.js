@@ -161,7 +161,7 @@ function mountSteamCosmetics() {
   const materials = new Map();
 
   function material(key, make) {
-    if (!materials.has(key)) materials.set(key,make());
+    if (!materials.has(key)) materials.set(key,FlightResources.keep(make()));
     return materials.get(key);
   }
 
@@ -173,7 +173,7 @@ function mountSteamCosmetics() {
   const textures=new Map();
   const textureCopies=new Map();
   const effects=new Set();
-  const effectPlane=new THREE.PlaneGeometry(1,1);
+  const effectPlane=FlightResources.keep(new THREE.PlaneGeometry(1,1));
   const decorativeOffsets={
     balloon:[-2.5,2,-2.7],pirate:[-2.7,2,-3],chaser:[-2.4,1.5,-3.2],hawk:[-2.4,1.5,-3.2],
     guard:[-3,2,-2.7],turtle:[-3,2,-3],jammer:[-2.7,2.1,-3],alchemist:[-2.7,2.1,-3.2],
@@ -258,7 +258,7 @@ function mountSteamCosmetics() {
     if(!flagPending){
       flagPending=new Promise(resolve=>{
         new THREE.GLTFLoader().load(asset('v42/banner/banner_flag_common.glb'),
-          file=>{flagSource=file.scene;resolve();},undefined,()=>resolve());
+          file=>{flagSource=FlightResources.cache(file.scene);resolve();},undefined,()=>resolve());
       });
     }
     function attach(){
@@ -266,7 +266,8 @@ function mountSteamCosmetics() {
       const flag=flagSource.clone(true);
       const cloth=flag.getObjectByName('Cloth');
       if(!cloth?.isMesh)return;
-      cloth.geometry=cloth.geometry.clone();
+      // The waving cloth has its own expiry callback.
+      cloth.geometry=FlightResources.keep(cloth.geometry.clone());
       const map=`v42/banner/banner_${suffix(item)}_fabric_512x384.png`;
       cloth.material=material(map,()=>new THREE.MeshLambertMaterial({
         map:artTexture(map),side:THREE.DoubleSide,alphaTest:.5,
@@ -508,13 +509,6 @@ function mountSteamCosmetics() {
   }
   function releaseModel() {
     if(!model)return;
-    for(const root of [model.flame,model.shieldMesh,model.gun,model.orbit]){
-      root?.traverse(node=>{
-        if(!node.isMesh)return;
-        if(node.geometry!==SPH)node.geometry.dispose();
-        node.material.dispose();
-      });
-    }
     model.dispose();
     model=null;
     modelStamp=null;
