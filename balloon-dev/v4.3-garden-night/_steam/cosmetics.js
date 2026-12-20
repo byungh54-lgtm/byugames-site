@@ -228,6 +228,8 @@ function mountSteamCosmetics() {
     return false;
   }
   function addTrail(root,item,balloon,showroom) {
+    // The hangar deck hides anything at basket height, so the showroom lifts and enlarges the demo.
+    if(showroom){const lift=new THREE.Group();lift.position.y=3.8;lift.scale.setScalar(1.7);root.add(lift);root=lift;}
     const name=suffix(item);
     const soft=name==='mist'||name==='rose';
     const band=ribbon(`v42/trail/trail_${name}_ribbon.png`,soft);
@@ -649,11 +651,11 @@ function mountSteamCosmetics() {
       // 1.7 s loop: fire from the bow, fly, burst, short pause.
       const phase=(now%1700)/1700,fly=Math.min(1,phase/.5);
       shellSample.visible=phase<.5;
-      shellSample.position.set(0,1.2,4+fly*11);
+      shellSample.position.set(0,4.6,4+fly*11);
       if(shellHit){
         const frame=Math.floor((phase-.5)*1.7*24);
         shellHit.visible=frame>=0&&frame<8;
-        shellHit.position.set(0,1.2,15);
+        shellHit.position.set(0,4.6,15);
         if(shellHit.visible)shellHit.material=effectMaterial(shellHitName,[4,2,frame]);
       }
     }
