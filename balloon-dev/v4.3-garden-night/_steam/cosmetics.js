@@ -539,11 +539,11 @@ function mountSteamCosmetics() {
     if(shell){
       shellSample=new THREE.Group();
       addShell(shellSample,shell);
-      shellSample.scale.setScalar(1.6);
+      shellSample.scale.setScalar(2.6);
       decorations.add(shellSample);
       shellHitName=`v42/shell/shell_${suffix(shell)}_impact_8f_4x2.png`;
       shellHit=new THREE.Sprite(effectMaterial(shellHitName,[4,2,0]));
-      shellHit.scale.setScalar(6.5);
+      shellHit.scale.setScalar(10);
       shellHit.visible=false;
       decorations.add(shellHit);
     }
