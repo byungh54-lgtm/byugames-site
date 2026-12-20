@@ -10,6 +10,8 @@
     gear:{kind:'steam',vents:6,ring:80,radius:18,every:8,warning:2,burst:2.5,speed:32,maxLift:40,cycle:30,rallyWarn:3,rallyBurst:3},
     // Sunset Canyon: one-way wind lanes marked by brass rings. Fly through with the flow for a tailwind.
     sunset:{kind:'lane',rings:12,course:200,radius:22,height:80,wave:14,speeds:[15,22,30],window:6,release:1.5,corridor:48},
+    // Lava Land: marked vents on the lava floor flash a warning, then a lava column burns any craft flying low inside it.
+    volcano:{kind:'eruption',spots:8,ring:70,radius:17,height:78,every:5,pair:2,warning:2.5,blast:2.2,dps:17},
     storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
@@ -580,10 +582,103 @@
       },
       dispose(){sim.rush?.(0);group.parent?.remove(group);for(const o of owned)o.dispose();}};
   }
+  function eruptions(cfg,context,random=Math.random){
+    const isles=context?.islands||[];
+    const free=(x,z)=>isles.every(({c,r})=>Math.hypot(c.x-x,c.z-z)>r+cfg.radius+4);
+    const spots=[];
+    for(let i=0;i<cfg.spots;i++){
+      let x=0,z=0;
+      for(let k=0;k<60;k++){
+        const a=i*2*Math.PI/cfg.spots+.3+k*.31,d=(i%2?cfg.ring*2.3:cfg.ring)+(k%5)*13-(k%3)*9;
+        x=Math.sin(a)*d;z=Math.cos(a)*d;
+        if(free(x,z))break;
+      }
+      spots.push({x,z,phase:'wait',left:0,power:0,blast:0});
+    }
+    const burned=new WeakMap();
+    let next=4,told=false;
+    function tick(dt){
+      next-=dt;
+      if(next<=0){
+        next=cfg.every;
+        const idle=spots.filter(s=>s.phase==='wait');
+        for(let n=0;n<cfg.pair&&idle.length;n++){
+          const s=idle.splice(Math.floor(random()*idle.length),1)[0];
+          s.phase='warn';s.left=cfg.warning;
+        }
+        if(!told){told=true;context?.say?.('🌋 용암 분출: 바닥의 원이 노랗게 깜빡이면 그 위 낮은 곳을 피하세요','🌋 Lava bursts: when a floor ring flashes yellow, stay out of the low air above it');}
+      }
+      for(const s of spots){
+        if(s.phase==='wait')continue;
+        s.left-=dt;
+        if(s.phase==='warn'&&s.left<=0){s.phase='blast';s.left=cfg.blast;s.blast++;}
+        else if(s.phase==='blast'&&s.left<=0){s.phase='wait';s.left=0;}
+        s.power=s.phase==='blast'?Math.max(0,Math.min(1,s.left/.3,(cfg.blast-s.left)/.25)):0;
+      }
+    }
+    function push(b,dt,weather){
+      if(b.boss||b.falling||b.removed)return;
+      for(const s of spots){
+        if(!s.power||b.pos.y>cfg.height*s.power||(b.pos.x-s.x)**2+(b.pos.z-s.z)**2>cfg.radius**2)continue;
+        const mark=burned.get(b),first=!mark||mark.spot!==s||mark.blast!==s.blast;
+        if(first)burned.set(b,{spot:s,blast:s.blast});
+        context?.burn?.(b,cfg.dps*s.power*dt,first);
+        return;
+      }
+    }
+    return {move:()=>0,push,tick,spots};
+  }
+  function eruptionView(T,cfg,ceiling,mobile,sim){
+    const group=new T.Group();group.name='lava-vents';
+    const owned=[];const keep=o=>{owned.push(o);return o;};
+    const disc=keep(new T.CircleGeometry(cfg.radius,mobile?24:40));
+    const rim=keep(new T.TorusGeometry(cfg.radius,.9,6,mobile?28:48));
+    const tube=keep(new T.CylinderGeometry(cfg.radius*.62,cfg.radius*.8,1,mobile?12:20,1,true));
+    const ball=keep(new T.SphereGeometry(1,mobile?7:10,mobile?5:7));
+    const blobs=mobile?7:11;
+    const parts=sim.spots.map((s,si)=>{
+      const pad=keep(new T.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}));
+      const ring=keep(new T.MeshBasicMaterial({color:0x3a1410,transparent:true,opacity:.85,depthWrite:false}));
+      const fire=keep(new T.MeshBasicMaterial({color:0xffe45a,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}));
+      const glob=keep(new T.MeshBasicMaterial({color:0xfff6b0,transparent:true,opacity:0,depthWrite:false}));
+      const floor=new T.Mesh(disc,pad);floor.rotation.x=-Math.PI/2;floor.position.set(s.x,-7.6,s.z);
+      const edge=new T.Mesh(rim,ring);edge.rotation.x=Math.PI/2;edge.position.set(s.x,-7.4,s.z);
+      const col=new T.Mesh(tube,fire);col.position.set(s.x,0,s.z);
+      const balls=Array.from({length:blobs},(_,k)=>{const m=new T.Mesh(ball,glob);m.userData={seed:(k*.61803+si*.37)%1,a:k*2.4+si};return m;});
+      for(const o of [floor,edge,col,...balls]){o.frustumCulled=false;group.add(o);}
+      return {s,pad,ring,fire,glob,col,balls};
+    });
+    let clock=0;
+    return {group,
+      tick(dt){
+        sim.tick(dt);clock+=dt;
+        for(const p of parts){
+          const {s}=p,warn=s.phase==='warn',blast=s.phase==='blast';
+          p.pad.opacity=blast?.55:warn?.35+.3*Math.sin(clock*18):.1;
+          p.ring.color.setHex(warn||blast?0xffe26a:0x3a1410);
+          const top=cfg.height*s.power;
+          p.fire.opacity=blast?.7+.2*Math.sin(clock*30):0;
+          p.col.visible=blast&&top>1;
+          if(p.col.visible){p.col.scale.set(1,top+8,1);p.col.position.y=-8+(top+8)/2;}
+          p.glob.opacity=blast?.95:warn?.8:0;
+          const show=blast||warn;
+          for(const m of p.balls){
+            m.visible=show;
+            if(!show)continue;
+            const {seed,a}=m.userData,f=(seed+clock*(blast?1.1:.5))%1;
+            const reach=blast?top+6:10,spread=cfg.radius*(blast?.55:.7)*(.3+.7*((seed*7.3)%1));
+            m.position.set(s.x+Math.cos(a+f*2)*spread,-7+f*reach,s.z+Math.sin(a+f*2)*spread);
+            m.scale.setScalar(blast?3.2+2.6*(1-f):1.1+.8*(1-f));
+          }
+        }
+      },
+      dispose(){group.parent?.remove(group);for(const o of owned)o.dispose();}};
+  }
   const drivers={
     pollen:{physics:cfg=>({move:pollen(cfg)}),view:pollenView},
     meteor:{physics:meteors,view:starView},
     gust:{physics:gusts,view:gustView},
+    eruption:{physics:eruptions,view:eruptionView},
     lane:{physics:lanes,view:laneView},
     steam:{physics:steam,view:steamView},
     glide:{physics:(cfg,context)=>{context?.intro?.();return {move:()=>0,glide:cfg.factor};},
@@ -612,6 +707,6 @@
   function apply(b,dt,id,online,weather){
     if(active && !online && active.id===id){b.pos.y+=active.move(b,dt,weather);if(active.push)active.push(b,dt,weather);}
   }
-  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam,lanes};
+  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam,lanes,eruptions};
   else root.MapEffects={start,stop,tick,apply,glide:id=>active&&active.id===id?active.glide:1};
 })(globalThis);

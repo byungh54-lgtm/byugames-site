@@ -514,7 +514,14 @@ function mountSteamCosmetics() {
   function zoom(factor) {
     distance=clamp(distance*factor,.65,2);
   }
+  // Preserve the user's view across any number of automatic preview angles.
+  let priorView=null;
+  function restoreView(){
+    if(priorView)[yaw,pitch,distance]=priorView;
+    priorView=null;
+  }
   function clearTrial() {
+    restoreView();
     for(const slot of Object.keys(trials))delete trials[slot];
     updateOutfit();
     render();
@@ -527,6 +534,7 @@ function mountSteamCosmetics() {
     defaults=[];
     decorations=null;
     shellSample=null;
+    shellHit=null;
   }
   function updateOutfit() {
     if(!model)return;
@@ -577,9 +585,9 @@ function mountSteamCosmetics() {
   function selectLoadout() {
     hull=hulls.find(item=>item.id===hullSelect.value);
     pilotKey=pilotSelect.value;
-    resetView();
     purchase=null;
     clearTrial();
+    resetView();
     ensureModel();
   }
   hullSelect.onchange=pilotSelect.onchange=selectLoadout;
@@ -672,6 +680,7 @@ function mountSteamCosmetics() {
     if(outcome==='ok'){
       if(op==='reset')for(const slot of Object.keys(trials))delete trials[slot];
       else if(op!=='buy')delete trials[byId.get(id).category];
+      if(!Object.keys(trials).length)restoreView();
       buildPreview();
       updateOutfit();
     }
@@ -738,6 +747,7 @@ function mountSteamCosmetics() {
       const actions=add('div','',info);
       actions.className='hangar-actions';
       const previewButton=action(t('미리보기','Preview'),actions,()=>{
+        priorView??=[yaw,pitch,distance];
         trials[item.category]=item.id;
         purchase=null;
         focusPreview(item.category);
@@ -798,6 +808,7 @@ function mountSteamCosmetics() {
   dialog.addEventListener('close',()=>{
     clearPointers();
     releaseModel();
+    priorView=null;
     for(const slot of Object.keys(trials))delete trials[slot];
     purchase=null;
     if(savedPreview)savedPreview.mesh.visible=savedPreviewVisibility;

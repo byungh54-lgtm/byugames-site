@@ -717,12 +717,12 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.3.4"></script>
+<script src="balloon-i18n.js?v=4.3.5"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=4.3.4"></script>
-<script src="assets/landmarks.js?v=4.3.4"></script>
-<script src="assets/cozy_islands.js?v=4.3.4"></script>
-<script src="assets/map_effects.js?v=4.3.4"></script>
+<script src="assets/hangar.js?v=4.3.5"></script>
+<script src="assets/landmarks.js?v=4.3.5"></script>
+<script src="assets/cozy_islands.js?v=4.3.5"></script>
+<script src="assets/map_effects.js?v=4.3.5"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -1453,7 +1453,7 @@ function buildWorld(id){
  window.MapEffects?.stop();
  if(scene.background?.isTexture)scene.background.dispose();
  SCENERY.sunSprite=null;
- curMap=id;const M=MAPS[id]||MAPS.sky;seed={sky:12345,storm:777,sunset:4242,ice:9090,volcano:6161,night:3131,bloom:5252,gear:8080}[id]||4242;const CZV=(id==='ice'||id==='storm'||id==='gear'||id==='sunset')&&!!window.CozyIslands&&CozyIslands.maps.includes(id)&&!CozyIslands.off&&!(()=>{try{return NET.on;}catch(_){return false;}})();const ISL=id==='sky'||id==='night'||id==='bloom'||CZV,BL=id==='bloom',PK={storm:'sea',sunset:'canyon',ice:'ice',volcano:'lava',gear:'gear'}[id];LEAF_OVR=BL?[0xffa8cf,0xffc2dd,0xff8fbf,0xffd6e8,0xf7a0d0]:null;
+ curMap=id;const M=MAPS[id]||MAPS.sky;seed={sky:12345,storm:777,sunset:4242,ice:9090,volcano:6161,night:3131,bloom:5252,gear:8080}[id]||4242;const CZV=(id==='ice'||id==='storm'||id==='gear'||id==='sunset'||id==='volcano')&&!!window.CozyIslands&&CozyIslands.maps.includes(id)&&!CozyIslands.off&&!(()=>{try{return NET.on;}catch(_){return false;}})();const ISL=id==='sky'||id==='night'||id==='bloom'||CZV,BL=id==='bloom',PK={storm:'sea',sunset:'canyon',ice:'ice',volcano:'lava',gear:'gear'}[id];LEAF_OVR=BL?[0xffa8cf,0xffc2dd,0xff8fbf,0xffd6e8,0xf7a0d0]:null;
  while(WORLD.children.length)FlightResources.drop(WORLD.children[WORLD.children.length-1],true);
  islands.length=0;
  scene.background=skyTex(M.sky);FOG_N=M.fogN||260;FOG_F=M.fogF||1100;scene.fog.near=FOG_N;scene.fog.far=FOG_F;FOG_CLEAR.set(M.fog);scene.fog.color.set(M.fog);hemi.color.set(M.hemi[0]);hemi.groundColor.set(M.hemi[1]);hemi.intensity=M.hemi[2];sun.color.set(M.sun);
@@ -1461,9 +1461,9 @@ function buildWorld(id){
  if(ISL){const NT=id==='night';const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=NT?'#0b1d48':BL?'#56d6c8':'#2a8ee6';x.fillRect(0,0,256,256);
   for(let i=0;i<260;i++){const px=Math.random()*256,py=Math.random()*256,w=6+Math.random()*26;x.strokeStyle=NT?(Math.random()<.25?`rgba(255,${200+Math.random()*50|0},120,${.3+Math.random()*.4})`:`rgba(120,150,255,${.12+Math.random()*.25})`):BL?(Math.random()<.4?`rgba(255,${170+Math.random()*50|0},${210+Math.random()*30|0},${.35+Math.random()*.4})`:`rgba(220,255,250,${.15+Math.random()*.3})`):`rgba(${180+Math.random()*75|0},${230+Math.random()*25|0},255,${.15+Math.random()*.35})`;x.lineWidth=1+Math.random()*2;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+w/2,py-3,px+w,py);x.stroke();}
   const wt=new THREE.CanvasTexture(c);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(40,40);
-  const sea=new THREE.Mesh(new THREE.CircleGeometry(2600,64),new THREE.MeshPhongMaterial({map:wt,color:0xffffff,specular:NT?0x6a7aff:0xcfeaff,shininess:80}));sea.rotation.x=-Math.PI/2;sea.position.y=-8.5;sea.receiveShadow=true;WORLD.add(sea);SCENERY.water=wt;
+  const sea=new THREE.Mesh(new THREE.CircleGeometry(2600,64),new THREE.MeshPhongMaterial({map:wt,color:0xffffff,specular:NT?0x6a7aff:0xcfeaff,shininess:80}));sea.rotation.x=-Math.PI/2;sea.position.y=-8.5;sea.receiveShadow=true;if(id==='volcano')sea.material=lavaMat();WORLD.add(sea);SCENERY.water=wt;
   const shal=new THREE.Mesh(new THREE.RingGeometry(0,520,48),new THREE.MeshBasicMaterial({color:NT?0x3a5aff:BL?0xffb8dc:0x5fd6ff,transparent:true,opacity:NT?.12:BL?.22:.18,depthWrite:false}));shal.rotation.x=-Math.PI/2;shal.position.y=-8.3;WORLD.add(shal);
-  for(let i=0;i<18;i++){const a=i/18*6.28+srand()*.3,d=1250+srand()*650;const pp=NT?{lo:0x141a3a,hi:0x2e3870,snow:0x8f9ad8,haze:0x1a2550,hz:.45}:BL?{lo:0xb88ad8,hi:0xffc4e4,snow:0xffffff,haze:0xffd8ea,hz:.4}:CZV?({storm:{lo:0x2c3646,hi:0x56657a,snow:null,haze:0x7d8aa3,hz:.45},gear:{lo:0x8a6a52,hi:0xd9b48a,snow:null,haze:0xf0d3a8,hz:.4},sunset:{lo:0x7a3a5a,hi:0xd9744a,snow:null,haze:0xffb08a,hz:.4}}[id]||{lo:0x7fa6cf,hi:0xd8efff,snow:0xffffff,haze:0xdff0ff,hz:.35}):null;makePeak(Math.cos(a)*d,Math.sin(a)*d,180+srand()*260,60+srand()*80,pp);if(srand()<.6)makePeak(Math.cos(a+.05)*d*1.04+30,Math.sin(a+.05)*d*1.04,100+srand()*140,40+srand()*50,pp);}
+  for(let i=0;i<18;i++){const a=i/18*6.28+srand()*.3,d=1250+srand()*650;const pp=NT?{lo:0x141a3a,hi:0x2e3870,snow:0x8f9ad8,haze:0x1a2550,hz:.45}:BL?{lo:0xb88ad8,hi:0xffc4e4,snow:0xffffff,haze:0xffd8ea,hz:.4}:CZV?({storm:{lo:0x2c3646,hi:0x56657a,snow:null,haze:0x7d8aa3,hz:.45},gear:{lo:0x8a6a52,hi:0xd9b48a,snow:null,haze:0xf0d3a8,hz:.4},sunset:{lo:0x7a3a5a,hi:0xd9744a,snow:null,haze:0xffb08a,hz:.4},volcano:{lo:0x1a0e10,hi:0x4a2620,snow:0xff6a2a,haze:0x6a2a1e,hz:.4}}[id]||{lo:0x7fa6cf,hi:0xd8efff,snow:0xffffff,haze:0xdff0ff,hz:.35}):null;makePeak(Math.cos(a)*d,Math.sin(a)*d,180+srand()*260,60+srand()*80,pp);if(srand()<.6)makePeak(Math.cos(a+.05)*d*1.04+30,Math.sin(a+.05)*d*1.04,100+srand()*140,40+srand()*50,pp);}
   const N=420,arr=new Float32Array(N*3);for(let i=0;i<N;i++){arr[i*3]=rand(-320,320);arr[i*3+1]=rand(0,190);arr[i*3+2]=rand(-320,320);}const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(arr,3));
   const sp=new THREE.Points(sg,new THREE.PointsMaterial({color:NT?0xbfff7a:BL?0xffd0ea:0xfff3b0,size:NT?1.8:1.3,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));WORLD.add(sp);SCENERY.sparks=sp;
   if(NT){const M2=900,a2=new Float32Array(M2*3);for(let i=0;i<M2;i++){const th=Math.random()*6.28,ph=Math.random()*1.3;const r=1900;a2[i*3]=Math.cos(th)*Math.cos(ph)*r;a2[i*3+1]=Math.sin(ph)*r+80;a2[i*3+2]=Math.sin(th)*Math.cos(ph)*r;}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(a2,3));
@@ -1574,7 +1574,7 @@ function updateZone(dt){
  if(TUT.on)return;
  if(ZONE.mode!=='final'){
   ZONE.t-=dt;const P=ZPH[ZONE.phase];
-  if(ZONE.mode==='wait'&&ZONE.t<=0){ZONE.mode='shrink';ZONE.t=P.shrink;ZONE.fx=ZONE.cx;ZONE.fz=ZONE.cz;ZONE.fr=ZONE.r;ZONE.dmg=P.dmg;feed('☠️ 안전구역이 줄어들어요! 흰 벽 안으로');}
+  if(ZONE.mode==='wait'&&ZONE.t<=0){ZONE.mode='shrink';ZONE.t=P.shrink;ZONE.fx=ZONE.cx;ZONE.fz=ZONE.cz;ZONE.fr=ZONE.r;ZONE.dmg=P.dmg;feed(tr('flightZoneMove'));}
   else if(ZONE.mode==='shrink'){const k=1-Math.max(0,ZONE.t)/P.shrink;ZONE.cx=lerp(ZONE.fx,ZONE.tx,k);ZONE.cz=lerp(ZONE.fz,ZONE.tz,k);ZONE.r=lerp(ZONE.fr,ZONE.tr,k);
    if(ZONE.t<=0){ZONE.phase++;if(ZONE.phase<ZPH.length){ZONE.mode='wait';ZONE.t=ZPH[ZONE.phase].wait;setNextZone();}else ZONE.mode='final';}}
  }
@@ -1584,8 +1584,8 @@ function updateZone(dt){
 
 // ---------- weather ----------
 var WX={cur:null,pend:null,warn:0,t:0,next:22,last:null,storm:0,fog:0,lz:null,ups:[],strikeT:0,strikes:[]};
-const WXN={storm:'⛈️ 폭풍우',lightning:'🌩️ 번개 지역',updraft:'🌪️ 상승기류',fog:'🌫️ 짙은 구름'};
-const WXD={storm:'바람이 두 배로 거세져요',lightning:'번개 구역에 들어가면 감전돼요',updraft:'회오리 기둥에 들어가면 쭉 솟아올라요',fog:'시야가 좁아져 가까운 적만 보여요'};
+const weatherKey={storm:'wxStorm',lightning:'wxLightning',updraft:'wxUpdraft',fog:'wxFog'};
+const weatherName=id=>tr(weatherKey[id]);
 const lzGroup=new THREE.Group();
 const lzCyl=new THREE.Mesh(new THREE.CylinderGeometry(45,45,320,48,1,true),new THREE.MeshBasicMaterial({color:0x6a4cff,transparent:true,opacity:.15,side:THREE.DoubleSide,depthWrite:false}));lzCyl.position.y=90;lzGroup.add(lzCyl);
 (function(){const m=toon(0x4a4a66);for(let i=0;i<10;i++){const s=new THREE.Mesh(SPH,m);const a=i/10*6.28;s.scale.set(18,7,18);s.position.set(Math.cos(a)*30,182+Math.random()*4,Math.sin(a)*30);lzGroup.add(s);}const c=new THREE.Mesh(SPH,m);c.scale.set(30,9,30);c.position.y=185;lzGroup.add(c);})();
@@ -1612,9 +1612,9 @@ function updateWeather(dt){
  if(!WX.cur&&!WX.pend){WX.next-=dt;if(WX.next<=0){const mw=(MAPS[curMap]||{}).weather;const opts=(mw||['storm','lightning','updraft','fog']).filter(x=>x!==WX.last);WX.pend=opts[Math.floor(Math.random()*opts.length)];WX.warn=5;
    if(WX.pend==='lightning')WX.lz={c:placeIn(20),r:45};
    if(WX.pend==='updraft')WX.ups=[placeIn(25),placeIn(25)].map(c=>({c,r:22}));
-   feed(`5초 뒤 ${WXN[WX.pend]} · ${WXD[WX.pend]}`);}}
- else if(WX.pend){WX.warn-=dt;if(WX.warn<=0){WX.cur=WX.pend;WX.pend=null;WX.t=rand(18,24);feed(`${WXN[WX.cur]} 시작!`);}}
- else{WX.t-=dt;if(WX.t<=0){feed(`${WXN[WX.cur]} 끝`);WX.last=WX.cur;WX.cur=null;WX.next=rand(12,20);}}
+   feed(tr('wxNext',{name:weatherName(WX.pend),hint:tr(weatherKey[WX.pend]+'Hint')}));}}
+ else if(WX.pend){WX.warn-=dt;if(WX.warn<=0){WX.cur=WX.pend;WX.pend=null;WX.t=rand(18,24);feed(tr('wxStarted',{name:weatherName(WX.cur)}));}}
+ else{WX.t-=dt;if(WX.t<=0){feed(tr('wxEnded',{name:weatherName(WX.cur)}));WX.last=WX.cur;WX.cur=null;WX.next=rand(12,20);}}
  const tS=WX.cur==='storm'?1:0,tF=WX.cur==='fog'?1:0;WX.storm+=(tS-WX.storm)*Math.min(1,dt*.6);WX.fog+=(tF-WX.fog)*Math.min(1,dt*.6);
  applyAtmos();
  // lightning zone
@@ -1787,7 +1787,7 @@ function updateBalloon(b,dt){
  }
  if(b.foverheat)lift=Math.min(lift,0);
  if(lift>0&&!b.inUp)b.fheat+=lift*.15*(b.mods.fheat||1)*dt;else b.fheat=Math.max(0,b.fheat-(b.inUp?.6:.3)*dt);
- if(b.fheat>=1&&!b.foverheat){b.foverheat=true;if(b===player){feed('🔥 버너 과열! 잠깐 식혀야 해요 (상승기류는 공짜!)');sfx('hit',null,.4);}if(b.pilot)emote(b,'🥵',1.2);}
+ if(b.fheat>=1&&!b.foverheat){b.foverheat=true;if(b===player){feed(tr('flightHotLift'));sfx('hit',null,.4);}if(b.pilot)emote(b,'🥵',1.2);}
  if(b.foverheat&&b.fheat<=.35)b.foverheat=false;
  if(b.foverheat&&Math.random()<dt*10)puff(tmpA.set(b.pos.x+rand(-1,1),b.pos.y+3*b.size,b.pos.z+rand(-1,1)),0x555566,.7,.9,new V3(0,4,0),2,.7);
  if(b.ride&&b===player&&Math.random()<dt*14){const f=b.forward(tmpA);puff(tmpC.copy(b.pos).addScaledVector(f,-6).add(new V3(rand(-6,6),rand(2,14),rand(-6,6))),0xffffff,.45,.7,new V3(w.x,0,w.z),2.4,.6);}
@@ -1845,7 +1845,7 @@ function applyDamage(b,dmg,part,src,at,reason,tag){
  if(src&&src!==b&&src.alive!==undefined)src.ult=Math.min(100,(src.ult||0)+dmg*1.1*((src.mods&&src.mods.ultGain)||1)*(HOMEB(src)?1.15:1));b.ult=Math.min(100,(b.ult||0)+dmg*.5);
  if(part==='basket'&&at&&b.partT){const loc=at.clone().sub(b.pos).applyAxisAngle(UP,-b.yaw);const sp=loc.y>.5*b.size?'burner':loc.z>.6*b.size?'weapon':loc.z<-.6*b.size?'prop':['burner','weapon','prop'][Math.floor(Math.random()*3)];
   b.partT[sp]=Math.min(9,b.partT[sp]+2.5+dmg*.15);for(let i=0;i<4;i++)puff(at,0xffd34d,.25,.35,new V3(rand(-6,6),rand(2,7),rand(-6,6)),1.2,1);
-  if(b.pilot&&time-(b.lastEmo||0)>1)emote(b,sp==='burner'?'🔥':sp==='weapon'?'🔧':'⚙️',1.2);if(b===player)feed({burner:'🔥 버너 손상! 상승력 약화',weapon:'🔧 무기 손상! 재장전 느려짐',prop:'⚙️ 추진기 손상! 속도 저하'}[sp]);}
+  if(b.pilot&&time-(b.lastEmo||0)>1)emote(b,sp==='burner'?'🔥':sp==='weapon'?'🔧':'⚙️',1.2);if(b===player)feed({burner:tr('flightBrokenBurn'),weapon:tr('flightBrokenGun'),prop:tr('flightBrokenProp')}[sp]);}
  if(TUT.on){if(b.dummy&&src===player)TUT.dummyHit++;if(b===player&&b.env-dmg<=b.maxEnv*.15){b.env=b.maxEnv;feed('💚 연습 모드라 풍선이 다시 회복됐어요!');return;}}
  if(b.fortressState&&!b.netRemote){
   const previous=b.env;
@@ -1871,15 +1871,15 @@ function killBalloon(b,src,reason){
  explosion(b.envCenter(new V3()),9);
  if(b.pilot)emote(b,'😭',2.2);if(src&&src.pilot){src.cheerT=1.3;emote(src,'🎉',1.6);}
  if(src===player&&b!==player){dEv('kill',1);sfx('kill');}
- b.deathT=matchTime;b.deathR=src&&src!==b?'kill:'+src.T.name:(reason||'?');if(src&&src!==b){src.kills++;if(!SIM.on)feed(`${src.name} ▶ ${b.name} 격추!`);}else if(!SIM.on)feed(`${b.name} ${reason||'격추'}`);
+ b.deathT=matchTime;b.deathR=src&&src!==b?'kill:'+src.T.name:(reason||'?');if(src&&src!==b){src.kills++;if(!SIM.on)feed(uiLanguage==='en'?`${src.name} shot down ${b.name}!`:`${src.name} ▶ ${b.name} 격추!`);}else if(!SIM.on)feed(uiLanguage==='en'?`${b.name} · ${reason==='연결 끊김'?'Disconnected':reason==='기권'?'Left the match':'Down'}`:`${b.name} ${reason||'격추'}`);
  if(SIM.on){if(alive<=1&&state==='play')simRecord();return;}
  if(TUT.on){if(b.tutAI)setTimeout(()=>{if(TUT.on)tutNext();},1500);return;}
- if(b.boss&&state==='play'){balloons.forEach(x=>{if(x.alive&&!isEnemy(player,x))x.win=true;});player.place=1;state='over';feed('🎉 보스 격추!');explosion(b.envCenter(new V3()),24);
+ if(b.boss&&state==='play'){balloons.forEach(x=>{if(x.alive&&!isEnemy(player,x))x.win=true;});player.place=1;state='over';feed(tr('flightFallen'));explosion(b.envCenter(new V3()),24);
   if(b.fortressState){ringFx(b.envCenter(new V3()),0x85eeff,4,68,.9,false);if(player.alive&&player.pilot){player.cheerT=2;emote(player,'🎉',2);}}
   setTimeout(()=>showResult(true),2600);return;}
  if(TEAMMODE()){
   const ta=t=>balloons.filter(x=>x.alive&&x.team===t).length;const mine=ta(player.team),foe=ta(1-player.team);
-  if(b===player&&mine>0)setTimeout(()=>{if(state==='play')feed('👀 관전 중 · 팀원이 아직 싸우고 있어요!');},1200);
+  if(b===player&&mine>0)setTimeout(()=>{if(state==='play')feed(tr('flightSpectate'));},1200);
   if(foe===0){balloons.forEach(x=>{if(x.alive&&!isEnemy(player,x))x.win=true;});player.place=1;state='over';setTimeout(()=>showResult(true),2000);}
   else if(mine===0){player.place=2;state='over';setTimeout(()=>showResult(false),2600);}
  }
@@ -1899,7 +1899,7 @@ function pilotAction(b,dt){
  const T=b.isPlayer?(b.lock||nearestEnemy(b,120)):(b.ai&&b.ai.target);
  if(b.typeKey==='cannon'&&T&&T.alive&&T.pos.distanceTo(b.pos)<120){fire(b,'bomb',T,false,true);if(b.pilot){emote(b,'💣',1);b.gunRecoil=1;}}
  else if(b.typeKey==='jammer'&&T&&T.alive){const p=b.pos.clone().lerp(T.pos,.35);p.y=T.pos.y+8;spawnMine(b,p);if(b.pilot)emote(b,'🪤',1);}
- else if(b.typeKey==='guard'){const any=b.partT.burner+b.partT.weapon+b.partT.prop>0;if(any||b.L<.9){b.partT.burner=b.partT.weapon=b.partT.prop=0;b.env=Math.min(b.maxEnv,b.env+8);b.basket=Math.min(b.maxBasket,b.basket+10);if(b.pilot)emote(b,'🔧',1.2);if(b===player)feed('🔧 조종사가 긴급 수리했어요');}}
+ else if(b.typeKey==='guard'){const any=b.partT.burner+b.partT.weapon+b.partT.prop>0;if(any||b.L<.9){b.partT.burner=b.partT.weapon=b.partT.prop=0;b.env=Math.min(b.maxEnv,b.env+8);b.basket=Math.min(b.maxBasket,b.basket+10);if(b.pilot)emote(b,'🔧',1.2);if(b===player)feed(tr('flightRepairPilot'));}}
 }
 const ITEMS={
  repair:{name:'긴급 수리',icon:'🔧',col:0x7dffb0,desc:'풍선 35% 회복 + 고장 수리'},
@@ -1934,7 +1934,7 @@ function updateCrates(dt){if(state!=='play')return;
   for(const b of balloons){if(!b.alive)continue;const d1=b.envCenter(tmpA).distanceTo(c.g.position),d2=tmpB.set(b.pos.x,b.pos.y,b.pos.z).distanceTo(c.g.position);
    const hz=Math.hypot(b.pos.x-c.g.position.x,b.pos.z-c.g.position.z),dy=c.g.position.y-b.pos.y;if(d1<11*b.size+8||d2<8*b.size+8||(hz<10*b.size+8&&dy>-8*b.size-6&&dy<(b.envY||11.2)*b.size+12)){if(b.item||b.itemRoll>0){if(b===player&&time-(c.fullMsg||-9)>2.5){c.fullMsg=time;floatText(c.g.position.clone(),(typeof uiLanguage!=='undefined'&&uiLanguage==='en')?'Item slot full — use it with G':'이미 아이템이 있어요 · G로 사용','#ffffff',10,1.2);}continue;}pickCrate(b,c);FlightResources.drop(c.g);CRATES.splice(i,1);break;}}}}
 function pickCrate(b,c){const p=c.g.position.clone();ringFx(p,0xffe08a,1,14,.5,false);for(let i=0;i<14;i++)puff(p.clone(),[0xff8ac2,0xffe35a,0x9fe8ff][i%3],.8,.5,new V3(rand(-10,10),rand(-4,10),rand(-10,10)),1.6,.95);sfx('pickup',p,b===player?1:.5);
- if(b.item||b.itemRoll>0){if(b===player)floatText(p,'이미 아이템이 있어요','#ffffff',10,1);return;}
+ if(b.item||b.itemRoll>0){if(b===player)floatText(p,tr('flightHasItem'),'#ffffff',10,1);return;}
  b.item=IKEYS[Math.floor(Math.random()*IKEYS.length)];
  if(b.L<.4&&Math.random()<.5)b.item='repair';
  if(b===player){b.itemRoll=1;floatText(p.clone().add(new V3(0,4,0)),uiLanguage==='en'?'🎁 Item collected!':'🎁 아이템 획득!','#ffe08a',14,1.2);dEv('item',1);}else b.itemRoll=0;
@@ -1996,7 +1996,7 @@ function usePilot(b,target){if(paused||!b.alive||(b.pskT||0)>0)return;const S=PS
  {const pp=b.pilot?b.pilot.getWorldPosition(new V3()).add(new V3(0,(b.pilotH||4)*.6,0)):b.envCenter(new V3());const col=S.col||(S.self==='repair'?0x7dffb0:0x9ff8ff);ringFx(pp,col,1,14,.6,false);ringFx(pp,0xffffff,.5,9,.45,false);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;puff(pp.clone(),col,.9,.45,new V3(Math.cos(a)*12,rand(2,8),Math.sin(a)*12),2,.9);}floatText(pp.clone().add(new V3(0,6,0)),S.icon+' '+BalloonI18n.entityName(uiLanguage,'pilotSkill',b.pilotKey,S.name)+'!',b===player?'#ffe08a':(isEnemy(player,b)?'#ff9a9a':'#9fd8ff'),b===player?16:12,1.3);}if(b===player)dEv('skill',1);
  if(b.pilot&&time-(b.lastEmo||0)>.5)emote(b,S.icon,1.1);
  if(S.self==='repair'){b.env=Math.min(b.maxEnv,b.env+b.maxEnv*.18);b.basket=Math.min(b.maxBasket,b.basket+30);for(const k in b.partT)b.partT[k]=0;b.burnT=0;
-  for(let i=0;i<10;i++)puff(b.envCenter(new V3()).add(new V3(rand(-5,5),rand(-4,4),rand(-5,5))),0x7dffb0,1,.8,new V3(0,4,0),2,.8);sfx('shield',b.pos,.7);if(b===player)feed('🔧 긴급 정비! 풍선 18% 회복 + 부품 수리');return;}
+  for(let i=0;i<10;i++)puff(b.envCenter(new V3()).add(new V3(rand(-5,5),rand(-4,4),rand(-5,5))),0x7dffb0,1,.8,new V3(0,4,0),2,.8);sfx('shield',b.pos,.7);if(b===player)feed(tr('flightRepairItem'));return;}
  if(S.self==='guard'){b.shieldT=Math.max(b.shieldT,2.6);sfx('shield',b.pos);
   if(TEAMMODE())for(const o of balloons)if(o!==b&&o.alive&&!isEnemy(b,o)&&o.pos.distanceTo(b.pos)<60){o.shieldT=Math.max(o.shieldT,1.6);}return;}
  const n=S.count||1;for(let i=0;i<n;i++)PQ.push({t:i*(S.gap||0),fn:()=>pilotShot(b,target&&target.alive?target:nearestEnemy(b,S.W.range),S)});}
@@ -2293,7 +2293,7 @@ addEventListener('mouseup',e=>{if(e.button===0)fireHeld=false;if(e.button===2)mg
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function cycleTarget(){
  const list=balloons.filter(o=>isEnemy(player,o)&&o.alive&&o.pos.distanceTo(player.pos)<600).sort((a,b)=>a.pos.distanceTo(player.pos)-b.pos.distanceTo(player.pos));
- if(!list.length){player.manualLock=null;feed('🎯 주변에 적이 없어요');return;}const cur=player.manualLock||player.lock;const i=list.indexOf(cur);player.manualLock=list[(i+1)%list.length];const t=player.manualLock;feed(`🎯 타겟: ${t.name} · ${Math.round(t.pos.distanceTo(player.pos))}m · 화살표 쪽으로 도세요`);
+ if(!list.length){player.manualLock=null;feed(tr('flightNoTarget'));return;}const cur=player.manualLock||player.lock;const i=list.indexOf(cur);player.manualLock=list[(i+1)%list.length];const t=player.manualLock;feed(`🎯 타겟: ${t.name} · ${Math.round(t.pos.distanceTo(player.pos))}m · 화살표 쪽으로 도세요`);
 }
 function nearestEnemy(b,range){let best=null,bd=range;for(const o of balloons){if(!isEnemy(b,o)||!o.alive)continue;const d=o.pos.distanceTo(b.pos);if(d<bd){bd=d;best=o;}}return best;}
 function findLock(b){
@@ -2469,7 +2469,7 @@ function updateHUD(dt){
   if(tb){tb.querySelector('span').textContent=ic;tb.style.background=has?'rgba(255,170,60,.92)':'rgba(160,160,180,.6)';}
   if(p.powT>0&&$('ws_item'))$('ws_item').title='공격력 강화 중';}
  if(boss){const f=$('bossBar').querySelector('.bb-f');f.style.width=Math.max(0,boss.L*100)+'%';$('bossPct').textContent=Math.max(0,Math.ceil(boss.L*100))+'%'+(boss.bs&&boss.bs.phase===2?' 😡':'');}
- {const ub=$('ultBar');if(ub){const v=Math.floor(p.ult);ub.querySelector('.ub-fill').style.width=v+'%';const full=v>=100;ub.classList.toggle('full',full);ub.querySelector('.ub-r').textContent=full?(window.__touch?'💥 버튼!':'L / R 발동!'):v+'%';ub.style.display=p.alive?'':'none';}}
+ {const ub=$('ultBar');if(ub){const v=Math.floor(p.ult);ub.querySelector('.ub-fill').style.width=v+'%';const full=v>=100;ub.classList.toggle('full',full);ub.querySelector('.ub-r').textContent=full?(window.__touch?tr('flightTapUlt'):tr('flightKeyUlt')):v+'%';ub.style.display=p.alive?'':'none';}}
  {const S=PSKILL[p.pilotKey]||PSKILL.ruby,sl=$('ws_pilot');if(sl){const r=(p.pskT||0)/(S.cd*((p.mods&&p.mods.skillCD)||1));sl.querySelector('.cd').style.height=(r*100)+'%';}}
  p.weapons.concat(['skill','ult']).forEach(wk=>{const el=$('ws_'+wk);if(!el)return;
   if(wk==='ult'){el.querySelector('.cd').style.height=(100-p.ult)+'%';el.classList.toggle('ready',p.ult>=100);return;}
@@ -2481,14 +2481,14 @@ function updateHUD(dt){
  const ad=$('aimDot');if(p.alive){const s=toScreen(p.forward(tmpA).multiplyScalar(80).add(p.pos).add(tmpB.set(0,5,0)));ad.style.display=s.vis?'':'none';ad.style.left=s.x+'px';ad.style.top=s.y+'px';}else ad.style.display='none';
  if(window.__touch){const cdUI=(id,f)=>{const el=$(id);if(el){const c=el.querySelector('.cdv');c.style.background=f>0?`conic-gradient(rgba(40,30,80,.45) ${f*360}deg,transparent 0)`:'none';}};
   {const a=p.weapons[0],c=p.weapons[2];cdUI('tb_cannon',a==='beam'?(p.boverheat?1:p.bheat):p.cd[a]/WEAPONS[a].reload);if(c)cdUI('tb_elec',p.cd[c]/WEAPONS[c].reload);}cdUI('tb_ult',1-p.ult/100);{const tu=$('tb_ult');if(tu)tu.classList.toggle('rdy',p.ult>=100);}{const S=PSKILL[p.pilotKey]||PSKILL.ruby;cdUI('tb_pilot',(p.pskT||0)/S.cd);}cdUI('tb_skill',p.skillT/(p.T.skillCD*(p.mods.skillCD||1)));cdUI('tb_mg',p.overheat?1:Math.min(1,p.heat));}
- {const P=p.partT,a=[];if(P.burner>0)a.push('🔥버너 '+Math.ceil(P.burner)+'s');if(P.weapon>0)a.push('🔧무기 '+Math.ceil(P.weapon)+'s');if(P.prop>0)a.push('⚙️추진기 '+Math.ceil(P.prop)+'s');$('parts').textContent=a.join(' · ');}
+ {const P=p.partT,a=[];if(P.burner>0)a.push(tr('flightPartBurn')+Math.ceil(P.burner)+'s');if(P.weapon>0)a.push(tr('flightPartGun')+Math.ceil(P.weapon)+'s');if(P.prop>0)a.push(tr('flightPartProp')+Math.ceil(P.prop)+'s');$('parts').textContent=a.join(' · ');}
  let warn='';
  $('zoneTxt').style.display=TUT.on?'none':'';$('zoneTxt').textContent=ZONE.mode==='wait'?tr('hudZoneTimer',{time:fmtTime(Math.max(0,ZONE.t))}):ZONE.mode==='shrink'?tr('hudZoneShrink'):tr('hudZoneFinal');
- $('wxTxt').textContent=WX.cur?`${WXN[WX.cur]} ${Math.ceil(WX.t)}초`:WX.pend?`⚠️ ${WXN[WX.pend]} ${Math.ceil(WX.warn)}초 뒤`:tr('hudClear');
+ $('wxTxt').textContent=WX.cur?tr('wxNow',{name:weatherName(WX.cur),time:Math.ceil(WX.t)}):WX.pend?tr('wxSoon',{name:weatherName(WX.pend),time:Math.ceil(WX.warn)}):tr('hudClear');
  flash=Math.max(0,flash-dt*2.5);$('flash').style.opacity=flash;
- if(p.alive&&p.outZone)warn='☠️ 안전구역 밖! 풍선이 녹고 있어요';
- else if(p.alive&&p.inUp)warn='🌪️ 상승기류 탑승!';
- else if(p.alive){if(p.stunT>0)warn='⚡ 감전! 버너 정지';else if(Math.hypot(p.pos.x,p.pos.z)>ARENA)warn='⚠️ 전장 밖! 돌아가세요';else if(L<.35)warn='🎈 풍선 손상! 버너로 고도 유지';else if(p.overheat)warn='🔥 따발총 과열! 잠깐 식히세요';else if(p.pos.y<18)warn='⚠️ '+(MAPS[curMap]||MAPS.sky).floorName+' 주의!';}
+ if(p.alive&&p.outZone)warn=tr('flightZoneWarn');
+ else if(p.alive&&p.inUp)warn=tr('flightRiding');
+ else if(p.alive){if(p.stunT>0)warn=tr('flightShock');else if(Math.hypot(p.pos.x,p.pos.z)>ARENA)warn=tr('flightOut');else if(L<.35)warn=tr('flightLeak');else if(p.overheat)warn=tr('flightHotGun');else if(p.pos.y<18)warn=uiLanguage==='en'?'⚠️ Low altitude! Climb now':('⚠️ '+(MAPS[curMap]||MAPS.sky).floorName+' 주의!');}
  $('warn').textContent=warn;$('focusHint').classList.toggle('hidden',state!=='play'||document.hasFocus());
  hitMark=Math.max(0,hitMark-dt);{const hx=$('hitX');hx.style.opacity=hitMark>0?1:0;if(p.lock&&p.lock.alive){const s2=toScreen(p.lock.envCenter(tmpA));hx.style.left=s2.x+'px';hx.style.top=s2.y+'px';}}
  vig=Math.max(0,vig-dt*1.6);$('vignette').style.opacity=vig;$('stunFx').style.opacity=p.stunT>0?.8:0;
@@ -2525,7 +2525,7 @@ function drawRadar(){
 const camPos=new V3(0,80,-60),camLook=new V3();
 const CAM_MODES=[{name:'🎈 가까이',d:30,u:15,ahead:16,ly:8},{name:'🗺️ 넓게',d:62,u:30,ahead:26,ly:6},{name:'🦅 위에서',d:26,u:115,ahead:34,ly:0}];
 let camMode=(SAVE.cam|0)%3;
-function cycleCam(){camMode=(camMode+1)%3;SAVE.cam=camMode;saveGame();feed('📷 시점: '+tr('hudCam'+camMode));const b=$('camBtn');if(b)b.textContent='📷 '+tr('hudCam'+camMode);fitFov();}
+function cycleCam(){camMode=(camMode+1)%3;SAVE.cam=camMode;saveGame();feed((uiLanguage==='en'?'📷 Camera: ':'📷 시점: ')+tr('hudCam'+camMode));const b=$('camBtn');if(b)b.textContent='📷 '+tr('hudCam'+camMode);fitFov();}
 function updateCamera(dt){
  if(state==='play'&&bxCam())return;
  if(state==='menu'&&preview){
@@ -2686,7 +2686,7 @@ function startGame(){
   const pilot=player,id=curMap;
   CozyIslands.ready(WORLD,id).then(ok=>{
    if(pilot===player&&state==='play'&&curMap===id&&!NET.on)MapEffects.start(WORLD,id,NET.on,ok,CEIL,IS_TOUCH,{
-    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else sfx('boost',null,.5);},me:()=>player,rush:k=>{const f=((camera.aspect<.8&&camMode>0)?68:62)+5*k;if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix();}},ride:(b,kind,combo,lap)=>{if(b===player){const en=uiLanguage==='en';const txt=kind!=='lane'?(en?'♨️ Steam ride!':'♨️ 증기 탑승!'):lap?(en?'🏁 Full lap!':'🏁 한 바퀴 완주!'):combo>=6?(combo===6?(en?'⚡ CANYON RUSH — top speed!':'⚡ CANYON RUSH — 최대 질주!'):combo+' COMBO'):combo>=3?(combo===3?(en?'🔥 3 COMBO · faster!':'🔥 3 COMBO · 가속!'):combo+' COMBO'):combo===2?'2 COMBO':(en?'💨 Canyon tailwind!':'💨 협곡 바람 탑승!');floatText(b.envCenter(new V3()).add(new V3(0,12,0)),txt,combo>=6?'#ffd24a':'#fff2c8',combo>=6||lap?18:15,1.3);if(lap||combo===6)sfx('ready',b.pos);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
+    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else sfx('boost',null,.5);},burn:(b,amount,first)=>{if(b.falling||b.removed)return;b.env-=amount;if(first&&b===player){floatText(b.envCenter(new V3()).add(new V3(0,12,0)),uiLanguage==='en'?'🔥 Lava burst! Climb!':'🔥 용암 분출! 위로 피하세요','#ffb04a',16,1.4);sfx('hit',b.pos);}if(b.env<=0)killBalloon(b,null,'용암 분출에 휩쓸림');},me:()=>player,rush:k=>{const f=((camera.aspect<.8&&camMode>0)?68:62)+5*k;if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix();}},ride:(b,kind,combo,lap)=>{if(b===player){const en=uiLanguage==='en';const txt=kind!=='lane'?(en?'♨️ Steam ride!':'♨️ 증기 탑승!'):lap?(en?'🏁 Full lap!':'🏁 한 바퀴 완주!'):combo>=6?(combo===6?(en?'⚡ CANYON RUSH — top speed!':'⚡ CANYON RUSH — 최대 질주!'):combo+' COMBO'):combo>=3?(combo===3?(en?'🔥 3 COMBO · faster!':'🔥 3 COMBO · 가속!'):combo+' COMBO'):combo===2?'2 COMBO':(en?'💨 Canyon tailwind!':'💨 협곡 바람 탑승!');floatText(b.envCenter(new V3()).add(new V3(0,12,0)),txt,combo>=6?'#ffd24a':'#fff2c8',combo>=6||lap?18:15,1.3);if(lap||combo===6)sfx('ready',b.pos);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
      if(b===player){feed(uiLanguage==='en'?'⭐ Shooting star! Speed +25% for 3s':'⭐ 별똥별 획득! 3초간 속도 +25%');sfx('boost',b.pos);}
     }
    });
@@ -3432,11 +3432,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.3.4"></script>
-<script src="_steam/challenges.js?v=4.3.4"></script>
-<script src="_steam/gamepad.js?v=4.3.4"></script>
-<script src="_steam/cosmetics.js?v=4.3.4"></script>
-<script src="_steam/leviathan.js?v=4.3.4"></script>
+<script src="_steam/challenge-rules.js?v=4.3.5"></script>
+<script src="_steam/challenges.js?v=4.3.5"></script>
+<script src="_steam/gamepad.js?v=4.3.5"></script>
+<script src="_steam/cosmetics.js?v=4.3.5"></script>
+<script src="_steam/leviathan.js?v=4.3.5"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
