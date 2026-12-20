@@ -517,6 +517,34 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
  #flightAlerts:has(#bossBar:not(.hidden)){top:27%;width:73vw}
 }
 </style>
+<style>
+.earrow .d,.lbl .nm{max-width:min(35vw,165px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#flightAlerts:has(#bossBar.hidden) #hiBadge{top:81px}
+@media(orientation:landscape) and (max-height:560px){
+ body.touch #assistMode{top:8px;left:157px;transform:scale(.88);transform-origin:left top}
+}
+@media(orientation:portrait){
+ body.touch #pcard{left:5px;top:5px}
+ body.touch #wind{transform:scale(.54);right:4px}
+ body.touch #ultBar{top:85px;bottom:auto;left:8px;transform-origin:top left;transform:scale(.55)}
+ body.touch #tb_item{right:88px!important;bottom:136px!important}
+ body.touch #tb_ult{right:150px!important;bottom:91px!important}
+ body.touch #tb_pilot{bottom:156px!important}
+ body.touch #teamBox{top:43px}
+
+ body.touch #flightAlerts:has(#bossBar.hidden) #hiBadge{top:calc(154px + env(safe-area-inset-top));bottom:auto;left:auto;right:10px;transform:none;font-size:11px;padding:4px 8px;background:#fffef7f5}
+ body.touch #assistMode{left:auto;right:10px;top:calc(116px + env(safe-area-inset-top))}
+ body.touch .earrow .d{font-size:11px;background:#1a2348b8;border-radius:9px;padding:2px 5px}
+ body.touch .earrow .tri{border-left-width:10px;border-right-width:10px;border-bottom-width:19px}
+}
+@media(orientation:portrait) and (max-width:349px){
+ body.touch #wind{transform:scale(.46)}
+ body.touch .tb{scale:.8}
+ body.touch #joy{width:105px;height:105px}
+ body.touch #tb_pilot,body.touch #tb_ult{right:134px!important}
+ body.touch .tb[data-act=down]{left:71px!important}
+}
+</style>
 <style id="steam-test-fix">#steamBossSelect::before{content:"🐋 "}#bossIntro:before,#bossIntro:after{height:6vh!important;background:rgba(5,3,12,.45)!important}#steamBossPicker,#steamBossPicker *,#steamBossSelect{font-family:inherit}#steamBossPicker{margin:auto}#steamBossPicker button{color:#2a2140;font-weight:800;padding:10px 18px;margin:8px 6px 0 0;cursor:pointer}#steamBossPicker button:disabled{opacity:.55}#steamBossPicker select{margin:10px 6px 0 0}</style>
 </head>
 <body>
@@ -2355,6 +2383,50 @@ function updateBrandAlert(){
  alert.classList.toggle('hidden',!shown);
  if(shown)alert.textContent=uiLanguage==='en'?'⚡ Lightning strike · Avoid red rings':'⚡ 번개 낙인 · 빨간 원을 피하세요';
 }
+// Resolve markers after HUD text updates. Read all bounds before any position writes.
+const markerObstacles='#alt,#fheat,#camBtn,#assistMode,#pcard,#wind,#radar,#weapons,#enemies,#ultBar,#teamBox,#bossBar,#hiBadge,#brandAlert,#joy,.tb,#khBtn,#keyhint,#reticle:not(.hidden),#feed:not(:empty),#uwarn.on,#warn:not(:empty)';
+function layoutFlightMarkers(){
+ const arrows=[...document.querySelectorAll('#crArrow,.earrow:not(#crArrow),#crLbl,.lbl')].filter(e=>e.style.display!=='none');
+ if(!arrows.length)return;
+ const W=innerWidth,H=innerHeight;
+ const occupied=[...document.querySelectorAll(markerObstacles)].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+ // Keep edge arrows off the craft and reticle even on short screens.
+ const craft={left:W*.33,right:W*.67,top:H*.37,bottom:H*.73};
+ const entries=arrows.map(e=>[e,e.getBoundingClientRect(),e.classList.contains('earrow')]);
+ const gap=6;
+ for(const [el,r,arrow] of entries){
+  if(!r.width||!r.height)continue;
+  const w=r.width/2+(arrow?6:1),h=r.height/2+(arrow?6:1);
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const side=Math.abs(cx/W-.5)>.34;
+  const x=clamp(cx,w+gap,W-w-gap),y=clamp(cy,h+gap,H-h-gap);
+  function overlaps(a,b,o){return a+w+gap>o.left&&a-w-gap<o.right&&b+h+gap>o.top&&b-h-gap<o.bottom;}
+  let best=Infinity,bx,by;
+  function offer(a,b){
+   if(a<w+gap||a>W-w-gap||b<h+gap||b>H-h-gap)return;
+   const d=(a-x)**2*(side?3:1)+(b-y)**2*(side?1:3);
+   if(d>=best||arrow&&overlaps(a,b,craft)||occupied.some(o=>overlaps(a,b,o)))return;
+   best=d;bx=a;by=b;
+  }
+  offer(x,y);
+  if(best>0){
+   // Try the near edges of actual controls before moving to another lane.
+   for(const o of occupied){
+    for(const a of [o.left-w-gap,o.right+w+gap]){
+     offer(a,y);offer(a,o.bottom+h+gap);offer(a,o.top-h-gap);
+    }
+    offer(x,o.top-h-gap);offer(x,o.bottom+h+gap);
+   }
+   for(const a of [w+gap,W-w-gap])for(let b=h+gap;b<=H-h-gap;b+=12)offer(a,b);
+  }
+  // A saturated screen may have no readable slot. Retry on the next HUD tick.
+  el.style.visibility=best===Infinity?'hidden':'';
+  if(best===Infinity)continue;
+  if(bx!==cx)el.style.left=(parseFloat(el.style.left)+bx-cx)+'px';
+  if(by!==cy)el.style.top=(parseFloat(el.style.top)+by-cy)+'px';
+  occupied.push({left:bx-w,right:bx+w,top:by-h,bottom:by+h});
+ }
+}
 function updateHUD(dt){
  updateBrandAlert();
  if(!player)return;const p=player;
@@ -2418,6 +2490,7 @@ function updateHUD(dt){
  hitMark=Math.max(0,hitMark-dt);{const hx=$('hitX');hx.style.opacity=hitMark>0?1:0;if(p.lock&&p.lock.alive){const s2=toScreen(p.lock.envCenter(tmpA));hx.style.left=s2.x+'px';hx.style.top=s2.y+'px';}}
  vig=Math.max(0,vig-dt*1.6);$('vignette').style.opacity=vig;$('stunFx').style.opacity=p.stunT>0?.8:0;
  for(let i=dnums.length-1;i>=0;i--){const d=dnums[i];d.t+=dt;d.pos.y+=dt*6;if(d.t>.9){d.el.remove();dnums.splice(i,1);continue;}const s=toScreen(d.pos);d.el.style.display=s.vis?'':'none';d.el.style.left=s.x+'px';d.el.style.top=s.y+'px';d.el.style.opacity=1-Math.max(0,d.t-.5)/.4;}
+ layoutFlightMarkers();
 }
 
 const rc=$('radar'),rx=rc.getContext('2d');
@@ -2625,8 +2698,8 @@ function startGame(){
 function showResult(win){unlockPtr();jingle(win);burnerAud(false);setTimeout(()=>sfx('coin'),win?900:500);
  if(resultShown)return;resultShown=true;
  $('rTitle').textContent=win?tr('win'):tr('defeated');$('rTitle').style.color=win?'#ff8a3d':'#7a6bff';
- $('rStats').innerHTML=`${tr('difficulty')} <b>${DIFF.name}</b><br>${settings.mode==='boss'?`${tr('bossBattle')} · <b>${win?tr('bossClear'):tr('bossLoss')}</b>`:TEAMMODE()?`${MODES.team.name} ${settings.size/2} vs ${settings.size/2} · <b>${win?tr('teamWin'):tr('teamLoss')}</b>`:`${tr('rank')} <b>${win?1:player.place}</b> / ${settings.size}`}<br>${tr('kills')} <b>${player.kills}</b> · ${tr('survival')} <b>${fmtTime(matchTime)}</b>`;
- const rd=$('rDiff');rd.innerHTML='';DIFFS.forEach(d=>{const c=document.createElement('button');c.className='chip'+(d.id===settings.diff?' sel':'');c.textContent=d.name;c.onclick=()=>{settings.diff=d.id;rd.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));document.querySelectorAll('#diffSel .chip').forEach(x=>x.classList.toggle('sel',x.dataset.k===d.id));$('diffDesc').textContent=d.desc;};rd.appendChild(c);});
+ $('rStats').innerHTML=`${NET.on?'':`${tr('difficulty')} <b>${DIFF.name}</b><br>`}${settings.mode==='boss'?`${tr('bossBattle')} · <b>${win?tr('bossClear'):tr('bossLoss')}</b>`:TEAMMODE()?`${MODES.team.name} ${settings.size/2} vs ${settings.size/2} · <b>${win?tr('teamWin'):tr('teamLoss')}</b>`:`${tr('rank')} <b>${win?1:player.place}</b> / ${settings.size}`}<br>${tr('kills')} <b>${player.kills}</b> · ${tr('survival')} <b>${fmtTime(matchTime)}</b>`;
+ const rd=$('rDiff');rd.innerHTML='';rd.style.display=NET.on?'none':'';DIFFS.forEach(d=>{const c=document.createElement('button');c.className='chip'+(d.id===settings.diff?' sel':'');c.textContent=d.name;c.onclick=()=>{settings.diff=d.id;rd.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===c));document.querySelectorAll('#diffSel .chip').forEach(x=>x.classList.toggle('sel',x.dataset.k===d.id));$('diffDesc').textContent=d.desc;};rd.appendChild(c);});
  const place=win?1:clamp(player.place||settings.size,1,settings.size),mul=COIN_MUL[settings.diff]||1;
  const parts=[[tr('participation'),10],[tr('kills')+' ×'+player.kills,player.kills*15],settings.mode==='boss'?[tr(win?'bossBonus':'attemptBonus'),win?140:Math.round(40*(1-(boss?boss.L:1)))]:TEAMMODE()?[tr(win?'teamWinBonus':'teamLossBonus'),win?40+settings.size*5:(player.alive?10:0)]:[tr('rankBonus')+' #'+place,(N=>Math.round(50*Math.pow((N-place)/Math.max(1,N-1),1.5)*(N/4)))(settings.size)],[tr('survival'),Math.floor(matchTime/5)]];
  const base=parts.reduce((a,p)=>a+p[1],0),total=Math.round(base*mul);
@@ -3356,11 +3429,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js"></script>
-<script src="_steam/challenges.js"></script>
-<script src="_steam/gamepad.js"></script>
-<script src="_steam/cosmetics.js"></script>
-<script src="_steam/leviathan.js"></script>
+<script src="_steam/challenge-rules.js?v=prev1"></script>
+<script src="_steam/challenges.js?v=prev1"></script>
+<script src="_steam/gamepad.js?v=prev1"></script>
+<script src="_steam/cosmetics.js?v=prev1"></script>
+<script src="_steam/leviathan.js?v=prev1"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
