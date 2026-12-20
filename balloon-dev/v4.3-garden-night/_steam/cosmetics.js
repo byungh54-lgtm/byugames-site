@@ -256,7 +256,7 @@ function mountSteamCosmetics() {
     }});
   }
   let flagSource=null,flagPending=null;
-  function addFlag(root,item,balloon) {
+  function addFlag(root,item,balloon,showroom) {
     if(!flagPending){
       flagPending=new Promise(resolve=>{
         new THREE.GLTFLoader().load(asset('v42/banner/banner_flag_common.glb'),
@@ -276,7 +276,7 @@ function mountSteamCosmetics() {
       }));
       const origin=cloth.geometry.attributes.position.array.slice();
       flag.position.fromArray(decorativeOffsets[balloon.V.model]||decorativeOffsets.balloon);
-      flag.scale.setScalar(.78);
+      flag.scale.setScalar(showroom?1.5:.78);if(showroom)flag.position.y+=1.2;
       root.add(flag);
       effects.add({root,dispose:()=>cloth.geometry.dispose(),tick(now){
         const positions=cloth.geometry.attributes.position;
@@ -328,7 +328,7 @@ function mountSteamCosmetics() {
     const root=new THREE.Group();
     root.name='cosmetic-effects';
     if(flag||trail)decoration.add(root);
-    if(flag)addFlag(root,flag,balloon);
+    if(flag)addFlag(root,flag,balloon,showroom);
     if(trail)addTrail(root,trail,balloon,showroom);
   }
   const renderPreview=buildPreview;
