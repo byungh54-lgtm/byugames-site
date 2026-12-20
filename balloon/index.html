@@ -717,12 +717,12 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.3.3"></script>
+<script src="balloon-i18n.js?v=4.3.4"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=4.3.3"></script>
-<script src="assets/landmarks.js?v=4.3.3"></script>
-<script src="assets/cozy_islands.js?v=4.3.3"></script>
-<script src="assets/map_effects.js?v=4.3.3"></script>
+<script src="assets/hangar.js?v=4.3.4"></script>
+<script src="assets/landmarks.js?v=4.3.4"></script>
+<script src="assets/cozy_islands.js?v=4.3.4"></script>
+<script src="assets/map_effects.js?v=4.3.4"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -1453,7 +1453,7 @@ function buildWorld(id){
  window.MapEffects?.stop();
  if(scene.background?.isTexture)scene.background.dispose();
  SCENERY.sunSprite=null;
- curMap=id;const M=MAPS[id]||MAPS.sky;seed={sky:12345,storm:777,sunset:4242,ice:9090,volcano:6161,night:3131,bloom:5252,gear:8080}[id]||4242;const CZV=(id==='ice'||id==='storm'||id==='gear')&&!!window.CozyIslands&&CozyIslands.maps.includes(id)&&!CozyIslands.off&&!(()=>{try{return NET.on;}catch(_){return false;}})();const ISL=id==='sky'||id==='night'||id==='bloom'||CZV,BL=id==='bloom',PK={storm:'sea',sunset:'canyon',ice:'ice',volcano:'lava',gear:'gear'}[id];LEAF_OVR=BL?[0xffa8cf,0xffc2dd,0xff8fbf,0xffd6e8,0xf7a0d0]:null;
+ curMap=id;const M=MAPS[id]||MAPS.sky;seed={sky:12345,storm:777,sunset:4242,ice:9090,volcano:6161,night:3131,bloom:5252,gear:8080}[id]||4242;const CZV=(id==='ice'||id==='storm'||id==='gear'||id==='sunset')&&!!window.CozyIslands&&CozyIslands.maps.includes(id)&&!CozyIslands.off&&!(()=>{try{return NET.on;}catch(_){return false;}})();const ISL=id==='sky'||id==='night'||id==='bloom'||CZV,BL=id==='bloom',PK={storm:'sea',sunset:'canyon',ice:'ice',volcano:'lava',gear:'gear'}[id];LEAF_OVR=BL?[0xffa8cf,0xffc2dd,0xff8fbf,0xffd6e8,0xf7a0d0]:null;
  while(WORLD.children.length)FlightResources.drop(WORLD.children[WORLD.children.length-1],true);
  islands.length=0;
  scene.background=skyTex(M.sky);FOG_N=M.fogN||260;FOG_F=M.fogF||1100;scene.fog.near=FOG_N;scene.fog.far=FOG_F;FOG_CLEAR.set(M.fog);scene.fog.color.set(M.fog);hemi.color.set(M.hemi[0]);hemi.groundColor.set(M.hemi[1]);hemi.intensity=M.hemi[2];sun.color.set(M.sun);
@@ -1463,7 +1463,7 @@ function buildWorld(id){
   const wt=new THREE.CanvasTexture(c);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(40,40);
   const sea=new THREE.Mesh(new THREE.CircleGeometry(2600,64),new THREE.MeshPhongMaterial({map:wt,color:0xffffff,specular:NT?0x6a7aff:0xcfeaff,shininess:80}));sea.rotation.x=-Math.PI/2;sea.position.y=-8.5;sea.receiveShadow=true;WORLD.add(sea);SCENERY.water=wt;
   const shal=new THREE.Mesh(new THREE.RingGeometry(0,520,48),new THREE.MeshBasicMaterial({color:NT?0x3a5aff:BL?0xffb8dc:0x5fd6ff,transparent:true,opacity:NT?.12:BL?.22:.18,depthWrite:false}));shal.rotation.x=-Math.PI/2;shal.position.y=-8.3;WORLD.add(shal);
-  for(let i=0;i<18;i++){const a=i/18*6.28+srand()*.3,d=1250+srand()*650;const pp=NT?{lo:0x141a3a,hi:0x2e3870,snow:0x8f9ad8,haze:0x1a2550,hz:.45}:BL?{lo:0xb88ad8,hi:0xffc4e4,snow:0xffffff,haze:0xffd8ea,hz:.4}:CZV?({storm:{lo:0x2c3646,hi:0x56657a,snow:null,haze:0x7d8aa3,hz:.45},gear:{lo:0x8a6a52,hi:0xd9b48a,snow:null,haze:0xf0d3a8,hz:.4}}[id]||{lo:0x7fa6cf,hi:0xd8efff,snow:0xffffff,haze:0xdff0ff,hz:.35}):null;makePeak(Math.cos(a)*d,Math.sin(a)*d,180+srand()*260,60+srand()*80,pp);if(srand()<.6)makePeak(Math.cos(a+.05)*d*1.04+30,Math.sin(a+.05)*d*1.04,100+srand()*140,40+srand()*50,pp);}
+  for(let i=0;i<18;i++){const a=i/18*6.28+srand()*.3,d=1250+srand()*650;const pp=NT?{lo:0x141a3a,hi:0x2e3870,snow:0x8f9ad8,haze:0x1a2550,hz:.45}:BL?{lo:0xb88ad8,hi:0xffc4e4,snow:0xffffff,haze:0xffd8ea,hz:.4}:CZV?({storm:{lo:0x2c3646,hi:0x56657a,snow:null,haze:0x7d8aa3,hz:.45},gear:{lo:0x8a6a52,hi:0xd9b48a,snow:null,haze:0xf0d3a8,hz:.4},sunset:{lo:0x7a3a5a,hi:0xd9744a,snow:null,haze:0xffb08a,hz:.4}}[id]||{lo:0x7fa6cf,hi:0xd8efff,snow:0xffffff,haze:0xdff0ff,hz:.35}):null;makePeak(Math.cos(a)*d,Math.sin(a)*d,180+srand()*260,60+srand()*80,pp);if(srand()<.6)makePeak(Math.cos(a+.05)*d*1.04+30,Math.sin(a+.05)*d*1.04,100+srand()*140,40+srand()*50,pp);}
   const N=420,arr=new Float32Array(N*3);for(let i=0;i<N;i++){arr[i*3]=rand(-320,320);arr[i*3+1]=rand(0,190);arr[i*3+2]=rand(-320,320);}const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(arr,3));
   const sp=new THREE.Points(sg,new THREE.PointsMaterial({color:NT?0xbfff7a:BL?0xffd0ea:0xfff3b0,size:NT?1.8:1.3,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));WORLD.add(sp);SCENERY.sparks=sp;
   if(NT){const M2=900,a2=new Float32Array(M2*3);for(let i=0;i<M2;i++){const th=Math.random()*6.28,ph=Math.random()*1.3;const r=1900;a2[i*3]=Math.cos(th)*Math.cos(ph)*r;a2[i*3+1]=Math.sin(ph)*r+80;a2[i*3+2]=Math.sin(th)*Math.cos(ph)*r;}const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(a2,3));
@@ -2686,7 +2686,7 @@ function startGame(){
   const pilot=player,id=curMap;
   CozyIslands.ready(WORLD,id).then(ok=>{
    if(pilot===player&&state==='play'&&curMap===id&&!NET.on)MapEffects.start(WORLD,id,NET.on,ok,CEIL,IS_TOUCH,{
-    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else sfx('boost',null,.5);},ride:b=>{if(b===player){floatText(b.envCenter(new V3()).add(new V3(0,12,0)),uiLanguage==='en'?'♨️ Steam ride!':'♨️ 증기 탑승!','#fff2c8',15,1.3);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
+    zone:ZONE,islands,focus:()=>player&&player.pos,say:(ko,en,cue)=>{feed(uiLanguage==='en'?en:ko);if(cue==='bell'){sfx('ready');setTimeout(()=>sfx('ready'),450);setTimeout(()=>sfx('ready'),900);}else sfx('boost',null,.5);},me:()=>player,rush:k=>{const f=((camera.aspect<.8&&camMode>0)?68:62)+5*k;if(Math.abs(camera.fov-f)>.05){camera.fov=f;camera.updateProjectionMatrix();}},ride:(b,kind,combo,lap)=>{if(b===player){const en=uiLanguage==='en';const txt=kind!=='lane'?(en?'♨️ Steam ride!':'♨️ 증기 탑승!'):lap?(en?'🏁 Full lap!':'🏁 한 바퀴 완주!'):combo>=6?(combo===6?(en?'⚡ CANYON RUSH — top speed!':'⚡ CANYON RUSH — 최대 질주!'):combo+' COMBO'):combo>=3?(combo===3?(en?'🔥 3 COMBO · faster!':'🔥 3 COMBO · 가속!'):combo+' COMBO'):combo===2?'2 COMBO':(en?'💨 Canyon tailwind!':'💨 협곡 바람 탑승!');floatText(b.envCenter(new V3()).add(new V3(0,12,0)),txt,combo>=6?'#ffd24a':'#fff2c8',combo>=6||lap?18:15,1.3);if(lap||combo===6)sfx('ready',b.pos);sfx('boost',b.pos);}},intro:()=>feed(uiLanguage==='en'?'❄️ Icy wind: your craft keeps sliding — turn and brake early':'❄️ 얼음 바람: 미끄러져요 — 미리 돌고 미리 멈추세요'),notify:b=>{
      if(b===player){feed(uiLanguage==='en'?'⭐ Shooting star! Speed +25% for 3s':'⭐ 별똥별 획득! 3초간 속도 +25%');sfx('boost',b.pos);}
     }
    });
@@ -3432,11 +3432,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.3.3"></script>
-<script src="_steam/challenges.js?v=4.3.3"></script>
-<script src="_steam/gamepad.js?v=4.3.3"></script>
-<script src="_steam/cosmetics.js?v=4.3.3"></script>
-<script src="_steam/leviathan.js?v=4.3.3"></script>
+<script src="_steam/challenge-rules.js?v=4.3.4"></script>
+<script src="_steam/challenges.js?v=4.3.4"></script>
+<script src="_steam/gamepad.js?v=4.3.4"></script>
+<script src="_steam/cosmetics.js?v=4.3.4"></script>
+<script src="_steam/leviathan.js?v=4.3.4"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>

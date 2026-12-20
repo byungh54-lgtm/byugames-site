@@ -8,6 +8,7 @@ window.CozyIslands = (() => {
     ice: { file:'cozy_pengki.glb' },
     storm: { file:'cozy_coral.glb' },
     gear: { file:'cozy_toto.glb' },
+    sunset: { file:'cozy_bolt.glb' },
     sky: { file: 'cozy_kingdom.glb' },
     bloom: { file: 'cozy_garden.glb' }
   };
@@ -42,7 +43,7 @@ window.CozyIslands = (() => {
       }
       o.material = made.get(s);
       o.castShadow = false; o.receiveShadow = true;
-      if (id === 'night' || id === 'ice' || ((id === 'storm' || id === 'gear') && IS_TOUCH)) return;
+      if (id === 'night' || id === 'ice' || ((id === 'storm' || id === 'gear' || id === 'sunset') && IS_TOUCH)) return;
       if (id === 'bloom' && (IS_TOUCH || !/^(petal|roof|pinktrim|plaster|wood|pk)/.test(s.name))) return;
       if (!/^(f\d|path|fence|gold|win|glass|spark|lf\d|coin|crest|fg\d)/.test(s.name)) outlines.push(o);
     });
@@ -56,7 +57,7 @@ window.CozyIslands = (() => {
     if (!terrainCache.has(src)) {
       const faces=[], box=new THREE.Box3();
       src.traverse(o=>{
-        if (!o.isMesh || !/^cozy-(rock|rocki|soil|grass|snow|sand)$/.test(o.material.name)) return;
+        if (!o.isMesh || !/^cozy-(rock|rocki|soil|grass|snow|sand|redsand)$/.test(o.material.name)) return;
         const {index,attributes:{position}}=o.geometry;
         const vertex=i=>new THREE.Vector3().fromBufferAttribute(position,index?index.getX(i):i);
         for(let i=0;i<(index?index.count:position.count);i+=3){
@@ -137,7 +138,7 @@ window.CozyIslands = (() => {
             if (/^V\d+$/.test(o.name) && o.getObjectByProperty('isMesh',true)) v[o.name] = o;
           });
           if (broken || !v.V0) return resolve(null);
-          if (id === 'bloom' || id === 'night' || id === 'ice' || id === 'storm' || id === 'gear') {
+          if (id === 'bloom' || id === 'night' || id === 'ice' || id === 'storm' || id === 'gear' || id === 'sunset') {
             const valid = o => Number.isFinite(o.userData.R) && o.userData.R > 0;
             if (!Object.values(v).every(valid)) return resolve(null);
             v.islands = Object.keys(v).filter(k => k !== 'V0').sort();
@@ -236,6 +237,7 @@ window.CozyIslands = (() => {
   }
   // 맵 전체 분위기: 파스텔 하늘·바다·산, 가운데 랜드마크 성 → 손그림 성 마을
   const LOOK = {
+    sunset: { sky:['#ee7f55','#ffbf88','#ffe8c6'],fog:0xf7c79a,seaBase:'#c98a55',shal:0xffc890,peak:0xdc8c62,peakK:.3,clouds:true,landmark:[280,35,-450,100] },
     gear: { sky:['#e59a5c','#f6d3a0','#fff0d4'],fog:0xf2d6ad,seaBase:'#4f8f98',shal:0xffd8a0,peak:0xd6b08a,peakK:.3,clouds:true,landmark:[-300,35,-440,100] },
     storm: { sky:['#33466a','#7d93b2','#c6d2e0'],fog:0x8c9fb8,seaBase:'#1c6a8c',shal:0x58b4cc,peak:0x6c7f98,peakK:.3,clouds:false,landmark:[300,35,-430,100] },
     ice: { sky:['#5c9be0','#bfe0fb','#e2f1fd'],fog:0xcfe5f6,seaBase:'#3f9fd8',shal:0x9fdcff,peak:0xeaf4ff,peakK:.3,clouds:true,landmark:[-260,40,-470,100] },

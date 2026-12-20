@@ -8,6 +8,8 @@
     // Storm Sea: a telegraphed gust shoves every craft sideways. Position only, like the updraft.
     // Clockwork City: chimney vents puff a warning, then a short strong burst lifts any craft inside.
     gear:{kind:'steam',vents:6,ring:80,radius:18,every:8,warning:2,burst:2.5,speed:32,maxLift:40,cycle:30,rallyWarn:3,rallyBurst:3},
+    // Sunset Canyon: one-way wind lanes marked by brass rings. Fly through with the flow for a tailwind.
+    sunset:{kind:'lane',rings:12,course:200,radius:22,height:80,wave:14,speeds:[15,22,30],window:6,release:1.5,corridor:48},
     storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
@@ -433,10 +435,156 @@
       },
       dispose(){group.parent?.remove(group);for(const o of owned)o.dispose();}};
   }
+  // Sunset Canyon: one looped racing line of rings around the arena. Passing
+  // rings in order builds a capped tailwind (position offset only) that steers
+  // toward the next ring. Entry and exit are free; flying it backwards gives nothing.
+  function lanes(cfg,context){
+    const isles=context?.islands||[];
+    // Clearance from the nearest island edge; negative means the ring would overlap it.
+    const room=(x,z)=>isles.reduce((m,{c,r})=>Math.min(m,Math.hypot(c.x-x,c.z-z)-r-cfg.radius-6),Infinity);
+    const rings=[];
+    for(let i=0;i<cfg.rings;i++){
+      const a=i*2*Math.PI/cfg.rings;
+      // First clear radius wins; if none is clear, keep the one with the most room.
+      let d=cfg.course,best=-Infinity;
+      for(const step of [0,14,-14,28,-28,42,-40,56]){
+        const q=cfg.course+step,gap=room(Math.sin(a)*q,Math.cos(a)*q);
+        if(gap>=0){d=q;break;}
+        if(gap>best){best=gap;d=q;}
+      }
+      rings.push({i,x:Math.sin(a)*d,z:Math.cos(a)*d,y:cfg.height+cfg.wave*Math.sin(2*a),tx:Math.cos(a),tz:-Math.sin(a)});
+    }
+    const runs=new WeakMap();
+    let clock=0,told=false;
+    const level=n=>n>=6?cfg.speeds[2]:n>=3?cfg.speeds[1]:n>=1?cfg.speeds[0]:0;
+    function tick(dt){
+      clock+=dt;
+      if(!told&&clock>2){told=true;context?.say?.('🏁 볼트의 비행 훈련장: 황금 고리를 순서대로 통과하면 점점 빨라져요','🏁 Bolt\'s flight course: pass the golden rings in order to keep gaining speed');}
+    }
+    function push(b,dt,weather){
+      if(b.boss||b.falling||b.removed){runs.delete(b);return;}
+      let run=runs.get(b);
+      if(!run){run={combo:0,left:0,next:-1,last:-1,bonus:0,px:b.pos.x,py:b.pos.y,pz:b.pos.z};runs.set(b,run);}
+      const ox=b.pos.x-run.px,oz=b.pos.z-run.pz; // the craft's own motion this frame
+      let target=0;
+      if(run.left>0){
+        run.left-=dt;
+        if(run.left<=0){run.combo=0;run.last=-1;}
+        else{
+          // On course: within a corridor around the leg from the last ring to
+          // the next one, in all three axes. Leaving it sideways or by altitude
+          // lets the tailwind fade and the combo window run out.
+          const n=rings[run.next],l=rings[run.last],dx=n.x-b.pos.x,dz=n.z-b.pos.z,d=Math.hypot(dx,dz);
+          const ex=n.x-l.x,ey=n.y-l.y,ez=n.z-l.z,qx=b.pos.x-l.x,qy=b.pos.y+6-l.y,qz=b.pos.z-l.z;
+          const u=Math.max(0,Math.min(1,(qx*ex+qy*ey+qz*ez)/(ex*ex+ey*ey+ez*ez)));
+          const stray=Math.hypot(qx-ex*u,qy-ey*u,qz-ez*u);
+          if(stray<cfg.corridor&&d>1){target=level(run.combo);run.dx=dx/d;run.dz=dz/d;}
+        }
+      }
+      const rate=target>run.bonus?dt/.35:dt/cfg.release;
+      run.bonus+=Math.max(-cfg.speeds[2]*rate,Math.min(cfg.speeds[2]*rate,target-run.bonus));
+      if(run.bonus>0&&run.dx!==undefined){b.pos.x+=run.dx*run.bonus*dt;b.pos.z+=run.dz*run.bonus*dt;}
+      // Swept test over the whole frame (own motion plus tailwind), so a fast
+      // craft cannot tunnel through a ring. It only counts when the craft's
+      // own motion points with the flow; the tailwind alone never scores.
+      for(const r of rings){
+        if(r.i===run.last)continue;
+        const before=(run.px-r.x)*r.tx+(run.pz-r.z)*r.tz,after=(b.pos.x-r.x)*r.tx+(b.pos.z-r.z)*r.tz;
+        if(!(before<0&&after>=0)||ox*r.tx+oz*r.tz<=0)continue;
+        const f=before/(before-after);
+        const hx=run.px+(b.pos.x-run.px)*f-r.x,hy=run.py+(b.pos.y-run.py)*f+6-r.y,hz=run.pz+(b.pos.z-run.pz)*f-r.z;
+        if(Math.hypot(hx,hy,hz)>cfg.radius)continue;
+        run.combo=(r.i===run.next&&run.left>0)?run.combo+1:1;
+        run.last=r.i;run.next=(r.i+1)%rings.length;run.left=cfg.window;
+        context?.ride?.(b,'lane',run.combo,run.combo%rings.length===0);
+        break;
+      }
+      run.px=b.pos.x;run.py=b.pos.y;run.pz=b.pos.z;
+    }
+    const of=b=>b&&runs.get(b);
+    return {move:()=>0,push,tick,rings,of,me:context?.me,rush:context?.rush,max:cfg.speeds[2]};
+  }
+  function laneView(T,cfg,ceiling,mobile,sim){
+    const group=new T.Group();group.name='wind-lanes';
+    const owned=[];const keep=o=>{owned.push(o);return o;};
+    const hoop=keep(new T.TorusGeometry(cfg.radius,1.4,8,mobile?30:48));
+    const brass=keep(new T.MeshLambertMaterial({color:0xf0b24a,emissive:0x7a4a10}));
+    const glow=keep(new T.MeshLambertMaterial({color:0xfff0a8,emissive:0xffc040}));
+    const rock=keep(new T.MeshLambertMaterial({color:0xc46a44,emissive:0x3a1408,flatShading:true}));
+    const rock2=keep(new T.MeshLambertMaterial({color:0xa9543a,emissive:0x30100a,flatShading:true}));
+    const rough=(g,k)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const h=Math.sin(i*12.9898+k)*43758.5453;const f=1+((h-Math.floor(h))-.5)*.16;p.setXYZ(i,p.getX(i)*f,p.getY(i),p.getZ(i)*f);}g.computeVertexNormals();return g;};
+    const R=cfg.radius;
+    const archGeo=keep(new T.TorusGeometry(R+9,7.5,mobile?5:7,mobile?10:16,Math.PI));
+    const legGeo=keep(rough(new T.CylinderGeometry(8,11,1,mobile?6:8,3),1));
+    const mesaGeo=keep(rough(new T.CylinderGeometry(10,15,1,mobile?6:8,4),7));
+    const meshes=sim.rings.map(r=>{
+      const yaw=Math.atan2(r.tx,r.tz);
+      const m=new T.Mesh(hoop,brass);m.position.set(r.x,r.y,r.z);m.rotation.y=yaw;m.frustumCulled=false;group.add(m);
+      const sx=-r.tz,sz=r.tx; // across the course
+      const ground=-8;
+      if(r.i%3===0){
+        // Stone arch straddling the ring, standing on the desert floor.
+        const arch=new T.Mesh(archGeo,r.i%6?rock2:rock);arch.position.set(r.x,r.y,r.z);arch.rotation.y=yaw;group.add(arch);
+        for(const side of [-1,1]){
+          const h=r.y-ground;
+          const leg=new T.Mesh(legGeo,r.i%6?rock2:rock);leg.scale.set(1,h,1);
+          leg.position.set(r.x+sx*side*(R+9),ground+h/2,r.z+sz*side*(R+9));group.add(leg);
+        }
+      }else if(r.i%3===1){
+        // Canyon gate: two tall mesas flanking the line.
+        for(const side of [-1,1]){
+          const h=r.y-ground+R+18+side*6;
+          const mesa=new T.Mesh(mesaGeo,side>0?rock:rock2);mesa.scale.set(1,h,1);
+          mesa.position.set(r.x+sx*side*(R+17),ground+h/2,r.z+sz*side*(R+17));group.add(mesa);
+        }
+      }
+      return m;
+    });
+    // Checkered start banner over ring 0.
+    const cv=document.createElement('canvas');cv.width=128;cv.height=32;const cx=cv.getContext('2d');
+    for(let y=0;y<2;y++)for(let x=0;x<8;x++){cx.fillStyle=(x+y)%2?'#ffffff':'#2a2430';cx.fillRect(x*16,y*16,16,16);}
+    const flagTex=keep(new T.CanvasTexture(cv));
+    const flag=new T.Mesh(keep(new T.PlaneGeometry(R*2.2,R*.55)),keep(new T.MeshBasicMaterial({map:flagTex,side:T.DoubleSide})));
+    {const r=sim.rings[0];flag.position.set(r.x,r.y+R+14,r.z);flag.rotation.y=Math.atan2(r.tx,r.tz);group.add(flag);}
+    // Flow streaks along the whole loop plus speed lines around the player.
+    const n=mobile?60:120,len=14,m2=mobile?16:28;
+    const pos=new Float32Array((n+m2)*6);
+    const geo=keep(new T.BufferGeometry());geo.setAttribute('position',new T.BufferAttribute(pos,3));
+    const mat=keep(new T.LineBasicMaterial({color:0xfff3d6,transparent:true,opacity:.75,depthWrite:false}));
+    const lines=new T.LineSegments(geo,mat);lines.frustumCulled=false;group.add(lines);
+    const N=sim.rings.length;
+    let travel=0,pulse=0;
+    return {group,
+      tick(dt){
+        sim.tick(dt);travel+=dt*.045;pulse+=dt;
+        for(let i=0;i<n;i++){
+          const u=((i*.61803)%1+travel)%1*N,k=Math.floor(u),f=u-k,a=sim.rings[k],b=sim.rings[(k+1)%N];
+          const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f,z=a.z+(b.z-a.z)*f;
+          const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1,ang=i*2.39996,rr=R*.8*Math.sqrt((i*.38197)%1);
+          const ox=-dz/d*Math.cos(ang)*rr,oz=dx/d*Math.cos(ang)*rr,oy=Math.sin(ang)*rr;
+          pos.set([x+ox,y+oy,z+oz,x+ox+dx/d*len,y+oy+(b.y-a.y)/d*len,z+oz+dz/d*len],i*6);
+        }
+        const me=sim.me?.(),run=sim.of(me),k=run?run.bonus/sim.max:0;
+        sim.rush?.(k);
+        for(let i=0;i<m2;i++){
+          const o=(n+i)*6;
+          if(!me||k<.05){pos.fill(0,o,o+6);continue;}
+          const ang=i*2.39996,rr=9+((i*.61803)%1)*16,back=((i*.38197+pulse*2.2)%1)*60-20,L=10+k*22;
+          const sx=-run.dz,sz=run.dx;
+          const x=me.pos.x+sx*Math.cos(ang)*rr-run.dx*back,y=me.pos.y+6+Math.sin(ang)*rr,z=me.pos.z+sz*Math.cos(ang)*rr-run.dz*back;
+          pos.set([x,y,z,x-run.dx*L,y,z-run.dz*L],o);
+        }
+        geo.attributes.position.needsUpdate=true;
+        const next=run&&run.left>0?run.next:-1;
+        meshes.forEach((m,i)=>{const on=i===next;m.material=on?glow:brass;m.scale.setScalar(on?1+.06*Math.sin(pulse*9):1);});
+      },
+      dispose(){sim.rush?.(0);group.parent?.remove(group);for(const o of owned)o.dispose();}};
+  }
   const drivers={
     pollen:{physics:cfg=>({move:pollen(cfg)}),view:pollenView},
     meteor:{physics:meteors,view:starView},
     gust:{physics:gusts,view:gustView},
+    lane:{physics:lanes,view:laneView},
     steam:{physics:steam,view:steamView},
     glide:{physics:(cfg,context)=>{context?.intro?.();return {move:()=>0,glide:cfg.factor};},
       view:T=>({group:new T.Group(),tick(){},dispose(){this.group.parent?.remove(this.group);}})}
@@ -464,6 +612,6 @@
   function apply(b,dt,id,online,weather){
     if(active && !online && active.id===id){b.pos.y+=active.move(b,dt,weather);if(active.push)active.push(b,dt,weather);}
   }
-  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam};
+  if(typeof module==='object'&&module.exports)module.exports={CFG,inside,pollen,meteors,gusts,steam,lanes};
   else root.MapEffects={start,stop,tick,apply,glide:id=>active&&active.id===id?active.glide:1};
 })(globalThis);

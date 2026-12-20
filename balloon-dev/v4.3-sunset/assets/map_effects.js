@@ -9,7 +9,7 @@
     // Clockwork City: chimney vents puff a warning, then a short strong burst lifts any craft inside.
     gear:{kind:'steam',vents:6,ring:80,radius:18,every:8,warning:2,burst:2.5,speed:32,maxLift:40,cycle:30,rallyWarn:3,rallyBurst:3},
     // Sunset Canyon: one-way wind lanes marked by brass rings. Fly through with the flow for a tailwind.
-    sunset:{kind:'lane',rings:12,course:200,radius:22,height:80,wave:14,speeds:[15,22,30],window:6,release:1.5,reach:150},
+    sunset:{kind:'lane',rings:12,course:200,radius:22,height:80,wave:14,speeds:[15,22,30],window:6,release:1.5,corridor:48},
     storm:{kind:'gust',first:9,every:15,warning:2.5,blow:3,speed:10},
     night:{kind:'meteor',max:3,fraction:.25,duration:3,minDelay:8,maxDelay:12,warning:1,fall:1.4,radius:11},
     bloom: {
@@ -440,12 +440,18 @@
   // toward the next ring. Entry and exit are free; flying it backwards gives nothing.
   function lanes(cfg,context){
     const isles=context?.islands||[];
-    const blocked=(x,z)=>isles.some(({c,r})=>Math.hypot(c.x-x,c.z-z)<r+cfg.radius+6);
+    // Clearance from the nearest island edge; negative means the ring would overlap it.
+    const room=(x,z)=>isles.reduce((m,{c,r})=>Math.min(m,Math.hypot(c.x-x,c.z-z)-r-cfg.radius-6),Infinity);
     const rings=[];
     for(let i=0;i<cfg.rings;i++){
       const a=i*2*Math.PI/cfg.rings;
-      let d=cfg.course;
-      for(const step of [0,14,-14,28,-28,42,-40]){d=cfg.course+step;if(!blocked(Math.sin(a)*d,Math.cos(a)*d))break;}
+      // First clear radius wins; if none is clear, keep the one with the most room.
+      let d=cfg.course,best=-Infinity;
+      for(const step of [0,14,-14,28,-28,42,-40,56]){
+        const q=cfg.course+step,gap=room(Math.sin(a)*q,Math.cos(a)*q);
+        if(gap>=0){d=q;break;}
+        if(gap>best){best=gap;d=q;}
+      }
       rings.push({i,x:Math.sin(a)*d,z:Math.cos(a)*d,y:cfg.height+cfg.wave*Math.sin(2*a),tx:Math.cos(a),tz:-Math.sin(a)});
     }
     const runs=new WeakMap();
@@ -458,33 +464,42 @@
     function push(b,dt,weather){
       if(b.boss||b.falling||b.removed){runs.delete(b);return;}
       let run=runs.get(b);
-      if(!run){run={combo:0,left:0,next:-1,last:-1,bonus:0,px:b.pos.x,pz:b.pos.z};runs.set(b,run);}
-      const mx=b.pos.x-run.px,mz=b.pos.z-run.pz;
-      run.px=b.pos.x;run.pz=b.pos.z;
-      for(const r of rings){
-        if(r.i===run.last)continue;
-        const rx=b.pos.x-r.x,rz=b.pos.z-r.z,along=rx*r.tx+rz*r.tz;
-        if(Math.abs(along)>7)continue;
-        const off=Math.hypot(rx-along*r.tx,rz-along*r.tz,b.pos.y+6-r.y);
-        if(off>cfg.radius||mx*r.tx+mz*r.tz<=0)continue;
-        run.combo=(r.i===run.next&&run.left>0)?run.combo+1:1;
-        run.last=r.i;run.next=(r.i+1)%rings.length;run.left=cfg.window;
-        context?.ride?.(b,'lane',run.combo,run.combo%rings.length===0);
-        break;
-      }
+      if(!run){run={combo:0,left:0,next:-1,last:-1,bonus:0,px:b.pos.x,py:b.pos.y,pz:b.pos.z};runs.set(b,run);}
+      const ox=b.pos.x-run.px,oz=b.pos.z-run.pz; // the craft's own motion this frame
       let target=0;
       if(run.left>0){
         run.left-=dt;
         if(run.left<=0){run.combo=0;run.last=-1;}
         else{
-          // On course means between the last ring and the next one, not far off the line.
-          const n=rings[run.next],dx=n.x-b.pos.x,dz=n.z-b.pos.z,d=Math.hypot(dx,dz);
-          if(d<cfg.reach){target=level(run.combo);run.dx=dx/(d||1);run.dz=dz/(d||1);}
+          // On course: within a corridor around the leg from the last ring to
+          // the next one, in all three axes. Leaving it sideways or by altitude
+          // lets the tailwind fade and the combo window run out.
+          const n=rings[run.next],l=rings[run.last],dx=n.x-b.pos.x,dz=n.z-b.pos.z,d=Math.hypot(dx,dz);
+          const ex=n.x-l.x,ey=n.y-l.y,ez=n.z-l.z,qx=b.pos.x-l.x,qy=b.pos.y+6-l.y,qz=b.pos.z-l.z;
+          const u=Math.max(0,Math.min(1,(qx*ex+qy*ey+qz*ez)/(ex*ex+ey*ey+ez*ez)));
+          const stray=Math.hypot(qx-ex*u,qy-ey*u,qz-ez*u);
+          if(stray<cfg.corridor&&d>1){target=level(run.combo);run.dx=dx/d;run.dz=dz/d;}
         }
       }
       const rate=target>run.bonus?dt/.35:dt/cfg.release;
       run.bonus+=Math.max(-cfg.speeds[2]*rate,Math.min(cfg.speeds[2]*rate,target-run.bonus));
       if(run.bonus>0&&run.dx!==undefined){b.pos.x+=run.dx*run.bonus*dt;b.pos.z+=run.dz*run.bonus*dt;}
+      // Swept test over the whole frame (own motion plus tailwind), so a fast
+      // craft cannot tunnel through a ring. It only counts when the craft's
+      // own motion points with the flow; the tailwind alone never scores.
+      for(const r of rings){
+        if(r.i===run.last)continue;
+        const before=(run.px-r.x)*r.tx+(run.pz-r.z)*r.tz,after=(b.pos.x-r.x)*r.tx+(b.pos.z-r.z)*r.tz;
+        if(!(before<0&&after>=0)||ox*r.tx+oz*r.tz<=0)continue;
+        const f=before/(before-after);
+        const hx=run.px+(b.pos.x-run.px)*f-r.x,hy=run.py+(b.pos.y-run.py)*f+6-r.y,hz=run.pz+(b.pos.z-run.pz)*f-r.z;
+        if(Math.hypot(hx,hy,hz)>cfg.radius)continue;
+        run.combo=(r.i===run.next&&run.left>0)?run.combo+1:1;
+        run.last=r.i;run.next=(r.i+1)%rings.length;run.left=cfg.window;
+        context?.ride?.(b,'lane',run.combo,run.combo%rings.length===0);
+        break;
+      }
+      run.px=b.pos.x;run.py=b.pos.y;run.pz=b.pos.z;
     }
     const of=b=>b&&runs.get(b);
     return {move:()=>0,push,tick,rings,of,me:context?.me,rush:context?.rush,max:cfg.speeds[2]};
