@@ -643,7 +643,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.2.3h"></script>
+<script src="balloon-i18n.js?v=4.2.3i"></script>
 <script src="fortress-rules.js"></script>
 <script src="assets/hangar.js"></script>
 <script src="assets/landmarks.js"></script>
@@ -2200,7 +2200,7 @@ function updatePlayerInput(dt){
  const jm=Math.min(1,Math.hypot(joy.x,joy.y)),jOn=jm>.18;
  const li=(isKey('Space')||tbs.up?1:0)-(isKey('ShiftLeft')||isKey('ShiftRight')||isKey('KeyC')||tbs.down?1:0);
  if(camYaw===null)camYaw=p.yaw;
- const kbTurn=!jOn&&right!==0;if(kbTurn)camYaw-=right*1.9*dt;const mvR=kbTurn?0:(jOn?joy.x:right);
+ const kbTurn=!jOn&&right!==0;if(kbTurn)camYaw-=right*1.9*dt;if(jOn&&Math.abs(joy.x)>.2)camYaw-=(joy.x-Math.sign(joy.x)*.2)/.8*1.5*dt;const mvR=kbTurn?0:(jOn?joy.x:right);
  const travel={yaw:camYaw-Math.atan2(mvR,jOn?-joy.y:kth),thrust:Math.min(1,Math.hypot(mvR,kth))};
  p.input.lateral=mvR;p.input.moveYaw=travel.yaw;p.input.thrust=jOn?Math.min(1,(jm-.18)/.62):travel.thrust;
  p.input.turn=clamp(angDiff(p.yaw,camYaw)*3.2,-1,1);p.input.lift=clamp(li,-1,1);
@@ -3237,11 +3237,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.2.3h"></script>
-<script src="_steam/challenges.js?v=4.2.3h"></script>
-<script src="_steam/gamepad.js?v=4.2.3h"></script>
-<script src="_steam/cosmetics.js?v=4.2.3h"></script>
-<script src="_steam/leviathan.js?v=4.2.3h"></script>
+<script src="_steam/challenge-rules.js?v=4.2.3i"></script>
+<script src="_steam/challenges.js?v=4.2.3i"></script>
+<script src="_steam/gamepad.js?v=4.2.3i"></script>
+<script src="_steam/cosmetics.js?v=4.2.3i"></script>
+<script src="_steam/leviathan.js?v=4.2.3i"></script>
 <script id="v42-web-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
