@@ -924,6 +924,7 @@ function applyLanguage(){
  document.title=tr('title')+' — ByuGames';
  document.getElementById('tutSkip').textContent=uiLanguage==='en'?'Quit Practice ✕':'연습 그만하기 ✕';
  for(const el of document.querySelectorAll('[data-l10n]'))el.textContent=tr(el.dataset.l10n);
+ {const f=document.getElementById('focusHint');if(f)f.innerHTML=uiLanguage==='en'?'🖱️ Click the game once<br><small>Keyboard input is not reaching the game yet</small>':'🖱️ 게임 화면을 한 번 클릭해 주세요<br><small>키보드 조작이 게임에 전달되지 않고 있어요</small>';}
  {const a=document.getElementById('lgPriv'),b=document.getElementById('lgTerms');if(a&&b){a.textContent=uiLanguage==='en'?'Privacy Policy':'개인정보 처리방침';b.textContent=uiLanguage==='en'?'Terms of Use':'이용약관';}}
  for(const el of document.querySelectorAll('[data-l10n-title]')){
   el.title=tr(el.dataset.l10nTitle);
