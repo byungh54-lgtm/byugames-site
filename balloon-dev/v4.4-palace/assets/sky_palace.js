@@ -262,8 +262,15 @@ function mini(v){
 // ---- game integration: the palace world is drawn first in its own scene (own light, tone and
 // shadow), then the unchanged battle scene is drawn over the same depth buffer.
 const SUN=V(-.23,.33,.82).normalize(),POS=V(-372,52,-372),SCALE=1.9;
-let world=null,state0=null,failed=false,dot=null;
-const want=()=>!failed&&!IS_TOUCH&&QL>=2&&curMap==='sky'&&!NET.on&&!/[?&]palace=0/.test(location.search);
+let world=null,state0=null,failed=false,dot=null,low=false,why='';
+// A laptop with a touch screen is still a PC: decide by its main pointer, not by touch support.
+const PC=matchMedia('(hover:hover) and (pointer:fine)').matches,OFF=/[?&]palace=0/.test(location.search),FORCE=/[?&]palace=1/.test(location.search);
+const FP={on:0,t:0,f:0,bad:0,fps:0};
+// The first seconds include shader compilation, so they never count against the machine.
+let seen=0;function watch(){const now=performance.now(),dt=Math.min(1,(now-seen)/1000);seen=now;if(state!=='play'||document.hidden){FP.on=FP.t=FP.f=0;return;}FP.on+=dt;if(FP.on<8)return;FP.t+=dt;FP.f++;if(FP.t<4)return;FP.fps=FP.f/FP.t;FP.t=FP.f=0;FP.bad=FP.fps<24?FP.bad+1:0;if(FP.bad>=2&&!FORCE){low=true;try{feed(uiLanguage==='en'?'Switched to light graphics for smoother play':'부드러운 플레이를 위해 가벼운 그래픽으로 바꿨어요');}catch(e){}}}
+let badge=null;function status(on){if(!/\/balloon-dev\//.test(location.pathname))return;if(!badge){badge=document.createElement('div');badge.id='palaceStatus';badge.style.cssText='position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:70;pointer-events:none;padding:3px 10px;border-radius:9px;background:rgba(20,16,50,.72);color:#fff;font:12px sans-serif;white-space:nowrap';document.body.append(badge);}
+  const t=on?'왕궁 그래픽 켜짐'+(FP.fps?' · '+Math.round(FP.fps)+'fps':''):'왕궁 그래픽 꺼짐 · '+why;if(badge.textContent!==t)badge.textContent=t;}
+const want=()=>{why=!PC&&!FORCE?'휴대폰·태블릿은 기본 그래픽':failed?'이 기기에서 실행 실패':low?'속도가 느려 기본 그래픽으로 전환':OFF?'주소에서 끔':NET.on?'온라인 대전은 기본 그래픽':curMap!=='sky'?'하늘섬 왕국이 아님':'';return !why;};
 function prepare(){
   if(world||failed)return world;
   try{const t0=performance.now(),sc=new T.Scene();sc.fog=new T.Fog(C('#e8a0a4'),420,2400);
@@ -272,7 +279,7 @@ function prepare(){
     mats.rock=new T.MeshStandardMaterial({vertexColors:true,roughness:1});const minis=new T.Group();sc.add(minis);const kinds=[0,1,2,3].map(mini);
     const dome=skyDome(SUN),sea=cloudSea(renderer,SUN,-46),pf=puffs(SUN,-40);sc.add(dome,sea,pf);sc.updateMatrixWorld(true);
     world={sc,L,H,pal,minis,kinds,dome,sea,pf,n:0,t:0,ms:performance.now()-t0};
-  }catch(e){failed=true;console.warn('Palace graphics unavailable',e);}
+  }catch(e){failed=true;window.__palaceError=String(e&&e.message||e);console.warn('Palace graphics unavailable',e);}
   return world;
 }
 function placeMinis(){
@@ -295,7 +302,8 @@ function hideWorld(){for(const o of WORLD.children)if(o!==SCENERY.sparks&&o.name
 const E=[[118,-90,6],[62,0,14],[36,14,70],[26,70,92],[24,92,128]]; // cylinder steps (radius, low, high) in palace units
 function collide(b){const dx=b.pos.x-POS.x,dz=b.pos.z-POS.z,d=Math.hypot(dx,dz),y=(b.pos.y-POS.y)/SCALE;if(d>118*SCALE+20)return;for(const [r,l,h] of E){const m=r*SCALE+7;if(d<m&&y>l&&y<h){const nx=dx/(d||1),nz=dz/(d||1);b.pos.x=POS.x+nx*m;b.pos.z=POS.z+nz*m;const v=b.vel.x*nx+b.vel.z*nz;if(v<0){b.vel.x-=nx*v*1.3;b.vel.z-=nz*v*1.3;}return;}}}
 function render(R0,cam,dt){
-  if(state==='menu'||!want()||!prepare()){if(state0)setOn(false);return false;}
+  watch();const ok=state!=='menu'&&want()&&prepare();if(!ok&&!why&&failed)why='이 기기에서 실행 실패';if(state!=='menu')status(!!ok);else{status(false);if(badge)badge.textContent='왕궁 테스트판 · '+(PC||FORCE?'하늘섬 왕국에서 전투를 시작하세요':'PC에서 열어 주세요');}
+  if(!ok){if(state0)setOn(false);return false;}
   setOn(true);hideWorld();zoneMesh.material.opacity*=.45;const w=world;w.t+=dt;w.sea.material.uniforms.t.value=w.dome.material.uniforms.t.value=w.t;w.dome.position.copy(cam.position);
   if(w.n++%12===0)w.pf.userData.sort(cam.position);
   const k=Math.min(1,(WX.storm||0)*.62+(WX.fog||0)*.85);MIST.k.value=k*.72;MIST.c.value.set(.62-.24*(WX.storm||0),.56-.2*(WX.storm||0),.66-.16*(WX.storm||0));w.sc.fog.near=420-300*k;w.sc.fog.far=2400-1750*k;w.L.intensity=3-1.7*k;
@@ -307,8 +315,8 @@ function render(R0,cam,dt){
 function reset(){setOn(false);}
 // Keep the opening line of sight to the palace clear (offline desktop only; online layouts never change).
 function online(){try{return NET.on;}catch(_){return false;}} // the first world is built before NET exists
-function blocks(id,x,z,r){if(id!=='sky'||IS_TOUCH||QL<2||online()||failed||/[?&]palace=0/.test(location.search))return false;const q=Math.SQRT1_2,along=190-(x+z)*q,off=Math.abs(x-z)*q;return along>-20&&off-r<16+along*.17;}
+function blocks(id,x,z,r){if(id!=='sky'||!(PC||FORCE)||online()||failed||low||OFF)return false;const q=Math.SQRT1_2,along=190-(x+z)*q,off=Math.abs(x-z)*q;return along>-20&&off-r<16+along*.17;}
 // Build during the hangar so the first battle does not hitch.
-setTimeout(function warm(){if(IS_TOUCH||QL<2||world||failed)return;if(state!=='menu'||!modelsReady()||MODEL_DONE<MODEL_TOTAL||NET.on)return setTimeout(warm,1500);prepare();},4000);
+setTimeout(function warm(){if(!(PC||FORCE)||OFF||world||failed)return;if(state!=='menu'||!modelsReady()||MODEL_DONE<MODEL_TOTAL||NET.on)return setTimeout(warm,1500);prepare();},4000);
 return {render,reset,prepare,blocks,info:()=>({on:!!state0,failed,ms:world&&Math.round(world.ms),tris:world&&world.pal.userData.tris})};
 })();
