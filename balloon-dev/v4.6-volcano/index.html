@@ -718,15 +718,15 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.6v2"></script>
+<script src="balloon-i18n.js?v=4.6v5"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=4.6v2"></script>
-<script src="assets/landmarks.js?v=4.6v2"></script>
-<script src="assets/cozy_islands.js?v=4.6v2"></script>
-<script src="assets/map_effects.js?v=4.6v2"></script>
-<script src="assets/sky_palace.js?v=4.6v2"></script>
-<script src="assets/clock_city.js?v=4.6v2"></script>
-<script src="assets/volcano_forge.js?v=4.6v2"></script>
+<script src="assets/hangar.js?v=4.6v5"></script>
+<script src="assets/landmarks.js?v=4.6v5"></script>
+<script src="assets/cozy_islands.js?v=4.6v5"></script>
+<script src="assets/map_effects.js?v=4.6v5"></script>
+<script src="assets/sky_palace.js?v=4.6v5"></script>
+<script src="assets/clock_city.js?v=4.6v5"></script>
+<script src="assets/volcano_forge.js?v=4.6v5"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -1710,7 +1710,14 @@ function toggleAud(k){const o=audOpt();o[k]=o[k]?0:1;saveGame();initAudio();if(s
 // ---------- fx ----------
 const fx=[];
 function addFx(o){fx.push(o);scene.add(o.mesh);}
-function puff(pos,color,size,life,vel,grow,opacity){if(QL<2&&Math.random()<(QL===0?.55:.3))return;const m=new THREE.Mesh(SPH,new THREE.MeshBasicMaterial({color,transparent:true,opacity:opacity==null?.85:opacity,depthWrite:false}));m.position.copy(pos);m.scale.setScalar(size);addFx({mesh:m,t:0,life,vel:vel?vel.clone():new V3(),size,grow:grow==null?1.8:grow,opacity:opacity==null?.85:opacity});}
+// Soft puffs: painted smoke for white/grey colours, a warm glow for everything else.
+const PUFF_TEX=[];
+function puffTex(kind){if(PUFF_TEX[kind])return PUFF_TEX[kind];const N=128,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+ if(kind===3){const g=x.createRadialGradient(64,64,0,64,64,62);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.40,'rgba(255,255,255,1)');g.addColorStop(.60,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,N,N);}
+ else{let q=kind*97+13;const R=()=>{q=(q*16807)%2147483647;return q/2147483647;};
+  for(let i=0;i<30;i++){const a=R()*6.283,d=Math.sqrt(R())*32,r=11+R()*13,X=64+Math.cos(a)*d,Y=64+Math.sin(a)*d,L=Math.round(205+50*Math.min(1,Math.max(0,.55-(Y-64)/64))),g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,'rgba('+L+','+L+','+Math.min(255,L+6)+',.62)');g.addColorStop(.6,'rgba('+L+','+L+','+Math.min(255,L+6)+',.34)');g.addColorStop(1,'rgba('+L+','+L+','+L+',0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill();}}
+ const t=new THREE.CanvasTexture(c);t.encoding=renderer.outputEncoding;FlightResources.keep(t);return PUFF_TEX[kind]=t;}
+function puff(pos,color,size,life,vel,grow,opacity){if(QL<2&&Math.random()<(QL===0?.55:.3))return;const r=color>>16&255,g=color>>8&255,b=color&255,smoke=Math.max(r,g,b)-Math.min(r,g,b)<48,o=(opacity==null?.85:opacity)*(smoke?.95:1),z=size*(smoke?3:2.7);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex(smoke?Math.random()*3|0:3),color,transparent:true,opacity:o,depthWrite:false,rotation:smoke?rand(-.7,.7):0}));m.position.copy(pos);m.scale.setScalar(z);addFx({mesh:m,t:0,life,vel:vel?vel.clone():new V3(),size:z,grow:grow==null?1.8:grow,opacity:o});}
 function explosion(pos,r){
  puff(pos,0xfff0a0,r*.35,.3,null,2.8,1);puff(pos,0xff8a2a,r*.3,.5,null,3,.9);
  for(let i=0;i<6;i++)puff(tmpA.copy(pos).add(new V3(rand(-1,1),rand(-.5,1),rand(-1,1)).multiplyScalar(r*.4)),0x8c8aa0,r*.22,1.3,new V3(rand(-2,2),rand(1,4),rand(-2,2)),2.4,.6);
@@ -3439,11 +3446,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.6v2"></script>
-<script src="_steam/challenges.js?v=4.6v2"></script>
-<script src="_steam/gamepad.js?v=4.6v2"></script>
-<script src="_steam/cosmetics.js?v=4.6v2"></script>
-<script src="_steam/leviathan.js?v=4.6v2"></script>
+<script src="_steam/challenge-rules.js?v=4.6v5"></script>
+<script src="_steam/challenges.js?v=4.6v5"></script>
+<script src="_steam/gamepad.js?v=4.6v5"></script>
+<script src="_steam/cosmetics.js?v=4.6v5"></script>
+<script src="_steam/leviathan.js?v=4.6v5"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
