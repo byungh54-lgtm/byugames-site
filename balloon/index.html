@@ -717,13 +717,14 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.4.0"></script>
+<script src="balloon-i18n.js?v=4.5.0"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=4.4.0"></script>
-<script src="assets/landmarks.js?v=4.4.0"></script>
-<script src="assets/cozy_islands.js?v=4.4.0"></script>
-<script src="assets/map_effects.js?v=4.4.0"></script>
-<script src="assets/sky_palace.js?v=4.4.0"></script>
+<script src="assets/hangar.js?v=4.5.0"></script>
+<script src="assets/landmarks.js?v=4.5.0"></script>
+<script src="assets/cozy_islands.js?v=4.5.0"></script>
+<script src="assets/map_effects.js?v=4.5.0"></script>
+<script src="assets/sky_palace.js?v=4.5.0"></script>
+<script src="assets/clock_city.js?v=4.5.0"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -1451,7 +1452,7 @@ function makePillar(x,z,r,top,M,kind){
 }
 function buildWorld(id){
  if(curMap===id)return;
- window.MapEffects?.stop();window.SkyPalace?.reset();
+ window.MapEffects?.stop();window.SkyPalace?.reset();window.ClockCity?.reset();
  if(scene.background?.isTexture)scene.background.dispose();
  SCENERY.sunSprite=null;
  curMap=id;const M=MAPS[id]||MAPS.sky;seed={sky:12345,storm:777,sunset:4242,ice:9090,volcano:6161,night:3131,bloom:5252,gear:8080}[id]||4242;const CZV=(id==='ice'||id==='storm'||id==='gear'||id==='sunset'||id==='volcano')&&!!window.CozyIslands&&CozyIslands.maps.includes(id)&&!CozyIslands.off&&!(()=>{try{return NET.on;}catch(_){return false;}})();const ISL=id==='sky'||id==='night'||id==='bloom'||CZV,BL=id==='bloom',PK={storm:'sea',sunset:'canyon',ice:'ice',volcano:'lava',gear:'gear'}[id];LEAF_OVR=BL?[0xffa8cf,0xffc2dd,0xff8fbf,0xffd6e8,0xf7a0d0]:null;
@@ -1495,7 +1496,7 @@ function buildWorld(id){
  const spawns=[0,1,2,3].map(i=>{const a=i*Math.PI/2+Math.PI/4;return new V3(Math.cos(a)*120,0,Math.sin(a)*120);});
  let placed=0,tries=0;const pos=[];const want=ISL?10:id==='storm'?13:12;
  while(placed<want&&tries<500){tries++;const a=srand()*6.28,d=srand()*270;const x=Math.cos(a)*d,z=Math.sin(a)*d;const r=ISL?13+srand()*13:id==='storm'||id==='ice'?7+srand()*8:11+srand()*12;
-  if(window.SkyPalace?.blocks(id,x,z,r))continue;
+  if(window.SkyPalace?.blocks(id,x,z,r)||window.ClockCity?.blocks(id,x,z,r))continue;
   if(spawns.some(p=>Math.hypot(p.x-x,p.z-z)<r+30))continue;if(pos.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]+r+22))continue;pos.push([x,z,r]);
   if(ISL)makeIsland(x,25+srand()*115,z,r,true,srand()<(id==='night'?.75:.4)?'house':null);
   else makePillar(x,z,r,id==='storm'?30+srand()*90:40+srand()*110,M,PK);placed++;}
@@ -1812,7 +1813,7 @@ function updateBalloon(b,dt){
  b.skillT=Math.max(0,b.skillT-dt);if(b.powT>0){b.powT-=dt;if(Math.random()<.3)puff(b.envCenter(new V3()).add(new V3(rand(-5,5),rand(-4,4),rand(-5,5))),0xff5a5a,.8,.5,new V3(0,4,0),2,.85);}if(b.itemRoll>0)b.itemRoll=Math.max(0,b.itemRoll-dt);b.pskT=Math.max(0,(b.pskT||0)-dt);b.pAct=Math.max(0,(b.pAct||0)-dt);
  if(b.burnT>0&&b.alive){b.burnT-=dt;b.burnAcc=(b.burnAcc||0)+dt;if(Math.random()<.4)puff(b.envCenter(new V3()).add(new V3(rand(-4,4),rand(-3,3),rand(-4,4))),0xff7a2a,1,.5,new V3(0,4,0),2,.85);if(b.burnAcc>=.5){b.burnAcc=0;applyDamage(b,1.6,'env',b.burnSrc&&b.burnSrc.alive!==undefined?b.burnSrc:null,b.envCenter(new V3()),'불타서 추락','🔥');}}
  {const rf=(b.typeKey==='guard'?2:1)*dt;for(const k in b.partT)b.partT[k]=Math.max(0,b.partT[k]-rf);}b.slowT=Math.max(0,b.slowT-dt);
- b.ult=Math.min(100,b.ult+dt*1.3);if(b===player&&b.ult>=100&&b.alive){b.uAura=(b.uAura||0)-dt;if(b.uAura<=0){b.uAura=1.1;ringFx(b.pos.clone().add(new V3(0,1,0)),0xffb03a,4,16,1,true);}}if(b.ult>=100&&!b.ultReady){b.ultReady=true;if(b===player){sfx('ready');feed(uiLanguage==='en'?`💥 Ultimate ready! Press R for ${b.T.ultIcon} ${ultLabel(b)}`:`💥 필살기 준비! R을 눌러 ${b.T.ultIcon} ${ultLabel(b)}`);sfx('shield',null,.6);}}
+ b.ult=Math.min(100,b.ult+dt*1.3);if(b===player&&b.ult>=100&&b.alive){b.uAura=(b.uAura||0)-dt;if(b.uAura<=0){b.uAura=1.1;ringFx(b.pos.clone().add(new V3(0,1,0)),0xffb03a,4,16,1,true);}}if(b.ult>=100&&!b.ultReady){b.ultReady=true;if(b===player){sfx('ready');feed(uiLanguage==='en'?`💥 Ultimate ready! ${IS_TOUCH?'Tap 💥 for':'Press R for'} ${b.T.ultIcon} ${ultLabel(b)}`:`💥 필살기 준비! ${IS_TOUCH?'💥 버튼을 눌러':'R을 눌러'} ${b.T.ultIcon} ${ultLabel(b)}`);sfx('shield',null,.6);}}
  pilotAction(b,dt);
  if(b.partT.burner>0&&Math.random()<dt*6)puff(tmpA.set(b.pos.x+rand(-1,1),b.pos.y+2.5*b.size,b.pos.z+rand(-1,1)),0x333344,.6,.8,new V3(0,3,0),2,.7);
  if(b.burst&&b.burst.length){for(let i=b.burst.length-1;i>=0;i--){const q=b.burst[i];q.t-=dt;if(q.t<=0){b.burst.splice(i,1);fire(b,q.w,q.target&&q.target.alive?q.target:null,false,true);}}}b.boostT-=dt;b.shieldT-=dt;b.hitT-=dt;
@@ -3397,8 +3398,8 @@ $('sNext').onclick=()=>{try{sfx('click');}catch(e){}if(sI<STORY.length-1)storySh
 
 // ---------- loop ----------
 let last=performance.now();
-const FPSM={t:0,f:0};
-function applyQuality(){if(QL<=1)renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,QL===1?1.5:1));if(QL===0){sun.castShadow=false;}renderer.setSize(innerWidth,innerHeight);}
+const FPSM={t:0,f:0,low:0,high:0,up:0},QMAX=QL;
+function applyQuality(){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,[1,1.5,2][QL]));if(QL===0){sun.castShadow=false;}renderer.setSize(innerWidth,innerHeight);}
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
  if((state==='play'||state==='over')&&!paused){
@@ -3416,8 +3417,10 @@ function loop(now){
   updateZone(sdt);updateWeather(sdt);updateMines(sdt);updateCrates(sdt);tutUpdate(sdt);if(SIM.on)updateFx(sdt);}
  }else if(preview){try{hgTick(dt);}catch(e){}animatePilot(preview,dt);typeFx(preview,dt);if(preview.pilot&&time-(preview.lastEmo||-9)>5)emote(preview,['😊','✨','😆','💕'][Math.floor(time/5)%4],1.6);preview.mesh.rotation.z=Math.sin(time*1.2)*.04;preview.flame.scale.set(1,.7+Math.random()*.5,1);preview.mesh.position.y=PREVIEW_POS.y+Math.sin(time*.8)*1.2;}
  updateFx(dt);updateFxExtra(dt);updateChutes(dt);updateWind(dt);updateCamera(dt);updateScenery(dt);followSun(state==='menu'&&preview?preview.pos:camLook);
- if(!window.SkyPalace?.render(renderer,camera,dt))renderer.render(scene,camera);
- if(state==='play'&&!SIM.on){FPSM.t+=dt;FPSM.f++;if(FPSM.t>=3){const fps=FPSM.f/FPSM.t;FPSM.t=0;FPSM.f=0;if(fps<40&&QL>0){QL--;applyQuality();}}}
+ if(!(window.SkyPalace?.render(renderer,camera,dt)||window.ClockCity?.render(renderer,camera,dt)))renderer.render(scene,camera);
+ // Loading hitches at the start of a battle never lower the picture for good; a smooth device gets it back once.
+ if(state==='play'&&!SIM.on&&matchTime>6){FPSM.t+=dt;FPSM.f++;if(FPSM.t>=3){const fps=FPSM.f/FPSM.t;FPSM.t=0;FPSM.f=0;FPSM.low=fps<40?FPSM.low+1:0;FPSM.high=fps>=54?FPSM.high+1:0;
+  if(FPSM.low>=2&&QL>0){QL--;FPSM.low=FPSM.high=0;applyQuality();}else if(FPSM.high>=4&&QL<QMAX&&FPSM.up<1){QL++;FPSM.up++;FPSM.high=0;applyQuality();}}}
  if(state!=='menu')updateHUD(dt);
 }
 try{const h=(location.hash||'').slice(1);if(MAPS[h])settings.map=h;}catch(e){}
@@ -3434,11 +3437,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.4.0"></script>
-<script src="_steam/challenges.js?v=4.4.0"></script>
-<script src="_steam/gamepad.js?v=4.4.0"></script>
-<script src="_steam/cosmetics.js?v=4.4.0"></script>
-<script src="_steam/leviathan.js?v=4.4.0"></script>
+<script src="_steam/challenge-rules.js?v=4.5.0"></script>
+<script src="_steam/challenges.js?v=4.5.0"></script>
+<script src="_steam/gamepad.js?v=4.5.0"></script>
+<script src="_steam/cosmetics.js?v=4.5.0"></script>
+<script src="_steam/leviathan.js?v=4.5.0"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>

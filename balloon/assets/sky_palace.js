@@ -281,8 +281,8 @@ let world=null,state0=null,failed=false,dot=null,low=false,why='';
 const OFF=/[?&]palace=0/.test(location.search);
 const FP={on:0,t:0,f:0,bad:0,fps:0};
 // The first seconds include shader compilation, so they never count against the machine.
-let seen=0;function watch(){const now=performance.now(),dt=Math.min(1,(now-seen)/1000);seen=now;if(state!=='play'||document.hidden){FP.on=FP.t=FP.f=0;return;}FP.on+=dt;if(FP.on<8)return;FP.t+=dt;FP.f++;if(FP.t<4)return;FP.fps=FP.f/FP.t;FP.t=FP.f=0;FP.bad=FP.fps<(LT?26:24)?FP.bad+1:0;if(FP.bad>=2&&!FORCE){low=true;try{feed(uiLanguage==='en'?'Switched to light graphics for smoother play':'부드러운 플레이를 위해 가벼운 그래픽으로 바꿨어요');}catch(e){}}}
-let badge=null;function status(on){if(!/\/balloon-dev\//.test(location.pathname))return;if(!badge){badge=document.createElement('div');badge.id='palaceStatus';badge.style.cssText='position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:70;pointer-events:none;padding:3px 10px;border-radius:9px;background:rgba(20,16,50,.72);color:#fff;font:12px sans-serif;white-space:nowrap';document.body.append(badge);}
+const mine='sky';let seen=0;function watch(){if(curMap!==mine)return void(FP.on=FP.t=FP.f=0);const now=performance.now(),dt=Math.min(1,(now-seen)/1000);seen=now;if(state!=='play'||document.hidden){FP.on=FP.t=FP.f=0;return;}FP.on+=dt;if(FP.on<8)return;FP.t+=dt;FP.f++;if(FP.t<4)return;FP.fps=FP.f/FP.t;FP.t=FP.f=0;FP.bad=FP.fps<(LT?26:24)?FP.bad+1:0;if(FP.bad>=2&&!FORCE){low=true;try{feed(uiLanguage==='en'?'Switched to light graphics for smoother play':'부드러운 플레이를 위해 가벼운 그래픽으로 바꿨어요');}catch(e){}}}
+let badge=null;function status(on){if(!/\/balloon-dev\//.test(location.pathname))return;if(curMap!==mine){if(badge)badge.style.display='none';return;}if(badge)badge.style.display='';if(!badge){badge=document.createElement('div');badge.id='palaceStatus';badge.style.cssText='position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:70;pointer-events:none;padding:3px 10px;border-radius:9px;background:rgba(20,16,50,.72);color:#fff;font:12px sans-serif;white-space:nowrap';document.body.append(badge);}
   const t=on?'왕궁 그래픽 켜짐'+(LT?' (휴대폰용)':'')+(FP.fps?' · '+Math.round(FP.fps)+'fps':''):'왕궁 그래픽 꺼짐 · '+why;if(badge.textContent!==t)badge.textContent=t;}
 const want=()=>{why=failed?'이 기기에서 실행 실패':low?'속도가 느려 기본 그래픽으로 전환':OFF?'주소에서 끔':curMap!=='sky'?'하늘섬 왕국이 아님':'';return !why;};
 function prepare(){
@@ -316,7 +316,7 @@ function hideWorld(){for(const o of WORLD.children)if(o!==SCENERY.sparks&&o.name
 const E=[[118,-90,6],[62,0,14],[36,14,70],[26,70,92],[24,92,128]]; // cylinder steps (radius, low, high) in palace units
 function collide(b){const dx=b.pos.x-POS.x,dz=b.pos.z-POS.z,d=Math.hypot(dx,dz),y=(b.pos.y-POS.y)/SCALE;if(d>118*SCALE+20)return;for(const [r,l,h] of E){const m=r*SCALE+7;if(d<m&&y>l&&y<h){const nx=dx/(d||1),nz=dz/(d||1);b.pos.x=POS.x+nx*m;b.pos.z=POS.z+nz*m;const v=b.vel.x*nx+b.vel.z*nz;if(v<0){b.vel.x-=nx*v*1.3;b.vel.z-=nz*v*1.3;}return;}}}
 function render(R0,cam,dt){
-  watch();const ok=state!=='menu'&&want()&&prepare();if(!ok&&!why&&failed)why='이 기기에서 실행 실패';if(state!=='menu')status(!!ok);else{status(false);if(badge)badge.textContent='왕궁 테스트판 · '+'하늘섬 왕국에서 전투를 시작하세요';}
+  watch();const ok=state!=='menu'&&want()&&prepare();if(!ok&&!why&&failed)why='이 기기에서 실행 실패';if(state!=='menu')status(!!ok);else{if(badge)badge.textContent='왕궁 테스트판 · '+'하늘섬 왕국에서 전투를 시작하세요';}
   if(!ok){if(state0)setOn(false);return false;}
   setOn(true);
   // The regular map look can finish loading after the palace is already up: keep it for later, never on top.
