@@ -318,7 +318,10 @@ function collide(b){const dx=b.pos.x-POS.x,dz=b.pos.z-POS.z,d=Math.hypot(dx,dz),
 function render(R0,cam,dt){
   watch();const ok=state!=='menu'&&want()&&prepare();if(!ok&&!why&&failed)why='이 기기에서 실행 실패';if(state!=='menu')status(!!ok);else{status(false);if(badge)badge.textContent='왕궁 테스트판 · '+'하늘섬 왕국에서 전투를 시작하세요';}
   if(!ok){if(state0)setOn(false);return false;}
-  setOn(true);hideWorld();pick.forEach((f,i)=>bank(i,f()));zoneMesh.material.opacity*=.45;const w=world;w.t+=dt;w.sea.material.uniforms.t.value=w.dome.material.uniforms.t.value=w.t;w.dome.position.copy(cam.position);
+  setOn(true);
+  // The regular map look can finish loading after the palace is already up: keep it for later, never on top.
+  if(scene.background){state0.bg=scene.background;state0.fog.copy(FOG_CLEAR);scene.background=null;FOG_CLEAR.set(0xf0b0b4);scene.fog.color.copy(FOG_CLEAR);}
+  hideWorld();pick.forEach((f,i)=>bank(i,f()));zoneMesh.material.opacity*=.45;const w=world;w.t+=dt;w.sea.material.uniforms.t.value=w.dome.material.uniforms.t.value=w.t;w.dome.position.copy(cam.position);
   if(w.n++%12===0)w.pf.userData.sort(cam.position);
   const k=Math.min(1,(WX.storm||0)*.62+(WX.fog||0)*.85);MIST.k.value=k*.72;MIST.c.value.set(.62-.24*(WX.storm||0),.56-.2*(WX.storm||0),.66-.16*(WX.storm||0));w.sc.fog.near=420-300*k;w.sc.fog.far=2400-1750*k;w.L.intensity=3-1.7*k;
   if(state==='play')for(const b of balloons)if(!b.removed&&!b.netRemote)collide(b);
