@@ -331,7 +331,7 @@ window.CozyIslands = (() => {
   // 보스전 폭풍 구름 고리: 각진 덩어리 → 둥근 먹구름 뭉치
   let BXM = null;
   setInterval(() => {
-    if (off || typeof BX === 'undefined' || !BX.g || window.SkyPalace?.info().on || window.ClockCity?.info().on || window.VolcanoForge?.info().on || window.FrozenWave?.info().on || window.StormHarbor?.info().on || window.BloomGarden?.info().on || BX.g.userData.cozy || !LOOK[curMap] || WORLD.userData.landmarkFor !== 'cozy') return;
+    if (off || typeof BX === 'undefined' || !BX.g || window.SkyPalace?.info().on || window.ClockCity?.info().on || window.VolcanoForge?.info().on || window.FrozenWave?.info().on || window.StormHarbor?.info().on || window.BloomGarden?.info().on || window.MoonSchool?.info().on || BX.g.userData.cozy || !LOOK[curMap] || WORLD.userData.landmarkFor !== 'cozy') return;
     if (!CG) { CG = new THREE.SphereGeometry(1, 20, 14); CM = new THREE.MeshLambertMaterial({ color: 0xfffaf6, emissive: 0x4a4658 }); }
     if (!BXM) BXM = new THREE.MeshLambertMaterial({ color: 0xaaa4c8, emissive: 0x3a3652, transparent: true, opacity: .9 });
     FlightResources.keep(CG); FlightResources.keep(CM); FlightResources.keep(BXM);
