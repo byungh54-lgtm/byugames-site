@@ -1,0 +1,23 @@
+{
+  "$schema": "https://bridge.playgama.com/v2/stable/schema.json",
+  "disableLoadingLogo": true,
+  "sendAnalyticsEvents": false,
+  "advertisement": {
+    "useBuiltInErrorPopup": false,
+    "minimumDelayBetweenInterstitial": 60,
+    "interstitial": {
+      "placements": [
+        {
+          "id": "return_to_hangar"
+        }
+      ]
+    },
+    "rewarded": {
+      "placements": [
+        {
+          "id": "double_match_coins"
+        }
+      ]
+    }
+  }
+}
