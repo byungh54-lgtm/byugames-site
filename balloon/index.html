@@ -718,17 +718,18 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=4.8.0"></script>
+<script src="balloon-i18n.js?v=4.9.0"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=4.8.0"></script>
-<script src="assets/landmarks.js?v=4.8.0"></script>
-<script src="assets/cozy_islands.js?v=4.8.0"></script>
-<script src="assets/map_effects.js?v=4.8.0"></script>
-<script src="assets/sky_palace.js?v=4.8.0"></script>
-<script src="assets/clock_city.js?v=4.8.0"></script>
-<script src="assets/volcano_forge.js?v=4.8.0"></script>
-<script src="assets/frozen_wave.js?v=4.8.0"></script>
-<script src="assets/storm_harbor.js?v=4.8.0"></script>
+<script src="assets/hangar.js?v=4.9.0"></script>
+<script src="assets/landmarks.js?v=4.9.0"></script>
+<script src="assets/cozy_islands.js?v=4.9.0"></script>
+<script src="assets/map_effects.js?v=4.9.0"></script>
+<script src="assets/sky_palace.js?v=4.9.0"></script>
+<script src="assets/clock_city.js?v=4.9.0"></script>
+<script src="assets/volcano_forge.js?v=4.9.0"></script>
+<script src="assets/frozen_wave.js?v=4.9.0"></script>
+<script src="assets/storm_harbor.js?v=4.9.0"></script>
+<script src="assets/bloom_garden.js?v=4.9.0"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -1456,7 +1457,7 @@ function makePillar(x,z,r,top,M,kind){
 }
 function buildWorld(id){
  if(curMap===id)return;
- window.MapEffects?.stop();window.SkyPalace?.reset();window.ClockCity?.reset();window.VolcanoForge?.reset();window.FrozenWave?.reset();window.StormHarbor?.reset();
+ window.MapEffects?.stop();window.SkyPalace?.reset();window.ClockCity?.reset();window.VolcanoForge?.reset();window.FrozenWave?.reset();window.StormHarbor?.reset();window.BloomGarden?.reset();
  if(scene.background?.isTexture)scene.background.dispose();
  SCENERY.sunSprite=null;
  curMap=id;const M=MAPS[id]||MAPS.sky;seed={sky:12345,storm:777,sunset:4242,ice:9090,volcano:6161,night:3131,bloom:5252,gear:8080}[id]||4242;const CZV=(id==='ice'||id==='storm'||id==='gear'||id==='sunset'||id==='volcano')&&!!window.CozyIslands&&CozyIslands.maps.includes(id)&&!CozyIslands.off&&!(()=>{try{return NET.on;}catch(_){return false;}})();const ISL=id==='sky'||id==='night'||id==='bloom'||CZV,BL=id==='bloom',PK={storm:'sea',sunset:'canyon',ice:'ice',volcano:'lava',gear:'gear'}[id];LEAF_OVR=BL?[0xffa8cf,0xffc2dd,0xff8fbf,0xffd6e8,0xf7a0d0]:null;
@@ -1500,7 +1501,7 @@ function buildWorld(id){
  const spawns=[0,1,2,3].map(i=>{const a=i*Math.PI/2+Math.PI/4;return new V3(Math.cos(a)*120,0,Math.sin(a)*120);});
  let placed=0,tries=0;const pos=[];const want=ISL?10:id==='storm'?13:12;
  while(placed<want&&tries<500){tries++;const a=srand()*6.28,d=srand()*270;const x=Math.cos(a)*d,z=Math.sin(a)*d;const r=ISL?13+srand()*13:id==='storm'||id==='ice'?7+srand()*8:11+srand()*12;
-  if(window.SkyPalace?.blocks(id,x,z,r)||window.ClockCity?.blocks(id,x,z,r)||window.VolcanoForge?.blocks(id,x,z,r)||window.FrozenWave?.blocks(id,x,z,r)||window.StormHarbor?.blocks(id,x,z,r))continue;
+  if(window.SkyPalace?.blocks(id,x,z,r)||window.ClockCity?.blocks(id,x,z,r)||window.VolcanoForge?.blocks(id,x,z,r)||window.FrozenWave?.blocks(id,x,z,r)||window.StormHarbor?.blocks(id,x,z,r)||window.BloomGarden?.blocks(id,x,z,r))continue;
   if(spawns.some(p=>Math.hypot(p.x-x,p.z-z)<r+30))continue;if(pos.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]+r+22))continue;pos.push([x,z,r]);
   if(ISL)makeIsland(x,25+srand()*115,z,r,true,srand()<(id==='night'?.75:.4)?'house':null);
   else makePillar(x,z,r,id==='storm'?30+srand()*90:40+srand()*110,M,PK);placed++;}
@@ -3428,7 +3429,7 @@ function loop(now){
   updateZone(sdt);updateWeather(sdt);updateMines(sdt);updateCrates(sdt);tutUpdate(sdt);if(SIM.on)updateFx(sdt);}
  }else if(preview){try{hgTick(dt);}catch(e){}animatePilot(preview,dt);typeFx(preview,dt);if(preview.pilot&&time-(preview.lastEmo||-9)>5)emote(preview,['😊','✨','😆','💕'][Math.floor(time/5)%4],1.6);preview.mesh.rotation.z=Math.sin(time*1.2)*.04;preview.flame.scale.set(1,.7+Math.random()*.5,1);preview.mesh.position.y=PREVIEW_POS.y+Math.sin(time*.8)*1.2;}
  updateFx(dt);updateFxExtra(dt);updateChutes(dt);updateWind(dt);updateCamera(dt);updateScenery(dt);followSun(state==='menu'&&preview?preview.pos:camLook);
- if(!(window.SkyPalace?.render(renderer,camera,dt)||window.ClockCity?.render(renderer,camera,dt)||window.VolcanoForge?.render(renderer,camera,dt)||window.FrozenWave?.render(renderer,camera,dt)||window.StormHarbor?.render(renderer,camera,dt)))renderer.render(scene,camera);
+ if(!(window.SkyPalace?.render(renderer,camera,dt)||window.ClockCity?.render(renderer,camera,dt)||window.VolcanoForge?.render(renderer,camera,dt)||window.FrozenWave?.render(renderer,camera,dt)||window.StormHarbor?.render(renderer,camera,dt)||window.BloomGarden?.render(renderer,camera,dt)))renderer.render(scene,camera);
  // Loading hitches at the start of a battle never lower the picture for good; a smooth device gets it back once.
  if(state==='play'&&!SIM.on&&matchTime>6){FPSM.t+=dt;FPSM.f++;if(FPSM.t>=3){const fps=FPSM.f/FPSM.t;FPSM.t=0;FPSM.f=0;FPSM.low=fps<40?FPSM.low+1:0;FPSM.high=fps>=54?FPSM.high+1:0;
   if(FPSM.low>=2&&QL>0){QL--;FPSM.low=FPSM.high=0;applyQuality();}else if(FPSM.high>=4&&QL<QMAX&&FPSM.up<1){QL++;FPSM.up++;FPSM.high=0;applyQuality();}}}
@@ -3448,11 +3449,11 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=4.8.0"></script>
-<script src="_steam/challenges.js?v=4.8.0"></script>
-<script src="_steam/gamepad.js?v=4.8.0"></script>
-<script src="_steam/cosmetics.js?v=4.8.0"></script>
-<script src="_steam/leviathan.js?v=4.8.0"></script>
+<script src="_steam/challenge-rules.js?v=4.9.0"></script>
+<script src="_steam/challenges.js?v=4.9.0"></script>
+<script src="_steam/gamepad.js?v=4.9.0"></script>
+<script src="_steam/cosmetics.js?v=4.9.0"></script>
+<script src="_steam/leviathan.js?v=4.9.0"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
