@@ -485,7 +485,7 @@ function render(R0,cam,dt){
   w.pal.userData.move(w.t,1);if(w.n%(LT?6:3)===0){w.sm.userData.flow(w.t);w.sm.userData.sort(cam.position);}
   if(w.n++%12===0)w.pf.userData.sort(cam.position);
   const k=Math.min(1,(WX.storm||0)*.62+(WX.fog||0)*.85);MIST.k.value=k*.72;MIST.c.value.set(.62-.26*(WX.storm||0),.68-.26*(WX.storm||0),.84-.26*(WX.storm||0));w.sc.fog.near=420-300*k;w.sc.fog.far=2400-1750*k;w.L.intensity=2.05-1.05*k;
-  if(state==='play')for(const b of balloons)if(!b.removed&&!b.netRemote)collide(b);
+  if(state==='play'&&!online())for(const b of balloons)if(!b.removed)collide(b); // online the big island is scenery only: the server and phones on old graphics know nothing of it
   const en=R0.outputEncoding,tm=R0.toneMapping,ex=R0.toneMappingExposure,ac=R0.autoClear;
   R0.outputEncoding=T.sRGBEncoding;R0.toneMapping=T.ACESFilmicToneMapping;R0.toneMappingExposure=1;R0.autoClear=true;R0.render(w.sc,cam);if(w.n>2)w.L.shadow.autoUpdate=false;
   R0.outputEncoding=en;R0.toneMapping=tm;R0.toneMappingExposure=ex;R0.autoClear=false;R0.render(scene,cam);R0.autoClear=ac;return true;
