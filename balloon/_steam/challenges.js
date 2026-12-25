@@ -20,7 +20,7 @@
 
   const menu = document.createElement('button');
   menu.id = 'steamChallenges';
-  menu.textContent = label('🏅 요새 도전', '🏅 Fortress Challenges');
+  menu.innerHTML = '<span>🏅</span>'+label('요새 도전', 'Fortress');
   $('lbSide').append(menu);
   const hud = document.createElement('div');
   hud.id = 'steamChallengeHud';
@@ -84,7 +84,7 @@
   const normalLanguage = applyLanguage;
   applyLanguage = function () {
     normalLanguage.apply(this, arguments);
-    menu.textContent = label('🏅 요새 도전', '🏅 Fortress Challenges');
+    menu.innerHTML = '<span>🏅</span>'+label('요새 도전', 'Fortress');
   };
 
   const normalSave = saveGame;
@@ -100,7 +100,7 @@
       hud.hidden = true;
       if (panel.open) panel.close();
     }
-    menu.textContent = label('🏅 요새 도전', '🏅 Fortress Challenges');
+    menu.innerHTML = '<span>🏅</span>'+label('요새 도전', 'Fortress');
     return normalMenu.apply(this, arguments);
   };
   const normalDamage = applyDamage;
