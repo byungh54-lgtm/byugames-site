@@ -155,6 +155,7 @@ section.block{padding:96px 0 30px}
 .eps b.wip{background:#b44bff22;color:#d6a4ff}
 .eps b.next{background:#ffffff10;color:var(--dim)}
 .show .btns{margin-top:auto}
+@media(min-width:900px){.show.wide{grid-column:1/-1;flex-direction:row}.show.wide .cover{flex:0 0 52%;aspect-ratio:auto;min-height:340px}.show.wide .cover:after{background:linear-gradient(90deg,transparent 70%,#13112f)}.show.wide .body{padding:26px}}
 
 /* devlog */
 .log{list-style:none;border-left:2px solid var(--line);margin-left:8px}
@@ -384,6 +385,20 @@ footer a{color:var(--muted)}
     <p>ByuGames 오리지널 캐릭터와 "만약에?"에서 출발하는 짧은 AI 영상 시리즈예요. 새 에피소드는 유튜브·인스타그램·틱톡에 먼저 올라가요.</p>
   </div>
   <div class="series">
+    <article class="show wide reveal" id="balloon-anime">
+      <div class="cover"><span class="label">NEW ANIMATION</span><img src="img/balloon-anime-cover.jpg" alt="새벽 구름바다 위에 떠 있는 여덟 마을"></div>
+      <div class="body">
+        <div class="en2">BALLOON BATTLE: SKY LEGENDS</div>
+        <h3>열기구 배틀 애니메이션</h3>
+        <p>구름바다 위에 떠 있는 여덟 마을, 그리고 저마다의 열기구를 돌보는 여덟 조종사. 게임 속 캐릭터들이 고향에서 어떤 하루를 보내는지 들려주는 애니메이션이에요.</p>
+        <ul class="eps">
+          <li><a class="ep" href="https://youtu.be/ihrdhn4WYe4" target="_blank" rel="noopener"><img src="img/balloon-anime-ep1.jpg" alt="열기구 배틀 애니 1화 여덟 마을의 아침 썸네일">1화 여덟 마을의 아침<b class="on">▶ 보기</b></a></li>
+          <li><a class="ep" href="https://youtube.com/shorts/tFUcSYrPb3c" target="_blank" rel="noopener"><img src="img/balloon-anime-ep1.jpg" alt="열기구 배틀 애니 1화 세로 버전 썸네일">1화 세로 버전 (쇼츠)<b class="on">▶ 보기</b></a></li>
+          <li><span class="q">?</span>하늘에서 온 초대장<b class="next">다음 이야기</b></li>
+        </ul>
+        <div class="btns"><a class="btn" href="/balloon/">게임 하러 가기</a><a class="btn" href="https://www.youtube.com/@byugamesstudio" target="_blank" rel="noopener">유튜브에서 보기</a></div>
+      </div>
+    </article>
     <article class="show reveal" id="moru">
       <div class="cover"><span class="label">ORIGINAL ANIMATION</span><img src="img/moru-ep01.jpg" alt="포스터에서 나와 어리둥절한 모루"></div>
       <div class="body">
@@ -428,6 +443,7 @@ footer a{color:var(--muted)}
   </div>
   <!-- 새 글은 맨 위에 추가 -->
   <ol class="log reveal">
+    <li><time>2026.12.27</time><h4>열기구 배틀 애니 1화 「여덟 마을의 아침」 공개 <span class="t">애니메이션</span></h4><p>미르, 펭키, 토토, 피코, 코랄, 루루, 볼트, 루비까지 여덟 조종사가 고향 마을에서 자기 열기구와 함께 맞는 아침을 57초에 담았어요. 캐릭터마다 목소리도 있어요. 유튜브에서 가로와 세로 버전으로 볼 수 있어요.</p></li>
     <li><time>2026.12.24</time><h4>WHAT IF 「만약 배고픔이 사라진다면?」 전체 이야기 공개 <span class="t">AI 영상</span></h4><p>1화와 2화에 새 결말을 더해 2분 13초짜리 한 편으로 완성했어요. 배고픔이 사라진 세상에서 배고픔을 되돌리는 약이 나오고, 여행하던 커플이 옛 식당을 다시 찾아가요. 12월 24일 저녁 8시에 유튜브에서 공개해요.</p></li>
     <li><time>2026.12.18</time><h4>나혼자 혼술, 함께 한잔 기능 대거 추가 <span class="t">나혼자 혼술</span></h4><p>링크 하나로 친구를 내 술자리에 바로 부르는 초대 기능이 생겼어요. 혼자 앉아 있으면 동물 AI 손님이 찾아와 말을 걸고 같이 건배해 줘요. 건배하는 순간을 네 컷 사진으로 남길 수 있고, 다녀간 장소와 마셔 본 술·안주를 모으는 혼술 수첩도 생겼어요. 털모자·산타 모자·왕관 같은 모자와 니트 색도 고를 수 있어요. 광장에서는 빈 곳을 눌러 걸어 다니고, 다른 손님들이 돌아다니는 모습을 보면서 손 흔들기·춤·하트·건배로 인사할 수 있어요. itch.io와 GameJolt 영어판에도 반영했어요.</p></li>
     <li><time>2026.12.17</time><h4>나혼자 혼술, 돗자리 광장 오픈 <span class="t">나혼자 혼술</span></h4><p>'함께 한잔' 모드가 돗자리가 깔린 광장으로 바뀌었어요. 한강, 광안리, 여수 밤바다, 겨울 설산, 벚꽃 공원, 가을 단풍 산, 비 오는 포장마차 거리, 골목 이자카야까지 8곳이에요. 빈 돗자리를 누르면 내 동물 캐릭터가 걸어가 자리를 펴고, 친구들이 앉은 돗자리에 합석해 같이 건배할 수 있어요. 첫 화면도 새로 단장했고, itch.io와 GameJolt 영어판에도 반영했어요.</p></li>
