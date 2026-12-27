@@ -450,7 +450,7 @@ body.touch.playing.portrait:not(.rotok) #rotHint{display:flex}
 .nlead{font-size:14px;color:#4a4468;line-height:1.6;margin:4px 0 10px}
 .nbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.nbtns button{flex:1;padding:12px;border-radius:14px;border:none;font-weight:800;font-family:inherit;font-size:15px;cursor:pointer;background:#efeaff;color:#5a4a98}
 .nbtns button.pri{background:linear-gradient(90deg,#4aa8ff,#4a6aff);color:#fff}.nbtns button:disabled{opacity:.45;cursor:default}
-.njoin{display:flex;gap:8px}.njoin input{flex:1;padding:11px 14px;border-radius:14px;border:3px solid #e4dcff;font-size:20px;letter-spacing:6px;text-transform:uppercase;font-family:inherit;text-align:center}.njoin button{padding:0 20px;border-radius:14px;border:none;background:#ff7a3a;color:#fff;font-weight:800;font-family:inherit;font-size:15px;cursor:pointer}
+.njoin{display:flex;gap:8px}.njoin button{flex:none;white-space:nowrap}.njoin input{flex:1;min-width:0;width:0;padding:11px 14px;border-radius:14px;border:3px solid #e4dcff;font-size:20px;letter-spacing:6px;text-transform:uppercase;font-family:inherit;text-align:center}.njoin button{padding:0 20px;border-radius:14px;border:none;background:#ff7a3a;color:#fff;font-weight:800;font-family:inherit;font-size:15px;cursor:pointer}
 .nwarn{font-size:12px;color:#d9482b;margin-top:8px}.nnote{font-size:11px;color:#8a84a8;margin:4px 0 0}
 .ncode{display:flex;align-items:center;gap:10px;background:#eef6ff;border-radius:16px;padding:10px 14px;margin-bottom:10px}.ncode small{color:#6a84b8}.ncode b{font-size:32px;letter-spacing:6px;color:#2a5ac8;flex:1}.ncode button{border:none;border-radius:12px;padding:8px 12px;background:#fff;color:#3a6ad8;font-weight:800;cursor:pointer;font-family:inherit}
 .npl{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #f1ecff;border-radius:16px;padding:8px 10px;margin:6px 0}.npl img,.npl i{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#fff1f6;display:flex;align-items:center;justify-content:center;font-size:24px;font-style:normal}.npl div{flex:1}.npl b{display:block;color:#3a3060;font-size:15px}.npl small{color:#8a84a8;font-size:12px}.npl .nrd{font-size:12px;color:#5a4a98;font-weight:800}.npl.empty{border-style:dashed;opacity:.8}
@@ -545,6 +545,33 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
  body.touch #joy{width:105px;height:105px}
  body.touch #tb_pilot,body.touch #tb_ult{right:134px!important}
  body.touch .tb[data-act=down]{left:71px!important}
+}
+</style>
+<style id="lobby-fit">
+#lbLogo{flex:none}#lbLogo .lg{white-space:nowrap}
+.uiDlg{margin:auto;width:min(400px,88vw);max-height:88vh;overflow:auto;padding:22px 20px 18px;border:4px solid #fff;border-radius:26px;background:linear-gradient(180deg,#fffdf8,#f1ecff);color:#3a3060;box-shadow:0 20px 60px rgba(30,20,70,.45);font-family:inherit}
+.uiDlg::backdrop{background:rgba(30,20,60,.55)}
+.uiDlg h3{font-size:22px;font-weight:normal;text-align:center;margin-bottom:14px}
+.uiDlg p{font-size:14px;line-height:1.6;color:#5a5478;margin-bottom:12px;text-align:center}
+.uiDlg label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;padding:10px 14px;border-radius:16px;background:#fff;margin-bottom:10px}
+.uiDlg select{font-family:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid #e4dcff;background:#fff;color:#3a3060}
+.uiDlg button{display:block;width:100%;margin-top:8px;padding:12px;border:none;border-radius:16px;background:#e6deff;color:#5a4a98;font-family:inherit;font-size:16px;cursor:pointer}
+.uiDlg button.exit{background:linear-gradient(90deg,#ff8a4a,#ff5a4a);color:#fff}
+.uiDlg [role=status]:empty{display:none}
+.uiDlg :focus-visible{outline:3px solid #b9a8ff;outline-offset:2px}
+.uiDlg .snd{display:flex;gap:8px;margin-bottom:10px}.uiDlg .snd button{margin:0;background:#fff;font-size:14px;padding:11px 6px}
+@media (max-height:560px){
+ #pauseOv .pbox{width:min(560px,92vw);max-height:96vh;overflow:auto;padding:12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}#pauseOv .pbox>:is(h2,div,small){grid-column:1/-1}
+ #pauseOv .pbox p{display:none}#pauseOv .pbox h2{margin:0 0 6px;font-size:20px}
+ #pauseOv .pbox .big{margin:0;padding:12px 4px;font-size:16px}
+}
+#pQuitApp{margin-top:8px}
+@media (orientation:portrait) and (max-width:760px){
+ #lbLogo{padding:6px 11px;gap:0}#lbLogo>.lg{display:none}#lbLogo .lg{font-size:18px;line-height:1.15}
+ html[lang=en] #lbLogo .lg{white-space:normal}
+ html[lang=en] #lbRight .lbIco{font-size:11px;padding:5px 7px}html[lang=en] #lbLogo{max-width:96px;padding:6px 8px}html[lang=en] #lbLogo .lg{font-size:12px}
+ #lbRight{gap:5px}#lbMus,#lbSfx{display:none}/* sound switches are in settings here */
+ #lbSide{bottom:var(--goTop,200px)}#lbSide button{width:calc(20% - 4px);font-size:10.5px}
 }
 </style>
 <style id="steam-test-fix">#steamBossSelect::before{content:"🐋 "}#bossIntro:before,#bossIntro:after{height:6vh!important;background:rgba(5,3,12,.45)!important}#steamBossPicker,#steamBossPicker *,#steamBossSelect{font-family:inherit}#steamBossPicker{margin:auto}#steamBossPicker button{color:#2a2140;font-weight:800;padding:10px 18px;margin:8px 6px 0 0;cursor:pointer}#steamBossPicker button:disabled{opacity:.55}#steamBossPicker select{margin:10px 6px 0 0}</style>
@@ -718,20 +745,20 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=5.1.0"></script>
+<script src="balloon-i18n.js?v=5.1.1"></script>
 <script src="fortress-rules.js"></script>
-<script src="assets/hangar.js?v=5.1.0"></script>
-<script src="assets/landmarks.js?v=5.1.0"></script>
-<script src="assets/cozy_islands.js?v=5.1.0"></script>
-<script src="assets/map_effects.js?v=5.1.0"></script>
-<script src="assets/sky_palace.js?v=5.1.0"></script>
-<script src="assets/clock_city.js?v=5.1.0"></script>
-<script src="assets/volcano_forge.js?v=5.1.0"></script>
-<script src="assets/frozen_wave.js?v=5.1.0"></script>
-<script src="assets/storm_harbor.js?v=5.1.0"></script>
-<script src="assets/bloom_garden.js?v=5.1.0"></script>
-<script src="assets/moon_school.js?v=5.1.0"></script>
-<script src="assets/bear_canyon.js?v=5.1.0"></script>
+<script src="assets/hangar.js?v=5.1.1"></script>
+<script src="assets/landmarks.js?v=5.1.1"></script>
+<script src="assets/cozy_islands.js?v=5.1.1"></script>
+<script src="assets/map_effects.js?v=5.1.1"></script>
+<script src="assets/sky_palace.js?v=5.1.1"></script>
+<script src="assets/clock_city.js?v=5.1.1"></script>
+<script src="assets/volcano_forge.js?v=5.1.1"></script>
+<script src="assets/frozen_wave.js?v=5.1.1"></script>
+<script src="assets/storm_harbor.js?v=5.1.1"></script>
+<script src="assets/bloom_garden.js?v=5.1.1"></script>
+<script src="assets/moon_school.js?v=5.1.1"></script>
+<script src="assets/bear_canyon.js?v=5.1.1"></script>
 <script>
 'use strict';
 // ---------- utils ----------
@@ -890,9 +917,12 @@ function applyLanguage(){
 document.getElementById('lbSettings').onclick=()=>{
  const dialog=document.createElement('dialog');
  dialog.innerHTML='<form method="dialog"><h3></h3><label><span></span> <select><option value="ko">한국어</option><option value="en">English</option></select></label> <button></button></form>';
+ dialog.className='uiDlg';
  dialog.querySelector('h3').textContent=tr('settings');
+ {const w=document.createElement('div');w.className='snd';for(const [k,c] of [['m','aMus'],['s','aSfx']]){const b=document.createElement('button');b.type='button';b.className=c;b.onclick=()=>{toggleAud(k);lbAud();};w.append(b);}dialog.querySelector('label').after(w);}
+ if(window.ByuApp){const x=document.createElement('button');x.type='button';x.className='exit';x.textContent=uiLanguage==='en'?'🚪 Exit game':'🚪 게임 종료';x.onclick=()=>{dialog.close();askExitApp();};dialog.querySelector('form').append(x);}
  dialog.querySelector('span').textContent=tr('language');
- dialog.querySelector('button').textContent=tr('close');
+ dialog.querySelector('form>button:not([type])').textContent=tr('close');
  const select=dialog.querySelector('select');
  select.value=uiLanguage;
  select.onchange=()=>{
@@ -900,7 +930,7 @@ document.getElementById('lbSettings').onclick=()=>{
   SAVE.language=uiLanguage=select.value;
   saveGame();applyLanguage();$('assistMode').textContent=assistLabel(assistMode);menuSync();lbRender();dialog.close();
  };
- document.body.append(dialog);
+ document.body.append(dialog);audioUI();
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  dialog.showModal();
 };
@@ -938,7 +968,7 @@ function openSaveTransfer(){
  const dialog=document.createElement('dialog');
  dialog.innerHTML='<form method="dialog"><h3>저장 데이터 이전</h3><p>이 브라우저의 저장을 파일로 백업하거나 다른 주소에서 만든 저장 파일을 복원합니다.</p><button type="button" data-export>백업 다운로드</button> <button type="button" data-import>백업 가져오기</button> <button>닫기</button><p role="status"></p><input type="file" accept=".json,application/json" hidden></form>';
  document.body.append(dialog);
- const input=dialog.querySelector('input'),status=dialog.querySelector('[role=status]');
+ dialog.className='uiDlg';const input=dialog.querySelector('input'),status=dialog.querySelector('[role=status]');
  dialog.querySelector('[data-export]').onclick=()=>downloadSave(JSON.stringify({format:'balloon-battle-save',version:1,save:SAVE},null,2),'balloon-battle-save.json');
  dialog.querySelector('[data-import]').onclick=()=>input.click();
  input.onchange=async()=>{
@@ -3451,11 +3481,47 @@ addEventListener('pointerdown',e=>{if(SIM.on&&e.target&&e.target.tagName==='CANV
 setTimeout(cloudInit,50);
 requestAnimationFrame(loop);
 </script>
-<script src="_steam/challenge-rules.js?v=5.1.0"></script>
-<script src="_steam/challenges.js?v=5.1.0"></script>
-<script src="_steam/gamepad.js?v=5.1.0"></script>
-<script src="_steam/cosmetics.js?v=5.1.0"></script>
-<script src="_steam/leviathan.js?v=5.1.0"></script>
+<script id="lobby-fit-js">
+/* keep the side buttons above the start panel whatever its height; Android app: exit button + back key */
+(()=>{const go=document.getElementById('lbGo');
+ const fit=()=>{const h=go.offsetHeight;if(h)document.documentElement.style.setProperty('--goTop',(h+22)+'px');};
+ new ResizeObserver(fit).observe(go);addEventListener('resize',fit);fit();
+ window.askExitApp=()=>{
+  if(document.getElementById('exitDlg'))return;
+  const en=uiLanguage==='en',d=document.createElement('dialog');d.id='exitDlg';d.className='uiDlg';
+  d.innerHTML='<h3></h3><p></p><button type="button" class="exit"></button><button type="button"></button>';
+  d.querySelector('h3').textContent=en?'Exit the game?':'게임을 종료할까요?';
+  d.querySelector('p').textContent=en?'Your coins and progress are saved.':'코인과 진행 상황은 저장돼 있어요.';
+  const b=d.querySelectorAll('button');b[0].textContent=en?'🚪 Exit':'🚪 종료';b[1].textContent=en?'Keep playing':'계속하기';
+  b[0].onclick=()=>window.ByuApp&&window.ByuApp.exit();b[1].onclick=()=>d.close();
+  d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);d.showModal();
+ };
+ if(!window.ByuApp)return;
+ const save=document.getElementById('lbSave'),x=document.createElement('button');
+ save.style.display='none';/* file download is not available inside the app */
+ x.type='button';x.className='lbIco';x.id='lbExit';x.onclick=askExitApp;document.getElementById('lbRight').append(x);
+ const px=document.createElement('button');px.type='button';px.className='big alt';px.id='pQuitApp';px.onclick=askExitApp;document.getElementById('pQuit').after(px);
+ const label=()=>{const en=uiLanguage==='en';x.textContent=en?'🚪 Exit':'🚪 종료';px.textContent=en?'🚪 Exit game':'🚪 게임 종료';};
+ label();new MutationObserver(label).observe(document.getElementById('lbStart'),{childList:true,characterData:true,subtree:true});
+ window.__appBack=()=>{
+  const ds=[...document.querySelectorAll('dialog[open]')];if(ds.length){ds[ds.length-1].close();return;}
+  const vis=id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hidden');};
+  if(state==='play'){setPause(!vis('pauseOv'));return;}
+  if(vis('netPanel')){netPanel(false);return;}
+  if(LB.sheet){closeSheet();return;}
+  if(vis('codex')){cxClose();return;}
+  if(vis('wmap')){wmClose();return;}
+  if(vis('story')){storyClose();return;}
+  if(vis('result')){openMenu();return;}
+  askExitApp();
+ };
+})();
+</script>
+<script src="_steam/challenge-rules.js?v=5.1.1"></script>
+<script src="_steam/challenges.js?v=5.1.1"></script>
+<script src="_steam/gamepad.js?v=5.1.1"></script>
+<script src="_steam/cosmetics.js?v=5.1.1"></script>
+<script src="_steam/leviathan.js?v=5.1.1"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
 </body>
 </html>
