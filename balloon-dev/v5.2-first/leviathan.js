@@ -302,6 +302,7 @@
     if(!target.leviathan)return fortressThink.apply(this,arguments);
     const encounter=target.leviathan;
     const targets=bossTargets(target).sort((a,b)=>a.pos.distanceToSquared(target.pos)-b.pos.distanceToSquared(target.pos));
+    window.FirstFlight?.aim?.(targets);
     const near=targets[0];
     if(near){
       const delta=near.pos.clone().sub(target.pos);

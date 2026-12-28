@@ -7,7 +7,8 @@
   const F={on:false,stage:0,t:0,hintKey:'',fired:0,rescues:0,saved:null,next:null,allies:[],foe:null,ready:false,bossT:0,ultGiven:false};
   const css=document.createElement('style');
   css.textContent=`#ffGoal{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:23;pointer-events:none;text-align:center;padding:10px 24px 11px;border-radius:22px;background:rgba(32,22,66,.82);color:#fff;font-size:25px;line-height:1.25;white-space:nowrap;box-shadow:0 8px 26px rgba(30,16,70,.35);border:2px solid rgba(255,222,120,.85)}
-body.ffres #rCoins,body.ffres #rHint,body.ffres #rDiff{display:none!important}body.ffboss #ffGoal{top:122px}#ffGoal b{color:#ffdc63}#ffGoal small{display:block;font-size:15px;opacity:.9;margin-top:1px}#ffGoal.pop{animation:ffpop .45s cubic-bezier(.2,1.6,.4,1)}#ffGoal.hide{display:none}
+body.ffres #rCoins,body.ffres #rHint,body.ffres #rDiff{display:none!important}body.ffboss #ffGoal{top:122px}#ffEdge{position:fixed;top:44%;z-index:30;padding:9px 13px;border-radius:999px;background:rgba(48,34,84,.86);border:2px solid #ffdc63;color:#ffdc63;font:20px Jua,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}#ffEdge.on{opacity:1}#ffEdge[data-k=l]{left:10px}#ffEdge[data-k=r]{right:10px}body:not(.ffboss) #ffEdge{display:none}
+#ffGoal b{color:#ffdc63;font-weight:normal}#ffGoal small{display:block;font-size:15px;opacity:.9;margin-top:1px}#ffGoal.pop{animation:ffpop .45s cubic-bezier(.2,1.6,.4,1)}#ffGoal.hide{display:none}
 @keyframes ffpop{from{transform:translateX(-50%) scale(.6);opacity:0}}
 body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #keyhint,body.ff #wind .evbox,body.ff #hiBadge,body.ff #teamBanner,body.ff #focusHint,body.ff #crArrow,body.ff #crLbl,body.ff #uwarn,body.ff #arrows,body.ff #radar,body.ff #alt,body.ff #fheat,body.ff #tb_skill,body.ff #tb_pilot,body.ff #tb_item,body.ff .tb[data-act=target],body.ff #rtDist,body.ff .lbl.ffboss,body.ff #wind>:not(#pauseBtn):not(#timer),body.ff #pname span{display:none!important}
 body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-size:min(56px,9.5vw);letter-spacing:.04em}body.ff #bossIntro small{font-size:min(16px,4vw)}
@@ -57,14 +58,50 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
     Leviathan.spawn(3.6);
     {const f=player.forward(new V3()).setY(0).normalize();boss.pos.copy(player.pos).addScaledVector(f,125).setY(clamp(player.pos.y+12,60,130));}boss.yaw=player.yaw+Math.PI;boss.maxEnv=boss.env=F.hp||(camera.aspect<.8?3000:4200);boss.syncMesh?.();
     for(const m of boss.leviathan.ownedMaterials.values())if(!m.name.startsWith('Glow_')){m.emissive.copy(m.color).multiplyScalar(.42);if(m.map){m.emissiveMap=m.map;m.emissive.setScalar(.38);}}
+    F.anchor=player.pos.clone();F.theta=Math.atan2(boss.pos.x-player.pos.x,boss.pos.z-player.pos.z);F.swimT=0;F.turnNo=0;F.focus=null;
     bxStart(boss);buildHUD();{const l=$('lb'+balloons.indexOf(boss));if(l)l.classList.add('ffboss');}setMusic('boss');player.manualLock=boss;sfx('roar');
   }
   // Nobody should lose sight of the target: while the player is not steering, the view drifts back to it.
+  // When the whale is outside the picture a small arrow at the edge says which way it went.
+  let edgeEl=null;
+  function edgeArrow(){
+    if(!edgeEl){edgeEl=document.createElement('div');edgeEl.id='ffEdge';document.body.appendChild(edgeEl);}
+    const live=F.on&&F.stage===3&&boss?.alive&&camYaw!==null&&state==='play';
+    const d=live?angDiff(camYaw,Math.atan2(boss.pos.x-player.pos.x,boss.pos.z-player.pos.z)):0,out=live&&Math.abs(d)>(camera.aspect<.8?.42:.85);
+    if(out){const v=new V3(boss.pos.x,boss.pos.y,boss.pos.z).applyMatrix4(camera.matrixWorldInverse),left=v.x<0,k=left?'l':'r';if(edgeEl.dataset.k!==k){edgeEl.dataset.k=k;edgeEl.textContent=left?'◀ 🐋':'🐋 ▶';}}
+    edgeEl.classList.toggle('on',out);
+  }
   function follow(dt){
     const q=boss?.alive?boss:F.foe?.alive?F.foe:null;if(!q||camYaw===null)return;
-    if(performance.now()-lastLookT<1100||(joy?.on&&Math.abs(joy.x)>.2)||keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight)return;
-    const d=angDiff(camYaw,Math.atan2(q.pos.x-player.pos.x,q.pos.z-player.pos.z)-(q===boss?(camera.aspect<.8?.05:.17):0));
-    if(Math.abs(d)>.12)camYaw+=d*Math.min(1,dt*1.7);
+    if(performance.now()-lastLookT<2200||(joy.id!==null&&Math.abs(joy.x)>.2)||keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight){F.look=false;return;}
+    // The view is only nudged once the target has really left the picture, and then only until it is back.
+    const d=angDiff(camYaw,Math.atan2(q.pos.x-player.pos.x,q.pos.z-player.pos.z)),edge=camera.aspect<.8?.3:.62;
+    if(Math.abs(d)>edge)F.look=true;else if(Math.abs(d)<.1)F.look=false;
+    if(F.look)camYaw+=clamp(d*Math.min(1,dt*2.4),-1.5*dt,1.5*dt);
+  }
+  // The whale lives its own life: it sweeps back and forth across the sky on its own course, turns on whoever it is
+  // attacking (allies and player by turns) and does not chase the player.
+  function aim(targets){
+    if(!F.on||!targets.length)return;
+    const atk=boss?.leviathan?.attack;
+    if(!atk&&F.hadAtk){F.turnNo=(F.turnNo||0)+1;}F.hadAtk=!!atk;
+    const order=[F.allies[0],player,F.allies[1]],pick=order[(F.turnNo||0)%3];
+    const i=targets.indexOf(pick);if(i>0)targets.unshift(targets.splice(i,1)[0]);
+    F.focus=targets[0];
+  }
+  function swim(dt){
+    const b=boss,p=player,tall=camera.aspect<.8;F.swimT+=dt;const t=F.swimT;
+    const ax=p.pos.x-F.anchor.x,az=p.pos.z-F.anchor.z,ad=Math.hypot(ax,az);
+    if(ad>34){const k=Math.min(ad-34,16*dt)/ad;F.anchor.x+=ax*k;F.anchor.z+=az*k;}
+    const th=F.theta+(tall?.62:.9)*Math.sin(t*.2),R=(tall?126:114)+12*Math.sin(t*.33);
+    const want=new V3(F.anchor.x+Math.sin(th)*R,clamp(p.pos.y+11+8*Math.sin(t*.42),50,CEIL+8),F.anchor.z+Math.cos(th)*R);
+    const ox=b.pos.x,oz=b.pos.z;b.pos.lerp(want,Math.min(1,dt*.9));
+    const dx=b.pos.x-p.pos.x,dz=b.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1;const near=tall?98:92;if(d<near){b.pos.x+=dx/d*(near-d)*Math.min(1,dt*3);b.pos.z+=dz/d*(near-d)*Math.min(1,dt*3);}
+    b.vel.set(0,0,0);b.input.thrust=b.input.turn=b.input.lift=0;
+    const atk=b.leviathan?.attack?.kind,q=F.focus,vx=b.pos.x-ox,vz=b.pos.z-oz;
+    let yaw=b.yaw;if(atk&&atk!=='tail'&&q)yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);else if(Math.hypot(vx,vz)>dt*2.5)yaw=Math.atan2(vx,vz);
+    b.yaw+=clamp(angDiff(b.yaw,yaw)*Math.min(1,dt*1.6),-1.1*dt,1.1*dt);
+    for(const a of F.allies)if(a.alive){const ex=a.pos.x-p.pos.x,ez=a.pos.z-p.pos.z,e=Math.hypot(ex,ez)||1;if(e<34){a.pos.x+=ex/e*(34-e)*Math.min(1,dt*2);a.pos.z+=ez/e*(34-e)*Math.min(1,dt*2);}}
   }
   function tick(dt){
     F.t+=dt;const p=player;if(!p)return;
@@ -79,17 +116,7 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
       if(F.t>2.2&&(window.Leviathan?.ready()||F.t>14)){if(window.Leviathan?.ready())whale();else finishPlain();}
     }else if(F.stage===3&&boss){
       if(BX.intro>0){F.t=0;return;}
-      F.bossT+=dt;
-      // The whale never drifts out of the fight.
-      const dx=boss.pos.x-p.pos.x,dz=boss.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1,tall=camera.aspect<.8,near=tall?104:72,want=d>140?140:d<near?near:0;
-      if(want){const k=Math.min(1,dt*2.5)*(want-d)/d;boss.pos.x+=dx*k;boss.pos.z+=dz*k;}
-      // …and stays in frame, just above the player's own balloon.
-      // It keeps swimming in front of the player's eyes, whichever way they turn.
-      {const off=camera.aspect<.8?.04:.2,a=Math.atan2(boss.pos.x-p.pos.x,boss.pos.z-p.pos.z),q=Math.hypot(boss.pos.x-p.pos.x,boss.pos.z-p.pos.z),
-        e=angDiff(a,(camYaw??p.yaw)+off),n=a+Math.sign(e)*Math.min(Math.abs(e)*Math.min(1,dt*(tall?6:2.4)),(tall?2.6:1.3)*dt);
-        boss.pos.x=p.pos.x+Math.sin(n)*q;boss.pos.z=p.pos.z+Math.cos(n)*q;}
-      {const y=clamp(p.pos.y+9,52,CEIL-26);boss.pos.y+=(y-boss.pos.y)*Math.min(1,dt*1.3);}
-      
+      F.bossT+=dt;if(boss.alive)swim(dt);edgeArrow();
       const atk=boss.leviathan?.attack?.kind;
       if(!boss.alive)noHint();
       else if(!F.ultGiven&&boss.L<=.7){F.ultGiven=true;p.ult=100;F.ultT=F.t;}
@@ -131,6 +158,8 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
   const _crates=updateCrates;updateCrates=function(){if(F.on)return;return _crates.apply(this,arguments);};
   if(window.MapEffects){const _fx=MapEffects.tick;try{MapEffects.tick=function(){if(F.on)return;return _fx.apply(this,arguments);};}catch(e){}}
   const _feed=feed;feed=function(m){if((F.on&&F.stage<3)||F.over)return;return _feed.call(this,uiLanguage==='en'&&typeof m==='string'?m.replace(/[가-힣]+\(나\)/g,'You'):m);};
+  // Skill names shouted over the sky are noise in the first minute; damage numbers and repairs stay.
+  const _float=floatText;floatText=function(pos,txt){if(F.on&&F.stage===3&&/[A-Za-z가-힣]/.test(String(txt))&&!/수리|repair/.test(txt))return;return _float.apply(this,arguments);};
   const _kill=killBalloon;killBalloon=function(b,src,reason){
     if(F.on&&b===boss)noHint();
     if(!F.on||b===boss)return _kill.apply(this,arguments);
@@ -167,5 +196,5 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
     if(F.next&&!NET.on){leave();settings.map=F.next;F.next=null;prize.style.display='none';again.textContent=tr('playAgain');if(settings.mode==='boss')settings.mode='ffa';startGame();return;}
     return _again&&_again.call(this,e);
   };
-  window.FirstFlight={begin,state:F};
+  window.FirstFlight={begin,aim,state:F};
 })();
