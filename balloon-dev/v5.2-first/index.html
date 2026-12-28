@@ -3686,7 +3686,7 @@ crazyReady.then(()=>{
   script.textContent = source.textContent;
   source.replaceWith(script);
   // Add-on modules expect the game globals, so they load only after the game source has run.
-  const addons = ["_steam/challenge-rules.js?v=5.1.1", "_steam/challenges.js?v=5.1.1", "_steam/gamepad.js?v=5.1.1", "_steam/cosmetics.js?v=5.1.1", "/balloon-dev/v5.2-first/leviathan.js?v=1", "/balloon-dev/v5.2-first/first-flight.js?v=1"];
+  const addons = ["_steam/challenge-rules.js?v=5.1.1", "_steam/challenges.js?v=5.1.1", "_steam/gamepad.js?v=5.1.1", "_steam/cosmetics.js?v=5.1.1", "/balloon-dev/v5.2-first/leviathan.js?v=1", "/balloon-dev/v5.2-first/first-flight.js?v=2"];
   (function next(i){
     if(i>=addons.length){const b=document.getElementById('steamBossSelect');if(b)b.classList.add('lbIco');return;}
     const s=document.createElement('script');s.src=addons[i];s.onload=()=>next(i+1);s.onerror=()=>{console.warn('Add-on failed:',addons[i]);next(i+1);};document.body.append(s);

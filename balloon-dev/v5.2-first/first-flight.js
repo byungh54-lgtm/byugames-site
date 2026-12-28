@@ -9,10 +9,11 @@
   css.textContent=`#ffGoal{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:23;pointer-events:none;text-align:center;padding:10px 24px 11px;border-radius:22px;background:rgba(32,22,66,.82);color:#fff;font-size:25px;line-height:1.25;white-space:nowrap;box-shadow:0 8px 26px rgba(30,16,70,.35);border:2px solid rgba(255,222,120,.85)}
 body.ffres #rCoins,body.ffres #rHint,body.ffres #rDiff{display:none!important}body.ffboss #ffGoal{top:122px}#ffGoal b{color:#ffdc63}#ffGoal small{display:block;font-size:15px;opacity:.9;margin-top:1px}#ffGoal.pop{animation:ffpop .45s cubic-bezier(.2,1.6,.4,1)}#ffGoal.hide{display:none}
 @keyframes ffpop{from{transform:translateX(-50%) scale(.6);opacity:0}}
-body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #keyhint,body.ff #wind .evbox,body.ff #hiBadge,body.ff #teamBanner,body.ff #focusHint,body.ff #crArrow,body.ff #crLbl,body.ff #uwarn{display:none!important}
+body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #keyhint,body.ff #wind .evbox,body.ff #hiBadge,body.ff #teamBanner,body.ff #focusHint,body.ff #crArrow,body.ff #crLbl,body.ff #uwarn,body.ff #arrows,body.ff #radar,body.ff #alt,body.ff #fheat,body.ff #tb_skill,body.ff #tb_pilot,body.ff #tb_item,body.ff .tb[data-act=target],body.ff #rtDist,body.ff .lbl.ffboss,body.ff #wind>:not(#pauseBtn):not(#timer),body.ff #pname span{display:none!important}
+body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-size:min(56px,9.5vw);letter-spacing:.04em}body.ff #bossIntro small{font-size:min(16px,4vw)}
 #ffPrize{margin:8px 0 4px;padding:11px 12px;border-radius:16px;background:linear-gradient(120deg,#fff3c4,#ffe0ef);color:#5a3a12;font-size:17px;line-height:1.35}#ffPrize b{color:#c8481c;font-size:20px}
 @media (max-height:480px){body.ffboss #ffGoal{top:78px!important}#ffGoal{top:58px;font-size:17px;padding:6px 16px 7px}#ffGoal small{font-size:12px}#ffPrize{padding:6px 10px;font-size:14px;margin:4px 0}#ffPrize b{font-size:16px}}
-@media (max-width:560px){body.ffboss #ffGoal{top:150px!important}#ffGoal{top:112px;font-size:18px;padding:8px 14px;white-space:normal;width:88vw}#ffGoal small{font-size:13px}}`;
+@media (max-width:560px){body.ff #feed{display:none!important}body.ff #flightAlerts{top:108px!important}body.ffboss #ffGoal{top:150px!important}#ffGoal{top:118px;font-size:18px;padding:8px 14px;white-space:normal;width:88vw}#ffGoal small{font-size:13px}}`;
   document.head.append(css);
   const goal=document.createElement('div');goal.id='ffGoal';goal.className='hide';$('hud').append(goal);
 
@@ -34,7 +35,7 @@ body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #key
     F.saved={mode:settings.mode,size:settings.size,diff:settings.diff,map:settings.map};
     Object.assign(settings,{mode:'ffa',size:2,diff:'easy',map:'sky'});
     Object.assign(F,{on:true,stage:1,t:0,hintKey:'',rescues:0,allies:[],bossT:0,ultGiven:false,next:null});
-    document.body.classList.add('ff');
+    document.body.classList.add('ff','rotok');
     startGame();
     for(const b of balloons.slice())if(b!==player)b.dispose();
     balloons.length=0;balloons.push(player);
@@ -42,7 +43,7 @@ body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #key
     foe.dummy=true;foe.homeY=foe.pos.y;foe.maxEnv=foe.env=62;F.foe=foe;player.manualLock=foe;
     zoneMesh.visible=nextMesh.visible=false;
     buildHUD();
-    hint('shoot',window.__touch?T('<b>💥 버튼</b>을 눌러 쏘세요!','Tap <b>💥</b> to shoot!'):T('<b>클릭</b>해서 쏘세요!','<b>Click</b> to shoot!'),T('앞에 있는 열기구를 격추하세요','Shoot down the balloon in front of you'));
+    hint('shoot',window.__touch?T('<b>💣 버튼</b>을 눌러 쏘세요!','Tap <b>💣</b> to shoot!'):T('<b>클릭</b>해서 쏘세요!','<b>Click</b> to shoot!'),T('앞에 있는 열기구를 격추하세요','Shoot down the balloon in front of you'));
     window.Leviathan?.load();
     return true;
   }
@@ -54,15 +55,15 @@ body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #key
     F.allies=[a1,a2];
     for(const a of F.allies){a.mods=Object.assign({},a.mods,{dmg:.35,dmgTaken:.2});}
     Leviathan.spawn(3.6);
-    {const f=player.forward(new V3()).setY(0).normalize();boss.pos.copy(player.pos).addScaledVector(f,125).setY(clamp(player.pos.y+12,60,130));}boss.yaw=player.yaw+Math.PI;boss.maxEnv=boss.env=F.hp||4200;boss.syncMesh?.();
+    {const f=player.forward(new V3()).setY(0).normalize();boss.pos.copy(player.pos).addScaledVector(f,125).setY(clamp(player.pos.y+12,60,130));}boss.yaw=player.yaw+Math.PI;boss.maxEnv=boss.env=F.hp||(camera.aspect<.8?3000:4200);boss.syncMesh?.();
     for(const m of boss.leviathan.ownedMaterials.values())if(!m.name.startsWith('Glow_')){m.emissive.copy(m.color).multiplyScalar(.42);if(m.map){m.emissiveMap=m.map;m.emissive.setScalar(.38);}}
-    bxStart(boss);buildHUD();setMusic('boss');player.manualLock=boss;sfx('roar');
+    bxStart(boss);buildHUD();{const l=$('lb'+balloons.indexOf(boss));if(l)l.classList.add('ffboss');}setMusic('boss');player.manualLock=boss;sfx('roar');
   }
   // Nobody should lose sight of the target: while the player is not steering, the view drifts back to it.
   function follow(dt){
     const q=boss?.alive?boss:F.foe?.alive?F.foe:null;if(!q||camYaw===null)return;
     if(performance.now()-lastLookT<1100||(joy?.on&&Math.abs(joy.x)>.2)||keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight)return;
-    const d=angDiff(camYaw,Math.atan2(q.pos.x-player.pos.x,q.pos.z-player.pos.z)-(q===boss?.17:0));
+    const d=angDiff(camYaw,Math.atan2(q.pos.x-player.pos.x,q.pos.z-player.pos.z)-(q===boss?(camera.aspect<.8?.05:.17):0));
     if(Math.abs(d)>.12)camYaw+=d*Math.min(1,dt*1.7);
   }
   function tick(dt){
@@ -80,16 +81,20 @@ body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #key
       if(BX.intro>0){F.t=0;return;}
       F.bossT+=dt;
       // The whale never drifts out of the fight.
-      const dx=boss.pos.x-p.pos.x,dz=boss.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1,want=d>135?135:d<72?72:0;
+      const dx=boss.pos.x-p.pos.x,dz=boss.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1,tall=camera.aspect<.8,near=tall?104:72,want=d>140?140:d<near?near:0;
       if(want){const k=Math.min(1,dt*2.5)*(want-d)/d;boss.pos.x+=dx*k;boss.pos.z+=dz*k;}
       // …and stays in frame, just above the player's own balloon.
+      // It keeps swimming in front of the player's eyes, whichever way they turn.
+      {const off=camera.aspect<.8?.04:.2,a=Math.atan2(boss.pos.x-p.pos.x,boss.pos.z-p.pos.z),q=Math.hypot(boss.pos.x-p.pos.x,boss.pos.z-p.pos.z),
+        e=angDiff(a,(camYaw??p.yaw)+off),n=a+Math.sign(e)*Math.min(Math.abs(e)*Math.min(1,dt*(tall?6:2.4)),(tall?2.6:1.3)*dt);
+        boss.pos.x=p.pos.x+Math.sin(n)*q;boss.pos.z=p.pos.z+Math.cos(n)*q;}
       {const y=clamp(p.pos.y+9,52,CEIL-26);boss.pos.y+=(y-boss.pos.y)*Math.min(1,dt*1.3);}
       
       const atk=boss.leviathan?.attack?.kind;
       if(!boss.alive)noHint();
       else if(!F.ultGiven&&boss.L<=.7){F.ultGiven=true;p.ult=100;F.ultT=F.t;}
       if(boss.alive){
-        if(F.ultGiven&&p.ult>=100&&F.t-F.ultT<14)hint('ult',window.__touch?T('<b>필살기</b> 준비 완료! 반짝이는 버튼을 누르세요','<b>ULTIMATE</b> ready! Tap the glowing button'):T('<b>L</b> 키로 <b>필살기</b>!','Press <b>L</b> for your <b>ULTIMATE</b>!'),T('고래에게 메가 포탄을 날려요','Launch the Mega Cannonball at the whale'));
+        if(F.ultGiven&&p.ult>=100&&F.t-F.ultT<14)hint('ult',window.__touch?T('<b>필살기!</b> 💥 버튼을 누르세요','<b>ULTIMATE!</b> Tap 💥'):T('<b>L</b> 키로 <b>필살기</b>!','Press <b>L</b> for your <b>ULTIMATE</b>!'),T('고래에게 메가 포탄을 날려요','Launch the Mega Cannonball at the whale'));
         else if(atk==='breath')hint('breath',T('⚡ <b>번개 브레스!</b> 옆으로 피하세요','⚡ <b>Lightning breath!</b> Dodge sideways'));
         else if(boss.L<=.4)hint('core',T('<b>코어가 드러났어요!</b> 계속 쏘세요','<b>The core is exposed!</b> Keep firing'),T('거의 다 이겼어요','You are almost there'));
         else if(F.t<7)hint('whale',T('🐋 <b>고래를 쏘세요!</b>','🐋 <b>Shoot the whale!</b>'),T('동료 두 대가 함께 싸웁니다','Two allies are fighting with you'));
@@ -102,6 +107,24 @@ body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #key
   // Settings return to normal only when the finished battle is left, so allies stay allies behind the result card.
   function leave(){F.over=false;document.body.classList.remove('ffres');if(F.saved){Object.assign(settings,F.saved);F.saved=null;}}
   function finishPlain(){player.win=true;player.place=1;state='over';setTimeout(()=>showResult(true),900);}
+
+  // The first flight is filmed from further back: the player's own balloon sits low in the picture, the enemy above it.
+  const view=()=>camera.aspect<.8?{m:1.95,up:17,intro:92,rise:40}:{m:1.4,up:9,intro:64,rise:26};
+  const _cam=updateCamera;updateCamera=function(){
+    const r=_cam.apply(this,arguments);
+    if(!(F.on||F.over)||state==='menu'||!player||BX.intro>0)return r;
+    const V=view();F.zoom=(F.zoom||V.m)+(V.m-(F.zoom||V.m))*.05;
+    camera.position.sub(camLook).multiplyScalar(F.zoom).add(camLook);if(camera.position.y<3)camera.position.y=3;
+    camera.lookAt(camLook.x+Math.sin(camYaw)*60,camLook.y+V.up,camLook.z+Math.cos(camYaw)*60);
+    return r;
+  };
+  const _bxCam=bxCam;bxCam=function(){
+    if(!F.on)return _bxCam.apply(this,arguments);
+    if(!BX.on||BX.intro<=0||!BX.boss||!player)return false;
+    const V=view(),b=BX.boss.pos,p=player.pos,d=new V3(b.x-p.x,0,b.z-p.z).normalize(),u=1-BX.intro/3.4;
+    camera.position.lerp(new V3(p.x,p.y+V.rise-u*6,p.z).addScaledVector(d,-V.intro+u*10),.1);
+    camera.lookAt(p.x+d.x*70,p.y+16,p.z+d.z*70);return true;
+  };
 
   const _zone=updateZone;updateZone=function(dt){if(F.on||F.over){if(F.on&&state==='play'&&F.stage)tick(dt);return;}return _zone.apply(this,arguments);};
   const _wx=updateWeather;updateWeather=function(){if(F.on||F.over)return;return _wx.apply(this,arguments);};
