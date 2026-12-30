@@ -8,6 +8,8 @@
   const css=document.createElement('style');
   css.textContent=`#ffGoal{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:23;pointer-events:none;text-align:center;padding:10px 24px 11px;border-radius:22px;background:rgba(32,22,66,.82);color:#fff;font-size:25px;line-height:1.25;white-space:nowrap;box-shadow:0 8px 26px rgba(30,16,70,.35);border:2px solid rgba(255,222,120,.85)}
 body.ffres #rCoins,body.ffres #rHint,body.ffres #rDiff{display:none!important}body.ffboss #ffGoal{top:122px}#ffEdge{position:fixed;top:44%;z-index:30;padding:9px 13px;border-radius:999px;background:rgba(48,34,84,.86);border:2px solid #ffdc63;color:#ffdc63;font:20px Jua,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s}#ffEdge.on{opacity:1}#ffEdge[data-k=l]{left:10px}#ffEdge[data-k=r]{right:10px}body:not(.ffboss) #ffEdge{display:none}
+#ucut .uc-t{white-space:nowrap}@media (max-width:560px){#ucut .uc-in{gap:12px}#ucut .uc-p{width:92px;height:92px;border-width:4px;font-size:60px}#ucut .uc-v{width:74px;height:74px}#ucut .uc-t b{font-size:34px;letter-spacing:0}#ucut .uc-t small{font-size:14px}}
+@media (max-height:480px){body.ffres #result .box{padding:10px 18px;width:420px;max-height:96vh;overflow:auto}body.ffres #rTitle{font-size:26px!important;line-height:1.15;margin:0 0 4px!important}body.ffres #result .box button{padding-top:8px!important;padding-bottom:8px!important;margin-top:6px!important;font-size:17px!important}body.ffres #result .box>div:not(#rTitle):not(#ffPrize){font-size:13px;line-height:1.3;margin:2px 0!important}}
 #ffGoal b{color:#ffdc63;font-weight:normal}#ffGoal small{display:block;font-size:15px;opacity:.9;margin-top:1px}#ffGoal.pop{animation:ffpop .45s cubic-bezier(.2,1.6,.4,1)}#ffGoal.hide{display:none}
 @keyframes ffpop{from{transform:translateX(-50%) scale(.6);opacity:0}}
 body.ff #enemies,body.ff #khBtn,body.ff #camBtn,body.ff #assistMode,body.ff #keyhint,body.ff #wind .evbox,body.ff #hiBadge,body.ff #teamBanner,body.ff #focusHint,body.ff #crArrow,body.ff #crLbl,body.ff #uwarn,body.ff #arrows,body.ff #radar,body.ff #alt,body.ff #fheat,body.ff #tb_skill,body.ff #tb_pilot,body.ff #tb_item,body.ff .tb[data-act=target],body.ff #rtDist,body.ff .lbl.ffboss,body.ff #wind>:not(#pauseBtn):not(#timer),body.ff #pname span{display:none!important}
@@ -56,9 +58,9 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
     F.allies=[a1,a2];
     for(const a of F.allies){a.mods=Object.assign({},a.mods,{dmg:.35,dmgTaken:.2});}
     Leviathan.spawn(3.6);
-    {const f=player.forward(new V3()).setY(0).normalize();boss.pos.copy(player.pos).addScaledVector(f,125).setY(clamp(player.pos.y+12,60,130));}boss.yaw=player.yaw+Math.PI;boss.maxEnv=boss.env=F.hp||(camera.aspect<.8?3000:4200);boss.syncMesh?.();
+    {const f=player.forward(new V3()).setY(0).normalize();boss.pos.copy(player.pos).addScaledVector(f,125).setY(clamp(player.pos.y+12,60,130));}boss.yaw=player.yaw+Math.PI;boss.maxEnv=boss.env=F.hp||(camera.aspect<.8?3300:4600);boss.syncMesh?.();
     for(const m of boss.leviathan.ownedMaterials.values())if(!m.name.startsWith('Glow_')){m.emissive.copy(m.color).multiplyScalar(.42);if(m.map){m.emissiveMap=m.map;m.emissive.setScalar(.38);}}
-    F.anchor=player.pos.clone();F.theta=Math.atan2(boss.pos.x-player.pos.x,boss.pos.z-player.pos.z);F.swimT=0;F.turnNo=0;F.focus=null;
+    F.uPrev=player.ult=0;F.mega=0;F.megaN=0;F.anchor=player.pos.clone();F.theta=Math.atan2(boss.pos.x-player.pos.x,boss.pos.z-player.pos.z);F.swimT=0;F.turnNo=0;F.focus=null;
     bxStart(boss);buildHUD();{const l=$('lb'+balloons.indexOf(boss));if(l)l.classList.add('ffboss');}setMusic('boss');player.manualLock=boss;sfx('roar');
   }
   // Nobody should lose sight of the target: while the player is not steering, the view drifts back to it.
@@ -119,7 +121,10 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
       F.bossT+=dt;if(boss.alive)swim(dt);edgeArrow();
       const atk=boss.leviathan?.attack?.kind;
       if(!boss.alive)noHint();
-      else if(!F.ultGiven&&boss.L<=.7){F.ultGiven=true;p.ult=100;F.ultT=F.t;}
+      else{ // the first ultimate is a planned moment; after it the gauge fills slowly, so the whale is not over in half a minute
+        const up=F.uPrev??p.ult,g=p.ult-up;if(g>0)p.ult=up+g*.2;if(!F.ultGiven)p.ult=Math.min(p.ult,95);
+        if(!F.ultGiven&&boss.L<=.7){F.ultGiven=true;p.ult=100;F.ultT=F.t;}F.uPrev=p.ult;
+      }
       if(boss.alive){
         if(F.ultGiven&&p.ult>=100&&F.t-F.ultT<14)hint('ult',window.__touch?T('<b>필살기!</b> 💥 버튼을 누르세요','<b>ULTIMATE!</b> Tap 💥'):T('<b>L</b> 키로 <b>필살기</b>!','Press <b>L</b> for your <b>ULTIMATE</b>!'),T('고래에게 메가 포탄을 날려요','Launch the Mega Cannonball at the whale'));
         else if(atk==='breath')hint('breath',T('⚡ <b>번개 브레스!</b> 옆으로 피하세요','⚡ <b>Lightning breath!</b> Dodge sideways'));
@@ -149,7 +154,11 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
     if(!F.on)return _bxCam.apply(this,arguments);
     if(!BX.on||BX.intro<=0||!BX.boss||!player)return false;
     const V=view(),b=BX.boss.pos,p=player.pos,d=new V3(b.x-p.x,0,b.z-p.z).normalize(),u=1-BX.intro/3.4;
-    camera.position.lerp(new V3(p.x,p.y+V.rise-u*6,p.z).addScaledVector(d,-V.intro+u*10),.1);
+    const to=new V3(p.x,p.y+V.rise-u*6,p.z).addScaledVector(d,-V.intro+u*10);
+    // An island behind the player must not swallow the camera: come closer and rise until the way is clear.
+    const blocked=q=>islands.some(is=>Math.hypot(is.c.x-q.x,is.c.z-q.z)<is.r+14&&q.y<is.top+34);
+    for(let i=0;i<9&&blocked(to);i++){to.x+=d.x*7;to.z+=d.z*7;to.y+=5;}
+    camera.position.lerp(to,.1);for(let i=0;i<8&&blocked(camera.position);i++)camera.position.y+=6;
     camera.lookAt(p.x+d.x*70,p.y+16,p.z+d.z*70);return true;
   };
 
@@ -169,6 +178,20 @@ body.ff #bossIntro .bi{width:100%}body.ff #bossIntro b{white-space:nowrap;font-s
     TUT.on=true;try{return _kill.apply(this,arguments);}finally{TUT.on=false;}
   };
   const _open=openMenu;openMenu=function(){if(F.on)end();leave();F.next=null;return _open.apply(this,arguments);};
+
+  // The ultimate has to feel like one: when the mega cannonball reaches the whale it goes off along the hull.
+  const _ult=useUlt;useUlt=function(b){if(F.on&&F.stage===3&&b===player&&b.ult>=100&&!paused)F.mega=matchTime+4;return _ult.apply(this,arguments);};
+  function megaHit(at){
+    const c=(at||boss.envCenter(new V3())).clone(),side=new V3(Math.cos(boss.yaw),0,-Math.sin(boss.yaw)),fwd=new V3(Math.sin(boss.yaw),0,Math.cos(boss.yaw));
+    const to=player.pos.clone().sub(c).normalize();
+    [[0,0,0,24],[.13,16,6,15],[.25,-15,3,17],[.4,5,-10,14],[.56,-5,13,19]].forEach(([t,a,y,r])=>setTimeout(()=>{if(!F.on&&!F.over)return;
+      const q=c.clone().addScaledVector(fwd,a).add(new V3(0,y,0)).addScaledVector(to,15);explosion(q,r);for(let i=0;i<6;i++)puff(q.clone().add(new V3(rand(-r,r)*.5,rand(-r,r)*.5,rand(-r,r)*.5)),[0xffe27a,0xffa23a,0xff6a2a][i%3],r*.34,.55+Math.random()*.35,new V3(rand(-7,7),rand(2,12),rand(-7,7)),2.2,.95);ringFx(q,t?0xffc04a:0xffffff,3,r*2.6,.5);camShake=Math.max(camShake,t?.8:1.6);sfx('boom',q,t?.8:1.5);},t*1000));
+    ringFx(c.clone().addScaledVector(to,8),0xffd76a,6,78,.8);flash=Math.max(flash,.3);
+  }
+  const _dmg=applyDamage;applyDamage=function(b,dmg,part,src,at){
+    if(F.on&&F.mega&&b===boss&&src===player&&dmg>48){const ok=matchTime<F.mega;F.mega=0;if(ok){megaHit(at);const a=[...arguments];a[1]=dmg*(F.megaN++?1.5:3);return _dmg.apply(this,a);}}
+    return _dmg.apply(this,arguments);
+  };
 
   // ---- after the match: a prize and one clear way forward ----
   const again=$('againBtn'),prize=document.createElement('div');prize.id='ffPrize';again.before(prize);prize.style.display='none';
