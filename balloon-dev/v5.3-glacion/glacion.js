@@ -4,15 +4,21 @@
 (() => {
   const T=(ko,en)=>uiLanguage==='en'?en:ko,BASE='/balloon-dev/v5.3-glacion/';
   const NAME=()=>T('빙하의 심장, 글라키온','Glacion, Heart of the Glacier'),SHORT=()=>T('글라키온','Glacion');
-  const SEA=-10.5,HP=4600,SCALE=2.85,OPEN=1.7,SHUT=.7,DIST=96,INTRO=6.6,BURST=2.4,FAR=[0,96,91,84],RUSH=[0,1,1.2,1.45],FLAP=[0,3,2.4,1.8];
+  const SEA=-10.5,HP=4600,SCALE=2.85,OPEN=1.7,SHUT=.7,DIST=96,INTRO=7.8,BURST=3.5,FAR=[0,96,91,84],RUSH=[0,1,1.2,1.45],FLAP=[0,3,2.4,1.8];
   const mobile=IS_TOUCH,url=BASE+(mobile?'glacion_mobile.glb':'glacion.glb')+'?v=1';
-  let template=null,loading=null,failed=false,next=false,active=null;
+  let sheet=null,pieces=[],template=null,loading=null,failed=false,next=false,active=null;
   const WHITE=new THREE.Color(0xdff6ff),E3=new THREE.Euler(),Q=new THREE.Quaternion();
   const ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
 
   function load(){
     if(template)return Promise.resolve(true);if(loading)return loading;failed=false;
-    return loading=new Promise(ok=>new THREE.GLTFLoader().load(url,r=>{template=r.scene;ok(true);},undefined,()=>{failed=true;ok(false);})).finally(()=>{loading=null;});
+    const get=u=>new Promise(ok=>new THREE.GLTFLoader().load(u,r=>ok(r.scene),undefined,()=>ok(null)));
+    return loading=Promise.all([get(url),get(BASE+'ice_sheet.glb?v=1')]).then(([d,i])=>{
+      if(i&&!sheet){ // unlit: the light is already in the picture
+        const M={};i.traverse(n=>{if(!n.isMesh)return;const o=n.material,k=o.name;M[k]=M[k]||new THREE.MeshBasicMaterial({map:o.map||null,vertexColors:!o.map,color:o.map?0xffffff:0xe8f6ff});if(o.map){o.map.encoding=THREE.LinearEncoding;o.map.anisotropy=4;o.map.needsUpdate=true;FlightResources.keep(o.map);iceMat.map=o.map;iceMat.color.set(0xd8f1ff);iceMat.emissive.set(0x1f5f88);iceMat.needsUpdate=true;}n.material=M[k];n.frustumCulled=false;FlightResources.keep(n.geometry);});
+        for(const m of Object.values(M))FlightResources.keep(m);sheet=i;pieces=i.children.filter(c=>c.name.startsWith('Mid'));
+      }
+      template=d;failed=!d;return !!d;}).finally(()=>{loading=null;});
   }
 
   // ---- shared geometry (kept for the whole session)
@@ -75,7 +81,7 @@
     const sh=new THREE.Mesh(shadowGeo,shadowMat);shadowMat.opacity=.6;sh.rotation.x=-Math.PI/2;sh.renderOrder=1;scene.add(sh);G.shadow=sh;
     b.syncMesh();pose(G,0);
     const base=b.dispose.bind(b);
-    b.dispose=()=>{for(const p of G.props)scene.remove(p.m);G.props.length=0;dropBerg(G);scene.remove(G.shadow);b.mesh.remove(art);halo.material.dispose();for(const m of mats.values())FlightResources.free(m);base();};
+    b.dispose=()=>{for(const p of G.props)scene.remove(p.m);G.props.length=0;dropIce(G);scene.remove(G.shadow);b.mesh.remove(art);halo.material.dispose();for(const m of mats.values())FlightResources.free(m);base();};
     balloons.push(b);boss=b;active=G;document.body.classList.add('glac');$('assistMode').textContent=assistLabel(assistMode);
     $('bossBar').classList.remove('hidden');$('bossBar').querySelector('b').textContent=NAME();
     feed(T('얼음 바다 밑에서 심장 소리가 들립니다…','A heartbeat echoes under the frozen sea…'));
@@ -108,7 +114,7 @@
   // ---- effects
   function shards(p,n){for(let i=0;i<n;i++){const a=rand(0,6.28);puff(p.clone().add(new V3(rand(-5,5),rand(-3,3),rand(-5,5))),i%3?0xe9fbff:0x7ff0ff,rand(1,2.2),rand(.6,1.2),new V3(Math.cos(a)*rand(10,26),rand(6,24),Math.sin(a)*rand(10,26)),1.6,.9);}}
   // a slab of sea ice flung into the air
-  function floes(x,z,n,pow){for(let i=0;i<n;i++){const m=new THREE.Mesh(slabGeo,slabMat),a=i/n*6.28+rand(-.2,.2),r=rand(6,13);m.scale.set(rand(3,6.5),rand(2,4),rand(3,6.5));m.position.set(x+Math.cos(a)*r,SEA+1,z+Math.sin(a)*r);scene.add(m);active.props.push({m,k:'floe',t:0,end:3.2,v:new V3(Math.cos(a)*rand(8,20),rand(26,46)*pow,Math.sin(a)*rand(8,20)),w:new V3(rand(-3,3),rand(-2,2),rand(-3,3))});}}
+  function floes(x,z,n,pow){for(let i=0;i<n;i++){const real=pieces.length,m=real?pieces[Math.floor(rand(0,pieces.length-.01))].clone(true):new THREE.Mesh(slabGeo,slabMat),a=i/n*6.28+rand(-.2,.2),r=rand(6,13);if(real)m.scale.setScalar(rand(.35,.7));else m.scale.set(rand(3,6.5),rand(2,4),rand(3,6.5));m.position.set(x+Math.cos(a)*r,SEA+1,z+Math.sin(a)*r);scene.add(m);active.props.push({m,k:'floe',t:0,end:3.2,v:new V3(Math.cos(a)*rand(8,20),rand(26,46)*pow,Math.sin(a)*rand(8,20)),w:new V3(rand(-3,3),rand(-2,2),rand(-3,3))});}}
   function splash(x,z,s){const p=new V3(x,SEA+1,z);ringFx(p.clone(),0xe8fbff,5,46*s,1.1,true);ringFx(p.clone(),0x7fe9ff,3,28*s,.8,true);for(let i=0;i<20;i++){const a=i/20*6.28;puff(p.clone().add(new V3(Math.cos(a)*7,2,Math.sin(a)*7)),0xf4fdff,2.6*s,1.3,new V3(Math.cos(a)*14*s,rand(18,40)*s,Math.sin(a)*14*s),2.4,.85);}floes(x,z,mobile?6:10,s);sfx('boom',p,1);}
   function pillar(p,wait){ // marked on the water and in the air, then an ice spike shoots up through the marked height
     const r=13,m=new THREE.Group(),top=p.y+16,ring=brandMarker(new V3(p.x,p.y,p.z),r);
@@ -129,7 +135,7 @@
           if(u<.9)for(const q of bossTargets(G.boss)){if(o.hit.has(q)||Math.hypot(q.pos.x-o.p.x,q.pos.z-o.p.z)>o.r||q.pos.y>o.top+4)continue;o.hit.add(q);q.vel.y+=16;chill(q,1.8);bxDmg(G.boss,q,20+G.phase*2,T('얼음 기둥','Ice pillar'),'❄️');}
         }
       }
-      if(o.t>=o.end){if(o.ring)FlightResources.drop(o.ring);if(o.beam){o.beam.geometry.dispose();o.beam.material.dispose();}scene.remove(o.m);G.props.splice(i,1);}
+      if(o.t>=o.end){if(o.ring)FlightResources.drop(o.ring);if(o.k==='pillar'&&o.beam){o.beam.geometry.dispose();o.beam.material.dispose();}scene.remove(o.m);G.props.splice(i,1);}
     }
   }
   function chill(q,s){if(q.shieldT>0)return;q.slowT=Math.max(q.slowT||0,s);for(let i=0;i<5;i++)puff(q.envCenter(new V3()).add(new V3(rand(-4,4),rand(-4,4),rand(-4,4))),0xbff4ff,1.2,.9,null,2,.8);}
@@ -138,7 +144,7 @@
 body.glac #glNote.on{display:block;max-width:100%;box-sizing:border-box;padding:5px 14px;border-radius:12px;background:rgba(20,18,58,.86);color:#d9f7ff;font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap;text-align:center;animation:glIn .25s ease-out}
 body.glac #glNote.hot{background:rgba(255,214,92,.95);color:#3a2305}
 @keyframes glIn{from{opacity:0;transform:scale(.8)}}
-body.glcine #hud,body.glcine .tb,body.glcine #joy{opacity:0!important}body.glac #bossIntro.go .bi{animation-delay:3.1s;top:76%;width:100%}body.glac #bossIntro b{white-space:nowrap;font-size:min(52px,8.6vw);letter-spacing:.03em}
+body.glcine #hud,body.glcine .tb,body.glcine #joy{opacity:0!important}body.glac #bossIntro.go .bi{animation-delay:4.2s;top:76%;width:100%}body.glac #bossIntro b{white-space:nowrap;font-size:min(52px,8.6vw);letter-spacing:.03em}
 body.glac #hiBadge,body.glac #uwarn{display:none!important}
 body.glac #feed .fmsg:not(:last-child){display:none}
 body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-child{display:none}
@@ -312,22 +318,48 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     if(!G.under&&G.entry>BURST+.3&&(G.tr-=dt)<=0){G.tr=mobile?.13:.07;for(const [n,x,z] of [['WingTip_L',5.6,1.6],['WingTip_R',-5.6,1.6],['Fluke',0,2.4]])puff(N(n).localToWorld(new V3(x,0,z)),0xe6fbff,n==='Fluke'?1.3:1,mobile?.8:1.1,new V3(0,-3,0),1.5,.55);}N('Heart').getWorldPosition(G.heart);
   }
 
-  // ---- entrance: the iceberg and the camera
-  const bergMat=FlightResources.keep(new THREE.MeshLambertMaterial({color:0x3b80bd,emissive:0x0a2c54,flatShading:true,transparent:true,opacity:.84}));
-  function berg(G){
-    const b=G.boss,g=new THREE.Group(),L=[[0,0,26,58,0]];for(let i=0;i<8;i++){const a=i/8*6.28+rand(-.15,.15);L.push([Math.cos(a)*19,Math.sin(a)*19,rand(12,16),rand(28,44),.22]);}for(let i=0;i<13;i++){const a=i/13*6.28+rand(-.15,.15);L.push([Math.cos(a)*35,Math.sin(a)*35,rand(8,11),rand(11,23),.36]);}
-    for(const [x,z,r,h,tl] of L){const m=new THREE.Mesh(spikeGeo,bergMat),a=Math.atan2(z,x);m.scale.set(r,h,r);m.position.set(x,SEA-1,z);m.rotation.set(Math.sin(a)*tl,rand(0,6),-Math.cos(a)*tl);g.add(m);}
-    const c=new THREE.Mesh(shadowGeo,new THREE.MeshBasicMaterial({map:crackTex(),color:0x9ffcff,transparent:true,opacity:.15,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));c.rotation.x=-Math.PI/2;c.position.y=SEA+2.4;c.scale.setScalar(150);g.add(c);G.crackM=c;
-    const h=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x59fff0,transparent:true,opacity:0,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,fog:false}));h.position.y=SEA+20;h.renderOrder=6;g.add(h);G.bergGlow=h;
-    g.position.set(b.pos.x,0,b.pos.z);scene.add(g);G.berg=g;
+  // ---- entrance: the frozen sea and the camera
+  const ICE=SEA+4.6;
+  function freeze(G){
+    const b=G.boss,g=new THREE.Group();g.position.set(b.pos.x,ICE,b.pos.z);G.ice=g;G.plates=[];G.beat=0;
+    if(sheet){const c=sheet.clone(true);g.add(c);for(const p of c.children){const r=Math.hypot(p.position.x,p.position.z)||1;G.plates.push({p,r,x:p.position.x,z:p.position.z,ux:p.position.x/r,uz:p.position.z/r,mid:p.name.startsWith('Mid'),d:0,tilt:0,tv:0,ph:rand(0,6.28),out:0});}}
+    const plane=(map,color,add,y,size)=>{const m=new THREE.Mesh(shadowGeo,new THREE.MeshBasicMaterial({map,color,transparent:true,opacity:0,depthWrite:false,depthTest:y<0,fog:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.rotation.x=-Math.PI/2;m.position.y=y;m.scale.setScalar(size);m.renderOrder=y<0?0:4;g.add(m);return m;};
+    G.iShade=plane(shadowMat.map,0x021020,false,.35,1);G.iGlow=plane(glowTex(),0x4ff4f2,true,.5,60);G.iGap=plane(glowTex(),0x36e6ff,true,-3.4,150);
+    scene.add(g);
+  }
+  function under(G,t,dt){ // t: 0..BURST
+    const b=G.boss,go=ease(t/1.7),far=(1-go)*105,a=b.yaw+.9,sx=-Math.sin(a)*far,sz=-Math.cos(a)*far,rise=ease((t-1.2)/2.2);
+    G.iShade.position.x=G.iGlow.position.x=sx;G.iShade.position.z=G.iGlow.position.z=sz;G.iShade.rotation.z=(1-go)*(a+Math.PI)+go*(b.yaw+Math.PI)+Math.sin(t*3)*.08;G.iShade.scale.set(78+26*rise,96+26*rise,1);G.iShade.material.opacity=Math.min(1,t*2)*(.62+.2*rise);
+    const BT=[1.5,2.15,2.7,3.1],n=G.beat;if(n<BT.length&&t>=BT[n]){G.beat++;G.thump=1;sfx('boom',b.pos,.3+n*.18);if(n){camShake=Math.max(camShake,.12+.08*n);for(let k=0;k<6+n*3;k++){const e=rand(0,6.28),d=rand(5,30);puff(new V3(b.pos.x+Math.cos(e)*d,ICE+1,b.pos.z+Math.sin(e)*d),0xf2fbff,rand(.8,1.6),rand(.7,1.2),new V3(Math.cos(e)*4,rand(5,14),Math.sin(e)*4),2,.8);}}
+      for(const p of G.plates){const w=Math.max(0,1-p.r/(34+n*14));p.tv+=(p.mid?1:.4)*w*(n+1)*.16*(Math.random()<.5?-1:1);p.out+=w*(n+1)*.55;}}
+    G.thump=Math.max(0,(G.thump||0)-dt*2.6);
+    G.iGlow.material.opacity=Math.min(1,t*1.4)*(.30+.25*rise+.45*G.thump);G.iGlow.scale.setScalar(34+22*rise+30*G.thump);G.iGap.material.opacity=Math.min(1,(G.beat*.2)+.5*G.thump);
+    for(const p of G.plates)p.lift=(p.mid?1:.35)*Math.max(0,1-p.r/48)*(rise*2.2+G.thump*1.5);
   }
   function burst(G){
-    const b=G.boss;G.burst=true;
-    for(const m of G.berg.children.slice())if(m.geometry===spikeGeo){const p=m.getWorldPosition(new V3()),a=Math.atan2(p.z-b.pos.z,p.x-b.pos.x)+rand(-.3,.3),v=rand(20,42),q=m.quaternion.clone();G.berg.remove(m);m.position.copy(p).setY(SEA+rand(3,14));m.quaternion.copy(q);m.scale.multiplyScalar(rand(.55,.8));scene.add(m);G.props.push({m,k:'floe',t:0,end:3.6,v:new V3(Math.cos(a)*v,rand(30,58),Math.sin(a)*v),w:new V3(rand(-2.6,2.6),rand(-2,2),rand(-2.6,2.6))});}
-    dropBerg(G);splash(b.pos.x,b.pos.z,1.35);sfx('roar',b.pos);camShake=Math.max(camShake,.6);G.burstT=1;
-    for(let i=0;i<(mobile?18:34);i++){const a=rand(0,6.28);puff(new V3(b.pos.x+Math.cos(a)*rand(4,24),SEA+rand(4,36),b.pos.z+Math.sin(a)*rand(4,24)),i%3?0xf4fdff:0x9ff2ff,rand(2.4,4.4),rand(.9,1.6),new V3(Math.cos(a)*rand(14,34),rand(8,30),Math.sin(a)*rand(14,34)),2,.9);}
+    const b=G.boss;G.burst=true;if(!G.ice)freeze(G);
+    for(const p of G.plates.slice()){
+      if(p.mid&&p.r<30){const m=p.p,v=rand(13,30);m.getWorldPosition(cpv);G.ice.children[0].remove(m);m.position.copy(cpv);m.position.y+=1;scene.add(m);G.plates.splice(G.plates.indexOf(p),1);
+        G.props.push({m,k:'floe',t:0,end:4,v:new V3(p.ux*v,rand(24,46)*(1.15-p.r/60),p.uz*v),w:new V3(p.uz*rand(.8,2.2)+rand(-.5,.5),rand(-.6,.6),-p.ux*rand(.8,2.2)+rand(-.5,.5))});}
+      else{p.out+=16*Math.exp(-p.r/40)+2;p.tv+=1.5*Math.exp(-(p.r-24)/26);p.lift=0;}
+    }
+    G.iShade.material.opacity=G.iGlow.material.opacity=0;G.iGap.material.opacity=.9;
+    splash(b.pos.x,b.pos.z,1.35);sfx('roar',b.pos);camShake=Math.max(camShake,.6);G.burstT=1;
+    for(let i=0;i<(mobile?18:34);i++){const a=rand(0,6.28);puff(new V3(b.pos.x+Math.cos(a)*rand(4,24),SEA+rand(4,30),b.pos.z+Math.sin(a)*rand(4,24)),i%3?0xf4fdff:0xbfeefa,rand(2,3.8),rand(.9,1.6),new V3(Math.cos(a)*rand(12,30),rand(10,34),Math.sin(a)*rand(12,30)),2,.8);}
   }
-  function dropBerg(G){if(!G.berg)return;scene.remove(G.berg);G.crackM.material.dispose();G.bergGlow.material.dispose();if(!G.burst)G.burst=true;}
+  const cpv=new V3();
+  // plates rock on the swell, drift apart, and after the entrance they slowly go under
+  function tickIce(G,dt){
+    if(!G.ice)return;const gone=G.entry-INTRO-1.5;
+    if(G.burst)G.iGap.material.opacity=Math.max(0,G.iGap.material.opacity-dt*.7);
+    if(gone>0){G.ice.position.y=ICE-gone*2.4;if(gone>4.5){dropIce(G);return;}}
+    for(const p of G.plates){
+      p.d+=(p.out-p.d)*Math.min(1,dt*(G.burst?2.2:7));p.tv+=(-p.tilt*9-p.tv*1.5)*dt;p.tilt+=p.tv*dt;p.up=(p.up||0)+((p.lift||0)-(p.up||0))*Math.min(1,dt*9);
+      const s=G.burst?Math.sin(G.entry*1.7+p.ph)*.025:0,q=clamp(p.tilt,-.75,.75)+s;
+      p.p.position.set(p.x+p.ux*p.d,p.up+Math.abs(q)*3+(G.burst?Math.sin(G.entry*1.4+p.ph)*.5:0),p.z+p.uz*p.d);p.p.rotation.set(-p.uz*q,0,p.ux*q);
+    }
+  }
+  function dropIce(G){if(!G.ice)return;scene.remove(G.ice);for(const m of [G.iShade,G.iGlow,G.iGap])m.material.dispose();G.ice=null;G.plates=[];G.burst=true;}
   const _bcam=bxCam;bxCam=function(){return active&&active.entry<INTRO?false:_bcam.apply(this,arguments);};
   const _ucam=updateCamera,cp=new V3(),cl=new V3(),cq=new THREE.Quaternion(),cm=new THREE.Matrix4(),UP=new V3(0,1,0);
   updateCamera=function(dt){
@@ -337,8 +369,8 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
       const f=Math.atan2(player.pos.x-b.pos.x,player.pos.z-b.pos.z);let v=-1e9;for(const d of [.5,-.5,.8,-.8,1.2,-1.2,.25]){const a=f+d,p=cp.set(b.pos.x+Math.sin(a)*R0,20,b.pos.z+Math.cos(a)*R0);let m=30;for(const is of islands)m=Math.min(m,segDist(p,cl.set(b.pos.x,40,b.pos.z),is.c)-is.r*1.05,Math.hypot(is.c.x-p.x,is.c.z-p.z)-is.r-8);m-=Math.abs(d)*3;if(m>v){v=m;G.cam=a;}}
     }
     const rise=ease((t-BURST)/1.9),near=ease((t-BURST-1.5)/1.2),R=R0*(1-.12*ease(t/BURST)-.26*near),a=G.cam+.10*t/INTRO;
-    const top=G.heart.y+(tall?13:15);G.camY=G.camY===undefined?SEA+24:G.camY+((t<BURST?SEA+24:Math.max(SEA+24,top))-G.camY)*Math.min(1,dt*3.4);
-    cp.set(b.pos.x+Math.sin(a)*R,SEA+15+(b.pos.y-SEA-28)*rise,b.pos.z+Math.cos(a)*R);cl.set(b.pos.x,G.camY,b.pos.z);
+    const top=G.heart.y+(tall?13:15),low=ease((t-1.9)/1.5),y0=SEA+4+16*low;G.camY=G.camY===undefined?y0:G.camY+((t<BURST?y0:Math.max(SEA+20,top))-G.camY)*Math.min(1,dt*3.4);
+    cp.set(b.pos.x+Math.sin(a)*R,SEA+78-50*low+(b.pos.y-SEA-41)*rise,b.pos.z+Math.cos(a)*R);cl.set(b.pos.x,G.camY,b.pos.z);
     if(camShake>0)cp.add(new V3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(camShake));
     cm.lookAt(cp,cl,UP);cq.setFromRotationMatrix(cm);const w=ease((t-(INTRO-1.1))/1.1);
     cp.lerp(camera.position,w);cq.slerp(camera.quaternion,w);camera.position.copy(cp);camera.quaternion.copy(cq);
@@ -352,27 +384,25 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
   bossThink=function(b,dt){
     const G=b?.glacion;if(!G)return _think.apply(this,arguments);
     const tg=bossTargets(b);G.entry+=dt;
-    if(G.entry<INTRO){ // entrance: a heart beats inside an iceberg, the ice cracks, the dragon bursts out of it
+    if(G.entry<INTRO){ // entrance: a shadow glides in under the frozen sea, its heart beats, the ice splits and the dragon breaks out
       const q=player;if(q)b.yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);
       b.vel.set(0,0,0);b.input.thrust=b.input.turn=b.input.lift=0;
       if(player?.teamTag)player.teamTag.visible=false;if(b.teamRing)b.teamRing.visible=false;
-      if(!G.berg&&!G.burst)berg(G);if(G.skip&&G.entry<INTRO-1.1){G.skip=false;if(!G.burst)burst(G);G.entry=INTRO-1.1;BX.intro=1.1;}
+      for(const o of balloons)if(o!==b&&o!==player)o.mesh.visible=G.entry>INTRO-1; // allies stay out of the shot
+      if(!G.ice&&!G.burst)freeze(G);if(G.skip&&G.entry<INTRO-1.1){G.skip=false;if(!G.burst)burst(G);G.entry=INTRO-1.1;BX.intro=1.1;}
       const t=G.entry;
-      if(t<BURST){
-        G.sink=-(b.pos.y+86);const u=t/BURST,beat=Math.pow(Math.abs(Math.sin(t*(2.4+u*2.2))),6);
-        G.bergGlow.material.opacity=.25+.35*u+.4*beat;G.bergGlow.scale.setScalar(46+26*u+16*beat);
-        const jit=u>.55?(u-.55)*1.6:0;G.berg.position.x=b.pos.x+rand(-jit,jit);G.berg.position.z=b.pos.z+rand(-jit,jit);
-        for(const [n,at] of [[1,.5],[2,1.2],[3,1.8]])if((G.tap||0)<n&&t>at){G.tap=n;ringFx(new V3(b.pos.x,SEA+1.8,b.pos.z),0x7dfff4,20,60+n*14,.9,true);sfx('boom',b.pos,.35+n*.15);if(n>1){camShake=Math.max(camShake,.25);G.crackM.material.opacity=n===2?.6:1;for(let k=0;k<8;k++)puff(new V3(b.pos.x+rand(-22,22),SEA+rand(8,40),b.pos.z+rand(-22,22)),0xf2fdff,1.6,1,new V3(rand(-6,6),rand(2,9),rand(-6,6)),2,.85);}}
-      }else{if(!G.burst)burst(G);const k=(t-BURST)/2;G.sink=-(b.pos.y+24)*(1-ease(k*1.1+.06));G.pitch=1.0*(1-ease((k-.45)/.5));G.jaw=t<INTRO-1.3?.55:0;G.windT=0;G.roarT=t>BURST+1.7&&t<INTRO-1.2?1:0;}
+      if(t<BURST){G.sink=-(b.pos.y+100);under(G,t,dt);}
+      else{if(!G.burst)burst(G);const k=(t-BURST)/2;G.sink=-(b.pos.y+24)*(1-ease(k*1.1+.06));G.pitch=1.0*(1-ease((k-.45)/.5));G.jaw=t<INTRO-1.3?.55:0;G.windT=0;G.roarT=t>BURST+1.7&&t<INTRO-1.2?1:0;}
+      tickIce(G,dt);
       tickProps(G,dt);pose(G,dt);return;
     }
-    if(!G.on){G.on=true;G.roarT=0;document.body.classList.remove('glcine');G.roll=0;if(player?.teamTag)player.teamTag.visible=false;$('lb'+balloons.indexOf(b))?.classList.add('glOwn');G.sink=G.pitch=G.jaw=0;}
+    tickIce(G,dt);if(!G.on){G.on=true;for(const o of balloons)if(o!==b)o.mesh.visible=true;G.roarT=0;document.body.classList.remove('glcine');G.roll=0;if(player?.teamTag)player.teamTag.visible=false;$('lb'+balloons.indexOf(b))?.classList.add('glOwn');G.sink=G.pitch=G.jaw=0;}
     const focus=BX.intro<=0?think(G,tg,dt):null;G.look=focus?.pos;move(G,focus,tg,dt);tickProps(G,dt);pose(G,dt);
   };
   // after the fall the leftover ice still has to finish
   const _bx=bxTick;bxTick=function(dt){_bx.apply(this,arguments);if(active&&!active.boss.alive){tickProps(active,dt);if(active.boss.removed===false){active.art.rotation.x+=dt*.25;active.nodes.get('Heart').visible=Math.random()>.4;}}};
   const _clear=clearGame;
-  clearGame=function(){if(active){if(active.attack)clear(active.attack);for(const p of active.props){if(p.ring)FlightResources.drop(p.ring);scene.remove(p.m);}active.props.length=0;scene.remove(active.shadow);dropBerg(active);active=null;document.body.classList.remove('glac','glcine');note.className='';}_clear.apply(this,arguments);};
+  clearGame=function(){if(active){if(active.attack)clear(active.attack);for(const p of active.props){if(p.ring)FlightResources.drop(p.ring);scene.remove(p.m);}active.props.length=0;scene.remove(active.shadow);dropIce(active);active=null;document.body.classList.remove('glac','glcine');note.className='';}_clear.apply(this,arguments);};
 
   // ---- menu: boss selection window, plus "again" after the battle
   function begin(){const keep=settings.map;next=true;settings.mode='boss';settings.map='ice';try{startGame();}finally{next=false;settings.map=keep;}}
