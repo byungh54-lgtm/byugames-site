@@ -4,8 +4,8 @@
 (() => {
   const T=(ko,en)=>uiLanguage==='en'?en:ko,BASE='/balloon-dev/v5.3-glacion/';
   const NAME=()=>T('빙하의 심장, 글라키온','Glacion, Heart of the Glacier'),SHORT=()=>T('글라키온','Glacion');
-  const SEA=-10.5,HP=4600,SCALE=2.85,OPEN=1.7,SHUT=.7,DIST=96,INTRO=7.8,BURST=3.5,FAR=[0,96,91,84],RUSH=[0,1,1.2,1.45],FLAP=[0,3,2.4,1.8];
-  const mobile=IS_TOUCH,url=BASE+(mobile?'glacion_mobile.glb':'glacion.glb')+'?v=1';
+  const SEA=-10.5,HP=4600,SCALE=3.55,OPEN=1.7,SHUT=.7,DIST=102,INTRO=7.8,BURST=3.5,FAR=[0,102,96,90],RUSH=[0,1,1.2,1.45],FLAP=[0,3,2.4,1.8];
+  const mobile=IS_TOUCH,url=BASE+(mobile?'glacion_mobile.glb':'glacion.glb')+'?v=2';
   let sheet=null,pieces=[],template=null,loading=null,failed=false,next=false,active=null;
   const WHITE=new THREE.Color(0xdff6ff),E3=new THREE.Euler(),Q=new THREE.Quaternion();
   const ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
@@ -58,30 +58,31 @@
     }
     const b=new Balloon({team:1,name:SHORT(),typeKey:'jammer',variant:'alchemist',pal:palById('night'),emb:'crown',isPlayer:false,pos,yaw:player?Math.atan2(player.pos.x-pos.x,player.pos.z-pos.z):a+Math.PI});
     for(const o of b.mesh.children)o.visible=false;
-    b.pilot=null;b.flame=new THREE.Object3D();b.boss=true;b.size=4.6;b.mesh.scale.setScalar(1);
+    b.pilot=null;b.flame=new THREE.Object3D();b.boss=true;b.size=5.4;b.mesh.scale.setScalar(1);
     b.mods=Object.assign({},b.mods,{dmgTaken:1});
     b.maxEnv=b.env=Math.round(HP*({easy:.75,normal:1,hard:1.25,hell:1.6}[DIFF.id]||1));b.bs={phase:1,warn:[]};
-    const art=template.clone(true);art.name='GlacionModel';art.rotation.order='YXZ';art.rotation.y=Math.PI;art.scale.setScalar(SCALE);b.mesh.add(art);
+    const art=template.clone(true);art.name='GlacionModel';art.rotation.order='YXZ';art.rotation.y=Math.PI;art.scale.set(SCALE*1.2,SCALE*1.14,SCALE);b.mesh.add(art);
     const nodes=new Map(),mats=new Map(),glow={};
     art.traverse(n=>{
       nodes.set(n.name,n);n.userData.rest=n.quaternion.clone();
       if(!n.isMesh)return;n.castShadow=false;n.frustumCulled=false;const o=n.material;
       if(!mats.has(o)){
         const g=o.name.startsWith('Glow_'),m=g?new THREE.MeshBasicMaterial({color:o.name==='Glow_Heart'?0x7dfff4:o.name==='Glow_Eye'?0xffd84a:0x4ff4f2,fog:false}):
-          new THREE.MeshLambertMaterial({color:o.name==='Horn'?0xffc648:o.name==='Fin'?0xd2c4ff:o.name==='Scale'?0xcfdcff:o.vertexColors?0xffffff:o.color.clone(),vertexColors:!!o.vertexColors,side:o.side,emissive:o.name==='Horn'?0x5a3a08:o.name==='Mouth'?0x1a3c86:o.name==='Fin'?0x1c2470:0x0c2450});
+          new THREE.MeshLambertMaterial({color:o.name==='Pupil'?0x060a1c:o.name==='Tooth'?0xfffbf0:o.name==='Mouth'?0x0c1c4c:o.name==='Tongue'?0x2c7fb0:o.name==='Horn'?0xffc648:o.name==='Fin'?0xd2c4ff:o.name==='Scale'?0xcfdcff:o.vertexColors?0xffffff:o.color.clone(),vertexColors:!!o.vertexColors&&!['Pupil','Mouth','Tongue'].includes(o.name),side:o.side,emissive:o.name==='Pupil'?0x000000:o.name==='Horn'?0x5a3a08:o.name==='Mouth'?0x07123a:o.name==='Tooth'?0x6a6658:o.name==='Tongue'?0x123a5c:o.name==='Fin'?0x1c2470:0x0c2450});
         m.name=o.name;m.fog=false;if(m.emissive)m.userData.e0=m.emissive.clone();mats.set(o,m);if(g)glow[o.name]=m;
       }
       n.material=mats.get(o);
     });
-    const mouth=new THREE.Object3D();mouth.position.set(0,-.5,-4.6);nodes.get('Head').add(mouth);
+    nodes.get('Head').scale.setScalar(1.42);const mouth=new THREE.Object3D();mouth.position.set(0,-.5,-4.6);nodes.get('Head').add(mouth);const throat=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x3fe9ff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));throat.position.set(0,-.75,-1.5);throat.scale.setScalar(2.4);nodes.get('Head').add(throat);
+    const eyes=[1,-1].map(k=>{const e=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffa21e,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));e.position.set(k*1.24,.52,-2.86);e.scale.setScalar(.9);nodes.get('Head').add(e);return e;});
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x59fff0,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));halo.scale.setScalar(7);nodes.get('Heart').add(halo);
-    const G={boss:b,art,nodes,mats,glow,mouth,halo,phase:1,attack:null,nextIn:1.6,seq:0,age:0,open:0,openT:0,jaw:0,sink:0,pitch:0,flap:1,under:false,turn:0,theta:0,swim:0,wv:0,fl:0,bank:0,wind:0,windT:0,burstT:0,hit:0,hitCd:0,rushIn:9,roarT:0,combo:0,tr:0,anchor:null,entry:0,burst:false,props:[],heart:new V3()};
+    const G={boss:b,art,nodes,mats,glow,mouth,throat,eyes,halo,phase:1,attack:null,nextIn:1.6,seq:0,age:0,open:0,openT:0,jaw:0,sink:0,pitch:0,flap:1,under:false,turn:0,theta:0,swim:0,wv:0,fl:0,bank:0,wind:0,windT:0,burstT:0,hit:0,hitCd:0,rushIn:9,roarT:0,combo:0,tr:0,anchor:null,entry:0,burst:false,props:[],heart:new V3()};
     b.glacion=G;G.sink=-(pos.y+86);
     b.envCenter=v=>(v||new V3()).copy(G.heart);
     const sh=new THREE.Mesh(shadowGeo,shadowMat);shadowMat.opacity=.6;sh.rotation.x=-Math.PI/2;sh.renderOrder=1;scene.add(sh);G.shadow=sh;
     b.syncMesh();pose(G,0);
     const base=b.dispose.bind(b);
-    b.dispose=()=>{for(const p of G.props)scene.remove(p.m);G.props.length=0;dropIce(G);scene.remove(G.shadow);b.mesh.remove(art);halo.material.dispose();for(const m of mats.values())FlightResources.free(m);base();};
+    b.dispose=()=>{for(const p of G.props)scene.remove(p.m);G.props.length=0;dropIce(G);scene.remove(G.shadow);b.mesh.remove(art);halo.material.dispose();throat.material.dispose();for(const e of eyes)e.material.dispose();for(const m of mats.values())FlightResources.free(m);base();};
     balloons.push(b);boss=b;active=G;document.body.classList.add('glac');$('assistMode').textContent=assistLabel(assistMode);
     $('bossBar').classList.remove('hidden');$('bossBar').querySelector('b').textContent=NAME();
     feed(T('얼음 바다 밑에서 심장 소리가 들립니다…','A heartbeat echoes under the frozen sea…'));
@@ -105,7 +106,7 @@
     if(b.L<=.66&&G.phase===1)phase(G,2);if(b.L<=.33&&G.phase===2)phase(G,3);
   };
   function phase(G,n){
-    G.phase=n;G.roarT=1.5;G.combo=0;G.boss.bs.phase=n;BX.phase=n;sfx('roar',G.heart);flash=Math.max(flash,.35);camShake=Math.max(camShake,.5);
+    G.phase=n;G.roarT=1.5;G.combo=0;G.boss.bs.phase=n;BX.phase=n;sfx('roar',G.heart);flash=Math.max(flash,.35);frost(.8);camShake=Math.max(camShake,.5);
     feed(n===2?T('❄️ 글라키온이 화났어요! 얼음 기둥이 많아집니다','❄️ Glacion is enraged! More ice pillars'):T('💙 심장이 폭주합니다! 마지막 힘을 다해요','💙 The heart is overloading! Final stand'));
     ringFx(G.heart.clone(),0x8ff6ff,4,60,.9,false);shards(G.heart,14);
   }
@@ -140,7 +141,7 @@
   }
   function chill(q,s){if(q.shieldT>0)return;q.slowT=Math.max(q.slowT||0,s);for(let i=0;i<5;i++)puff(q.envCenter(new V3()).add(new V3(rand(-4,4),rand(-4,4),rand(-4,4))),0xbff4ff,1.2,.9,null,2,.8);}
   const note=document.createElement('div');note.id='glNote';$('flightAlerts').append(note);
-  const css=document.createElement('style');css.textContent=`#glNote{display:none}.glOwn{display:none!important}
+  const css=document.createElement('style');css.textContent=`#glFrost{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:none}#glNote{display:none}.glOwn{display:none!important}
 body.glac #glNote.on{display:block;max-width:100%;box-sizing:border-box;padding:5px 14px;border-radius:12px;background:rgba(20,18,58,.86);color:#d9f7ff;font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap;text-align:center;animation:glIn .25s ease-out}
 body.glac #glNote.hot{background:rgba(255,214,92,.95);color:#3a2305}
 @keyframes glIn{from{opacity:0;transform:scale(.8)}}
@@ -166,8 +167,15 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
   const _zone=updateZone;updateZone=function(dt){return _zone.call(this,active?dt*.5:dt);};
 
   // ---- attacks
-  const LIST={1:['pillars','breath','pillars','dive'],2:['breath','pillars','dive'],3:['dive','pillars','breath','pillars']};
+  const LIST={1:['devour','pillars','breath','dive'],2:['breath','devour','pillars','dive'],3:['dive','devour','pillars','breath']};
   function open(G,s){G.openT=s;say(T('💙 심장이 열렸다! 지금!','💙 Heart exposed! Fire!'),true);sfx('ready',null,.6);}
+  // frost creeping in from the edges of the screen
+  const fr=document.createElement('canvas');fr.id='glFrost';fr.width=360;fr.height=640;document.body.append(fr);let frostT=0;
+  {const x=fr.getContext('2d'),W=360,H=640,g=x.createRadialGradient(W/2,H/2,H*.24,W/2,H/2,H*.60);g.addColorStop(0,'rgba(225,246,255,0)');g.addColorStop(.6,'rgba(215,242,255,.38)');g.addColorStop(1,'rgba(240,251,255,.96)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const grow=(px,py,a,l,w)=>{if(l<5)return;const nx=px+Math.cos(a)*l,ny=py+Math.sin(a)*l;x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();grow(nx,ny,a+rand(-.2,.2),l*.8,w*.8);if(Math.random()<.85)grow(nx,ny,a+1.05,l*.5,w*.6);if(Math.random()<.85)grow(nx,ny,a-1.05,l*.5,w*.6);};
+    for(let i=0;i<54;i++){const e=i%4,q=Math.random(),px=e===0?0:e===1?W:q*W,py=e===2?0:e===3?H:q*H;grow(px,py,Math.atan2(H/2-py,W/2-px)+rand(-.5,.5),rand(16,30),1.7);}}
+  function frost(v){frostT=Math.max(frostT,v);}
+  function tickFrost(dt){frostT=Math.max(0,frostT-dt*.75);fr.style.opacity=Math.min(1,frostT).toFixed(2);fr.style.display=frostT>.01?'block':'none';}
   const fanGeo=FlightResources.keep(new THREE.CircleGeometry(150,20,Math.PI/2-.55,1.1));
   const jetGeo=FlightResources.keep((()=>{const g=new THREE.ConeGeometry(1,1,18,1,true);g.translate(0,-.5,0);g.rotateX(-Math.PI/2);return g;})()); // tip at the mouth, opens along +z
   function think(G,tg,dt){
@@ -178,13 +186,26 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
       if(G.openT>0)return focus;G.nextIn-=dt;if(!focus)return focus;
       if(G.rushIn<=0&&!G.combo){G.rushIn=rand(12,16);A=G.attack={k:'rush',t:0,hit:new Set(),who:player?.alive?player:focus,s:Math.random()<.5?-1:1};sfx('roar',G.heart);return focus;}
       if(G.nextIn>0)return focus;
-      const L=LIST[G.phase],k=L[G.seq++%L.length];A=G.attack={k,t:0,hit:new Set(),who:k==='breath'&&player?.alive?player:focus,s:Math.random()<.5?-1:1};sfx('warn');
-      say(k==='breath'?T('❄️ 얼음 숨결! 위나 아래로 피해요','❄️ Ice breath! Go up or down'):k==='pillars'?T('🧊 얼음 기둥! 빨간 원에서 나와요','🧊 Ice pillars! Leave the red rings'):T('🌊 잠수! 빨간 원에서 벗어나요','🌊 Diving! Leave the red ring'));
+      const L=LIST[G.phase],k=L[G.seq++%L.length];A=G.attack={k,t:0,hit:new Set(),who:(k==='breath'||k==='devour')&&player?.alive?player:focus,s:Math.random()<.5?-1:1};sfx('warn');
+      say(k==='devour'?T('🐲 덮쳐서 삼키려 해요! 뒤로 도망쳐요!','🐲 It wants to swallow you! Back away!'):k==='breath'?T('❄️ 얼음 숨결! 위나 아래로 피해요','❄️ Ice breath! Go up or down'):k==='pillars'?T('🧊 얼음 기둥! 빨간 원에서 나와요','🧊 Ice pillars! Leave the red rings'):T('🌊 잠수! 빨간 원에서 벗어나요','🌊 Diving! Leave the red ring'));
     }
     A.t+=dt;
     if(A.k==='rush'){ // charge up close, bank hard past the player, swing back out. No damage, pure menace.
       const t=A.t*RUSH[G.phase];G.windT=t<.7?1:0;if(t>=.7&&!A.go){A.go=true;G.burstT=1;sfx('boost',G.heart,.9);}G.jaw=t>.7&&t<2.2?.42:0;
       if(t>=5){G.attack=null;G.jaw=0;G.nextIn=G.phase>1?.1:.8;}
+    }else if(A.k==='devour'){ // the signature: rears up, throws itself at the player with its jaws wide open, sucks the air in, and snaps
+      const q=A.who,m=G.mouth.getWorldPosition(new V3());
+      G.windT=A.t<1.15?1:0;G.jaw=A.t<.9?.15:A.t<3?.74:Math.max(0,.74-(A.t-3)*14);G.recoil=A.t>3.05?ease((A.t-3.05)/.25)*(1-ease((A.t-3.5)/.7)):0;
+      if(A.t>1.2&&!A.go){A.go=true;G.burstT=1;sfx('roar',m);sfx('boost',m,1);}
+      if(!A.ring&&A.t>.2){A.ring=brandMarker(q.pos.clone(),30);A.zone=q.pos.clone();}
+      if(A.t>1.9&&A.t<3){ // everything near is dragged into the throat
+        frost(.35+.35*(A.t-1.9));camShake=Math.max(camShake,.16);
+        for(const o of tg){const v=m.clone().sub(o.envCenter(new V3())),d=v.length();if(d<62)o.vel.addScaledVector(v.normalize(),dt*(16+G.phase*3));}
+        for(let i=0;i<(mobile?2:4);i++){const a=rand(0,6.28),R=rand(18,34),f=A.dir||new V3(0,0,1),p=m.clone().addScaledVector(f,rand(16,34)).add(new V3(Math.cos(a)*R,Math.sin(a)*R,Math.sin(a+1)*R*.4));puff(p,i%2?0xf4fdff:0x9ff2ff,rand(1,1.8),.5,m.clone().sub(p).multiplyScalar(2),.5,.9);}
+      }
+      if(A.t>=3&&!A.bit){A.bit=true;sfx('boom',m,1);camShake=Math.max(camShake,.55);shards(m,16);ringFx(m.clone(),0xe8fbff,5,46,.6,false);if(A.ring){FlightResources.drop(A.ring);A.ring=null;}
+        for(const o of tg)if(o.envCenter(new V3()).distanceTo(m)<31){const v=o.pos.clone().sub(m).setY(0).normalize().multiplyScalar(30);v.y=6;o.vel.add(v);chill(o,3);bxDmg(b,o,34+G.phase*4,T('얼음 이빨','Ice fangs'),'🐲');if(o===player)frost(1.25);}}
+      if(A.t>4.4){G.recoil=0;done(G,3.6);}
     }else if(A.k==='breath'){ // breathes in, then sweeps the ice across 60 degrees
       const m=G.mouth.getWorldPosition(new V3()),P=.95,E=2.75;
       G.windT=A.t<P-.1?1:0;G.jaw=A.t<.35?0:A.t<E?.5:Math.max(0,.5-(A.t-E)*1.6);G.recoil=A.t>E?ease((A.t-E)/.2)*(1-ease((A.t-E-.25)/.4)):0;
@@ -255,6 +276,13 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
       const R=u<.7?w.R+5*ease(u/.7):u<2?w.R+5+(68-w.R-5)*ease((u-.7)/1.3):u<3?68+8*(u-2):76+(D-76)*ease((u-3)/1.6),th=w.th+w.s*(u<1.25?0:.85*ease((u-1.25)/2.3));
       b.pos.x=p.pos.x+Math.sin(th)*R;b.pos.z=p.pos.z+Math.cos(th)*R;b.pos.y+=(clamp(p.pos.y+(u<2?4:16),44,CEIL-20)-b.pos.y)*Math.min(1,dt*1.8);near=62;
       G.theta=th;G.anchor.x=p.pos.x;G.anchor.z=p.pos.z;G.swim=0;G.goal=undefined;
+    }else if(A==='devour'){
+      const w=G.attack,u=w.t,o=w.who;if(!w.from){w.from=b.pos.clone();w.th=Math.atan2(b.pos.x-o.pos.x,b.pos.z-o.pos.z);}
+      const gz=w.zone||o.pos,m=G.mouth.getWorldPosition(new V3()),off=m.sub(b.pos),near2=u<1.2?0:u<3?ease((u-1.2)/.7):1-ease((u-3.15)/1.1);
+      const back=b.pos.clone().lerp(new V3(o.pos.x+Math.sin(w.th)*(D+8),clamp(o.pos.y+20,48,CEIL-14),o.pos.z+Math.cos(w.th)*(D+8)),Math.min(1,dt*2));
+      const at=new V3(gz.x+Math.sin(w.th)*21-off.x,gz.y+15-off.y,gz.z+Math.cos(w.th)*21-off.z);
+      if(near2>0){if(!w.p0)w.p0=b.pos.clone();const home=u<3?w.p0:back;b.pos.lerp(home.clone().lerp(at,near2),Math.min(1,dt*(u<3?9:4)));}else b.pos.copy(back);
+      w.dir=new V3(-Math.sin(w.th),0,-Math.cos(w.th));near=0;G.theta=w.th;G.anchor.x=o.pos.x;G.anchor.z=o.pos.z;G.swim=0;G.goal=undefined;
     }else if(A!=='dive'){
       if(G.back){G.theta=Math.atan2(b.pos.x-G.anchor.x,b.pos.z-G.anchor.z);G.swim=0;G.back=false;}
       if((G.look2=(G.look2||0)-dt)<=0){G.look2=.6;G.goal=best(p.pos,G.theta,D,1.5);}
@@ -270,7 +298,8 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     }
     const vx=b.pos.x-ox,vz=b.pos.z-oz,q=focus||p,f=Math.atan2(p.pos.x-b.pos.x,p.pos.z-b.pos.z);
     let yaw=b.yaw,rate=2;
-    if(A==='rush'){const u=G.attack.t*V;yaw=u>1.4&&u<3.1?Math.atan2(vx,vz):f;rate=4;}
+    if(A==='devour'){yaw=G.attack.th+Math.PI;rate=6;}
+    else if(A==='rush'){const u=G.attack.t*V;yaw=u>1.4&&u<3.1?Math.atan2(vx,vz):f;rate=4;}
     else if((G.attack||G.openT>0)&&A!=='dive')yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);
     else if(A!=='dive'){const s=Math.hypot(vx,vz)>dt*3?angDiff(f,Math.atan2(vx,vz)):0;yaw=f+clamp(s,-1.05,1.05);}
     else if(G.attack.t>4)yaw=f;
@@ -290,7 +319,7 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     G.fl=(G.fl+dt/FLAP[G.phase]*(A?.k==='rush'?1.7:G.openT>0?.8:1))%1;const beatWing=p=>{p=((p%1)+1)%1;return p<.66?-1+2*ease(p/.66):1-2*ease((p-.66)/.34);};
     const f=beatWing(G.fl),g=beatWing(G.fl-.11),lift=G.fl>.66?Math.sin((G.fl-.66)/.34*Math.PI):-.25*Math.sin(G.fl/.66*Math.PI);
     G.heave=(G.heave||0)+(lift-(G.heave||0))*Math.min(1,dt*8);
-    G.art.position.y=G.sink+Math.sin(w*.7)*1.2+G.heave*3.4-W*2.5+2;G.art.rotation.x=G.pitch+Math.sin(w-.5)*.045+W*.10-B*.12+R*.22;
+    G.art.position.y=G.sink+Math.sin(w*.7)*1.2+G.heave*3.4-W*2.5-(G.entry<INTRO?0:11);G.art.rotation.x=G.pitch+Math.sin(w-.5)*.045+W*.10-B*.12+R*.22;
     G.art.rotation.y=Math.PI+Math.sin(w)*.13+H*.05;G.art.rotation.z=G.bank+(G.roll||0)+Math.sin(w+.6)*.05;
     for(let i=1;i<=5;i++)turn(N('Tail_'+i),Math.sin(w*.9-i*.75)*(.09+.015*i)+B*.05,Math.sin(w-i*.8)*(.17+.05*i)-G.bank*.22,Math.sin(w-i*.8)*.05);
     turn(N('Fluke'),Math.sin(w*.9-4.6)*.3,Math.sin(w-4.8)*.35,0);
@@ -303,14 +332,14 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     const lift2=W*.34+R*.30+(G.recoil||0)*.26-B*.16,rc=G.recoil||0;
     turn(N('Neck_1'),Math.sin(w*.9+.6)*.06+lift2,G.hy*.25-Math.sin(w+.5)*.12+H*.10,0);turn(N('Neck_2'),Math.sin(w*.9)*.06+lift2*.6,G.hy*.28+Math.sin(w-.4)*.10+H*.10,0);
     turn(N('Neck_3'),Math.sin(w*.9-.6)*.05-W*.25+R*.12,G.hy*.24+Math.sin(w-1.1)*.10-H*.06,0);turn(N('Head'),G.hx*.8-W*.38+R*.18+rc*.2+B*.10,G.hy*.3+Math.sin(w-1.7)*.07-H*.12,Math.sin(w-1.2)*.06+H*.14);
-    G.jawN=(G.jawN||0)+(G.jaw-(G.jawN||0))*Math.min(1,dt*9);turn(N('Jaw'),.2-G.jawN,0,0);
+    G.jawN=(G.jawN||0)+(G.jaw-(G.jawN||0))*Math.min(1,dt*9);turn(N('Jaw'),.2-G.jawN,0,0);G.throat.material.opacity=clamp((G.jawN-.15)*1.7,0,.95);G.throat.scale.setScalar(1.6+G.jawN*2+.3*Math.sin(t*22));
     {const b=G.boss,h=clamp((G.sink+b.pos.y-SEA)/90,0,1),z=G.entry<BURST?.35+.65*ease(G.entry/BURST):1;G.shadow.position.set(b.pos.x,SEA+1.9,b.pos.z);G.shadow.rotation.z=b.yaw+Math.PI;{const u=G.under?1.25:1;G.shadow.scale.set(120*u*z*(1-.15*h),135*u*z*(1-.15*h),1);shadowMat.opacity+=((G.under?.9:.6)-shadowMat.opacity)*Math.min(1,dt*4);}G.shadow.visible=b.alive;}
     // ribs open around the heart, heart beats
     if(G.openT>0){G.openT-=dt;G.open+=(1-G.open)*Math.min(1,dt*7);}else G.open+=(0-G.open)*Math.min(1,dt*6);
     turn(N('HeartCover_L'),0,-G.open*.75,0);turn(N('HeartCover_R'),0,G.open*.75,0);
     const rate=G.phase===3?3.2:G.phase===2?2.4:1.7,bt=(t*rate)%1,beat=Math.exp(-bt*7)+.6*Math.exp(-Math.abs(bt-.22)*14),s=.82+.12*beat+(.26+.22*beat)*G.open+.2*W;
     N('Heart').scale.setScalar(s);G.halo.material.opacity=Math.min(.75,.26+.25*beat+.2*G.open+.35*W);G.halo.scale.setScalar(5+1.5*beat+(2.5+3*beat)*G.open+5*W);
-    G.glow.Glow_Heart.color.setRGB(.35+.5*beat*.6+.35*G.open,.95,1);const v=.55+.45*beat;G.glow.Glow_Vein.color.setRGB(.12*v,.86*v+.1,.95*v+.05);
+    G.glow.Glow_Heart.color.setRGB(.35+.5*beat*.6+.35*G.open,.95,1);for(const e of G.eyes){e.material.color.setHex(G.phase===3?0xff5a2a:0xffc22e);e.scale.setScalar(.95+.3*W+.2*beat);}const v=.55+.45*beat;G.glow.Glow_Vein.color.setRGB(.12*v,.86*v+.1,.95*v+.05);
     if(G.phase===3)G.glow.Glow_Eye.color.setRGB(1,.25+.3*beat,.2);
     for(const m of G.mats.values())if(m.userData.e0)m.emissive.copy(m.userData.e0).lerp(WHITE,G.hit*.2);
     G.boss.syncMesh();G.art.updateWorldMatrix(true,true);
@@ -368,9 +397,10 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     if(G.cam===undefined){ // the side with the clearest view of the iceberg
       const f=Math.atan2(player.pos.x-b.pos.x,player.pos.z-b.pos.z);let v=-1e9;for(const d of [.5,-.5,.8,-.8,1.2,-1.2,.25]){const a=f+d,p=cp.set(b.pos.x+Math.sin(a)*R0,20,b.pos.z+Math.cos(a)*R0);let m=30;for(const is of islands)m=Math.min(m,segDist(p,cl.set(b.pos.x,40,b.pos.z),is.c)-is.r*1.05,Math.hypot(is.c.x-p.x,is.c.z-p.z)-is.r-8);m-=Math.abs(d)*3;if(m>v){v=m;G.cam=a;}}
     }
-    const rise=ease((t-BURST)/1.9),near=ease((t-BURST-1.5)/1.2),R=R0*(1-.12*ease(t/BURST)-.26*near),a=G.cam+.10*t/INTRO;
+    const rise=ease((t-BURST)/1.9),near=ease((t-BURST-1.45)/.75),R=R0*(1-.12*ease(t/BURST)-(tall?.22:.2)*near),a=G.cam+.10*t/INTRO;
     const top=G.heart.y+(tall?13:15),low=ease((t-1.9)/1.5),y0=SEA+4+16*low;G.camY=G.camY===undefined?y0:G.camY+((t<BURST?y0:Math.max(SEA+20,top))-G.camY)*Math.min(1,dt*3.4);
     cp.set(b.pos.x+Math.sin(a)*R,SEA+78-50*low+(b.pos.y-SEA-41)*rise,b.pos.z+Math.cos(a)*R);cl.set(b.pos.x,G.camY,b.pos.z);
+    if(near>0){const m=G.mouth.getWorldPosition(new V3());cl.lerp(m,near);cp.y+=(m.y+3-cp.y)*near;}
     if(camShake>0)cp.add(new V3(rand(-1,1),rand(-1,1),rand(-1,1)).multiplyScalar(camShake));
     cm.lookAt(cp,cl,UP);cq.setFromRotationMatrix(cm);const w=ease((t-(INTRO-1.1))/1.1);
     cp.lerp(camera.position,w);cq.slerp(camera.quaternion,w);camera.position.copy(cp);camera.quaternion.copy(cq);
@@ -385,14 +415,14 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     const G=b?.glacion;if(!G)return _think.apply(this,arguments);
     const tg=bossTargets(b);G.entry+=dt;
     if(G.entry<INTRO){ // entrance: a shadow glides in under the frozen sea, its heart beats, the ice splits and the dragon breaks out
-      const q=player;if(q)b.yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);
+      const q=player;if(q){const p=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z),f=G.cam===undefined?0:ease((G.entry-BURST-.9)/.9)*(1-ease((G.entry-INTRO+1)/.9));b.yaw=p+angDiff(p,G.cam===undefined?p:G.cam+.08)*f;}
       b.vel.set(0,0,0);b.input.thrust=b.input.turn=b.input.lift=0;
       if(player?.teamTag)player.teamTag.visible=false;if(b.teamRing)b.teamRing.visible=false;
       for(const o of balloons)if(o!==b&&o!==player)o.mesh.visible=G.entry>INTRO-1; // allies stay out of the shot
       if(!G.ice&&!G.burst)freeze(G);if(G.skip&&G.entry<INTRO-1.1){G.skip=false;if(!G.burst)burst(G);G.entry=INTRO-1.1;BX.intro=1.1;}
       const t=G.entry;
       if(t<BURST){G.sink=-(b.pos.y+100);under(G,t,dt);}
-      else{if(!G.burst)burst(G);const k=(t-BURST)/2;G.sink=-(b.pos.y+24)*(1-ease(k*1.1+.06));G.pitch=1.0*(1-ease((k-.45)/.5));G.jaw=t<INTRO-1.3?.55:0;G.windT=0;G.roarT=t>BURST+1.7&&t<INTRO-1.2?1:0;}
+      else{if(!G.burst)burst(G);const k=(t-BURST)/2;G.sink=-(b.pos.y+24)*(1-ease(k*1.1+.06));G.pitch=1.0*(1-ease((k-.45)/.5));const face=t>BURST+1.75&&t<INTRO-1;G.jaw=face?(t>BURST+2.4?.74:.1):t<BURST+1.4?.55:0;G.windT=0;if(face){G.look=camera.position;if(t>BURST+2.4){if(!G.howl){G.howl=true;sfx('roar',G.heart);G.burstT=1;camShake=Math.max(camShake,.5);frost(.62);}const m=G.mouth.getWorldPosition(new V3()),c=camera.position.clone().sub(m).normalize();if(t<BURST+3)for(let i=0;i<(mobile?1:2);i++)puff(m.clone().add(new V3(rand(-4,4),rand(-3,3),rand(-4,4))),i%2?0xffffff:0xa8f0ff,rand(1.2,2),rand(.4,.6),c.clone().multiplyScalar(rand(60,120)).add(new V3(rand(-26,26),rand(-22,22),rand(-26,26))),3.4,.75);}}}
       tickIce(G,dt);
       tickProps(G,dt);pose(G,dt);return;
     }
@@ -400,9 +430,9 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     const focus=BX.intro<=0?think(G,tg,dt):null;G.look=focus?.pos;move(G,focus,tg,dt);tickProps(G,dt);pose(G,dt);
   };
   // after the fall the leftover ice still has to finish
-  const _bx=bxTick;bxTick=function(dt){_bx.apply(this,arguments);if(active&&!active.boss.alive){tickProps(active,dt);if(active.boss.removed===false){active.art.rotation.x+=dt*.25;active.nodes.get('Heart').visible=Math.random()>.4;}}};
+  const _bx=bxTick;bxTick=function(dt){if(frostT>0)tickFrost(dt);_bx.apply(this,arguments);if(active&&!active.boss.alive){tickProps(active,dt);if(active.boss.removed===false){active.art.rotation.x+=dt*.25;active.nodes.get('Heart').visible=Math.random()>.4;}}};
   const _clear=clearGame;
-  clearGame=function(){if(active){if(active.attack)clear(active.attack);for(const p of active.props){if(p.ring)FlightResources.drop(p.ring);scene.remove(p.m);}active.props.length=0;scene.remove(active.shadow);dropIce(active);active=null;document.body.classList.remove('glac','glcine');note.className='';}_clear.apply(this,arguments);};
+  clearGame=function(){if(active){if(active.attack)clear(active.attack);for(const p of active.props){if(p.ring)FlightResources.drop(p.ring);scene.remove(p.m);}active.props.length=0;scene.remove(active.shadow);dropIce(active);active=null;frostT=0;fr.style.display='none';document.body.classList.remove('glac','glcine');note.className='';}_clear.apply(this,arguments);};
 
   // ---- menu: boss selection window, plus "again" after the battle
   function begin(){const keep=settings.map;next=true;settings.mode='boss';settings.map='ice';try{startGame();}finally{next=false;settings.map=keep;}}
