@@ -4,10 +4,10 @@
 (() => {
   const T=(ko,en)=>uiLanguage==='en'?en:ko,BASE='/balloon-dev/v5.3-glacion/';
   const NAME=()=>T('빙하의 심장, 글라키온','Glacion, Heart of the Glacier'),SHORT=()=>T('글라키온','Glacion');
-  const SEA=-10.5,HP=5200,SCALE=2.85,OPEN=1.7,SHUT=.7,DIST=96;
+  const SEA=-10.5,HP=4600,SCALE=2.85,OPEN=1.7,SHUT=.7,DIST=96,FAR=[0,96,91,84],RUSH=[0,1,1.2,1.45],FLAP=[0,3,2.4,1.8];
   const mobile=IS_TOUCH,url=BASE+(mobile?'glacion_mobile.glb':'glacion.glb')+'?v=1';
   let template=null,loading=null,failed=false,next=false,active=null;
-  const E3=new THREE.Euler(),Q=new THREE.Quaternion();
+  const WHITE=new THREE.Color(0xdff6ff),E3=new THREE.Euler(),Q=new THREE.Quaternion();
   const ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};
 
   function load(){
@@ -58,13 +58,13 @@
       if(!mats.has(o)){
         const g=o.name.startsWith('Glow_'),m=g?new THREE.MeshBasicMaterial({color:o.name==='Glow_Heart'?0x7dfff4:o.name==='Glow_Eye'?0xffd84a:0x4ff4f2,fog:false}):
           new THREE.MeshLambertMaterial({color:o.name==='Horn'?0xffc648:o.name==='Fin'?0xb07cff:o.name==='Scale'?0x8c80e6:o.vertexColors?0xffffff:o.color.clone(),vertexColors:!!o.vertexColors,side:o.side,emissive:o.name==='Horn'?0x5a3a08:o.name==='Mouth'?0x1a3c86:o.name==='Fin'?0x2a1060:0x120e3e});
-        m.name=o.name;m.fog=false;mats.set(o,m);if(g)glow[o.name]=m;
+        m.name=o.name;m.fog=false;if(m.emissive)m.userData.e0=m.emissive.clone();mats.set(o,m);if(g)glow[o.name]=m;
       }
       n.material=mats.get(o);
     });
     const mouth=new THREE.Object3D();mouth.position.set(0,-.5,-4.6);nodes.get('Head').add(mouth);
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x59fff0,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));halo.scale.setScalar(7);nodes.get('Heart').add(halo);
-    const G={boss:b,art,nodes,mats,glow,mouth,halo,phase:1,attack:null,nextIn:1.6,seq:0,age:0,open:0,openT:0,jaw:0,sink:0,pitch:0,flap:1,under:false,turn:0,theta:0,swim:0,anchor:null,entry:0,burst:false,props:[],heart:new V3()};
+    const G={boss:b,art,nodes,mats,glow,mouth,halo,phase:1,attack:null,nextIn:1.6,seq:0,age:0,open:0,openT:0,jaw:0,sink:0,pitch:0,flap:1,under:false,turn:0,theta:0,swim:0,wv:0,fl:0,bank:0,wind:0,windT:0,burstT:0,hit:0,hitCd:0,rushIn:9,roarT:0,combo:0,tr:0,anchor:null,entry:0,burst:false,props:[],heart:new V3()};
     b.glacion=G;G.sink=-(pos.y+86);
     b.envCenter=v=>(v||new V3()).copy(G.heart);
     const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.rotation.x=-Math.PI/2;sh.renderOrder=1;scene.add(sh);G.shadow=sh;
@@ -89,15 +89,16 @@
     const a=[...arguments];if(src&&src!==b)a[1]=d*(G.open>.5?OPEN:SHUT);if(a[2]==='basket')a[2]='env';
     if(G.open>.5&&src===player)a[6]='💙';
     _dmg.apply(this,a);
+    if(src===player&&d>=8&&G.hitCd<=0){G.hit=1;G.hitCd=.45;G.hitSide=Math.random()<.5?-1:1;}
     if(!b.alive){end(G);return;}
     if(b.L<=.66&&G.phase===1)phase(G,2);if(b.L<=.33&&G.phase===2)phase(G,3);
   };
   function phase(G,n){
-    G.phase=n;G.boss.bs.phase=n;BX.phase=n;sfx('roar',G.heart);flash=Math.max(flash,.35);camShake=Math.max(camShake,.9);
+    G.phase=n;G.roarT=1.5;G.combo=0;G.boss.bs.phase=n;BX.phase=n;sfx('roar',G.heart);flash=Math.max(flash,.35);camShake=Math.max(camShake,.5);
     feed(n===2?T('❄️ 글라키온이 화났어요! 얼음 기둥이 많아집니다','❄️ Glacion is enraged! More ice pillars'):T('💙 심장이 폭주합니다! 마지막 힘을 다해요','💙 The heart is overloading! Final stand'));
     ringFx(G.heart.clone(),0x8ff6ff,4,60,.9,false);shards(G.heart,14);
   }
-  function end(G){for(const p of G.props)p.t=Math.max(p.t,p.end-.6);if(G.attack)G.attack=null;G.under=false;shards(G.heart,24);}
+  function end(G){for(const p of G.props)p.t=Math.max(p.t,p.end-.6);if(G.attack)clear(G.attack);G.attack=null;G.under=false;shards(G.heart,24);}
 
   // ---- effects
   function shards(p,n){for(let i=0;i<n;i++){const a=rand(0,6.28);puff(p.clone().add(new V3(rand(-5,5),rand(-3,3),rand(-5,5))),i%3?0xe9fbff:0x7ff0ff,rand(1,2.2),rand(.6,1.2),new V3(Math.cos(a)*rand(10,26),rand(6,24),Math.sin(a)*rand(10,26)),1.6,.9);}}
@@ -155,99 +156,151 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
   // ---- attacks
   const LIST={1:['pillars','breath','pillars','dive'],2:['breath','pillars','dive'],3:['dive','pillars','breath','pillars']};
   function open(G,s){G.openT=s;say(T('💙 심장이 열렸다! 지금!','💙 Heart exposed! Fire!'),true);sfx('ready',null,.6);}
+  const fanGeo=FlightResources.keep(new THREE.CircleGeometry(150,20,Math.PI/2-.55,1.1));
+  const jetGeo=FlightResources.keep((()=>{const g=new THREE.ConeGeometry(1,1,18,1,true);g.translate(0,-.5,0);g.rotateX(-Math.PI/2);return g;})()); // tip at the mouth, opens along +z
   function think(G,tg,dt){
-    let A=G.attack;const b=G.boss,focus=tg.length?tg[G.turn%tg.length]:null;
+    let A=G.attack;const b=G.boss,others=tg.filter(q=>q!==player),focus=tg.length?(G.turn%2&&others.length||!player?.alive?others[(G.turn>>1)%others.length]:player):null;
+    G.rushIn-=dt;
     if(!A){
-      if(G.openT>0)return focus;G.nextIn-=dt;if(G.nextIn>0||!focus)return focus;
-      const L=LIST[G.phase],k=L[G.seq++%L.length];A=G.attack={k,t:0,hit:new Set(),who:focus};sfx('warn');
-      say(k==='breath'?T('❄️ 얼음 숨결! 옆으로 피해요','❄️ Ice breath! Dodge sideways'):k==='pillars'?T('🧊 얼음 기둥! 빨간 원에서 나와요','🧊 Ice pillars! Leave the red rings'):T('🌊 잠수! 아래를 조심해요','🌊 Diving! Watch below'));
+      if(G.roarT>0){G.roarT-=dt;G.windT=0;G.jaw=G.roarT>.2?.55:0;return focus;} // new phase: wings wide, roars at the sky
+      if(G.openT>0)return focus;G.nextIn-=dt;if(!focus)return focus;
+      if(G.rushIn<=0&&!G.combo){G.rushIn=rand(12,16);A=G.attack={k:'rush',t:0,hit:new Set(),who:player?.alive?player:focus,s:Math.random()<.5?-1:1};sfx('roar',G.heart);return focus;}
+      if(G.nextIn>0)return focus;
+      const L=LIST[G.phase],k=L[G.seq++%L.length];A=G.attack={k,t:0,hit:new Set(),who:k==='breath'&&player?.alive?player:focus,s:Math.random()<.5?-1:1};sfx('warn');
+      say(k==='breath'?T('❄️ 얼음 숨결! 위나 아래로 피해요','❄️ Ice breath! Go up or down'):k==='pillars'?T('🧊 얼음 기둥! 빨간 원에서 나와요','🧊 Ice pillars! Leave the red rings'):T('🌊 잠수! 빨간 원에서 벗어나요','🌊 Diving! Leave the red ring'));
     }
     A.t+=dt;
-    if(A.k==='breath'){
-      G.jaw=A.t<1?ease(A.t)*.5:.5;const m=G.mouth.getWorldPosition(new V3());
-      if(!A.dir){const to=A.who.alive?A.who.envCenter(new V3()):m.clone().add(b.forward(new V3()));A.aim=to;if(A.t>=1.05)A.dir=to.sub(m).normalize();else if(Math.random()<dt*40)puff(m.clone().add(new V3(rand(-9,9),rand(-7,7),rand(-9,9))),0xbff4ff,.9,.35,null,.6,.9);}
-      if(A.dir&&A.t<2.75){
-        const reach=150,front=Math.min(reach,(A.t-1.05)*170);
-        for(let i=0;i<(mobile?3:6);i++){const v=A.dir.clone().multiplyScalar(rand(100,150)).add(new V3(rand(-13,13),rand(-10,10),rand(-13,13)));puff(m.clone().addScaledVector(A.dir,rand(0,10)),i%2?0xf2fdff:0x86eaff,rand(1.4,2.4),rand(.7,1),v,4.2,.8);}
-        for(const q of tg){if(A.hit.has(q))continue;const v=q.envCenter(new V3()).sub(m),d=v.length();if(d<front&&v.dot(A.dir)/d>.955){A.hit.add(q);chill(q,3);bxDmg(b,q,20+G.phase*3,T('얼음 숨결','Ice breath'),'❄️');}}
-        if(!A.snd){A.snd=true;sfx('boost',m,1);sfx('roar',m);}
+    if(A.k==='rush'){ // charge up close, bank hard past the player, swing back out. No damage, pure menace.
+      const t=A.t*RUSH[G.phase];G.windT=t<.7?1:0;if(t>=.7&&!A.go){A.go=true;G.burstT=1;sfx('boost',G.heart,.9);}G.jaw=t>.7&&t<2.2?.42:0;
+      if(t>=5){G.attack=null;G.jaw=0;G.nextIn=G.phase>1?.1:.8;}
+    }else if(A.k==='breath'){ // breathes in, then sweeps the ice across 60 degrees
+      const m=G.mouth.getWorldPosition(new V3()),P=.95,E=2.75;
+      G.windT=A.t<P-.1?1:0;G.jaw=A.t<.35?0:A.t<E?.5:Math.max(0,.5-(A.t-E)*1.6);G.recoil=A.t>E?ease((A.t-E)/.2)*(1-ease((A.t-E-.25)/.4)):0;
+      if(!A.dir){const to=(A.who.alive?A.who.envCenter(new V3()):m.clone().add(b.forward(new V3()))).sub(m);A.mid=Math.atan2(to.x,to.z);A.up=clamp(Math.atan2(to.y,Math.hypot(to.x,to.z)),-.7,.5);A.dir=to.normalize();
+        const f=new THREE.Mesh(fanGeo,new THREE.MeshBasicMaterial({color:0x7fe9ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,fog:false}));f.rotation.order='YXZ';f.rotation.set(-A.up-Math.PI/2,A.mid+Math.PI,0);scene.add(f);A.fan=f;
+        A.jet=new THREE.Group();A.jet.visible=false;for(const [w,c,o] of [[21,0x6fdcff,.42],[13,0xb9f3ff,.55],[6,0xffffff,.85]]){const j=new THREE.Mesh(jetGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,fog:false}));j.userData={w,o};A.jet.add(j);}scene.add(A.jet);}
+      const u=A.t<P?0:clamp((A.t-P)/(E-P),0,1),an=A.mid+A.s*(-.52+1.04*u),c=Math.cos(A.up);A.dir.set(Math.sin(an)*c,Math.sin(A.up),Math.cos(an)*c);A.aim=m.clone().addScaledVector(A.dir,80);
+      if(A.fan){A.fan.position.copy(m);A.fan.material.opacity=A.t<P?.10+.16*Math.abs(Math.sin(A.t*9)):.10*(1-u);}
+      if(A.t<P){if(Math.random()<dt*36)puff(m.clone().add(new V3(rand(-9,9),rand(-7,7),rand(-9,9))),0xbff4ff,.9,.35,null,.6,.9);}
+      else if(A.t<E){
+        const front=Math.min(150,(A.t-P)*190),look=A.dir.dot(new V3().copy(camera.position).sub(m).normalize()),fade=Math.min(1,(E-A.t)*4)*(1-.82*ease((look-.93)/.06)); // thin when it points at the camera, so the screen never whites out
+        A.jet.visible=true;A.jet.position.copy(m);A.jet.lookAt(A.aim);for(const j of A.jet.children){const wob=1+.10*Math.sin(A.t*38+j.userData.w);j.scale.set(j.userData.w*wob*front/150,j.userData.w*wob*front/150,front);j.material.opacity=j.userData.o*fade;}
+        for(let i=0;i<(mobile?3:6);i++){const v=A.dir.clone().multiplyScalar(rand(110,160)).add(new V3(rand(-9,9),rand(-7,7),rand(-9,9)));puff(m.clone().addScaledVector(A.dir,rand(0,14)),i%2?0xf2fdff:0x86eaff,rand(1.4,2.4),rand(.6,.9),v,4,.8);}
+        for(const q of tg){if(A.hit.has(q))continue;const v=q.envCenter(new V3()).sub(m),d=v.length();if(d<front&&v.dot(A.dir)/d>.988){A.hit.add(q);chill(q,3);bxDmg(b,q,20+G.phase*3,T('얼음 숨결','Ice breath'),'❄️');}}
+        if(!A.snd){A.snd=true;G.burstT=1;sfx('boost',m,1);sfx('roar',m);}
       }
-      if(A.t>2.75)done(G,3.2);
-    }else if(A.k==='pillars'){
-      G.jaw=A.t<.9?.32*Math.sin(A.t/.9*Math.PI):0;
+      if(A.t>=E&&A.jet)A.jet.visible=false;
+      if(A.t>E+.65){G.recoil=0;done(G,3);}
+    }else if(A.k==='pillars'){ // rears up, then beats both wings down: the sea answers
+      G.windT=A.t<.5?1:0;if(A.t>=.5&&!A.slam){A.slam=true;G.burstT=1;}G.jaw=A.t<1?.4*Math.sin(A.t*Math.PI):0;
       if(!A.n)A.n=0;const waves=G.phase===1?1:G.phase===2?2:3;
-      if(A.n<waves&&A.t>=.5+A.n*1.05){
-        A.n++;for(const q of tg){const p=q.pos.clone().addScaledVector(q.vel,A.n>1?.7:0);pillar(p,1.55);
+      if(A.n<waves&&A.t>=.6+A.n*1.05){
+        if(A.n)G.burstT=1;A.n++;for(const q of tg){const p=q.pos.clone().addScaledVector(q.vel,A.n>1?.7:0);pillar(p,1.55);
           if(q===player&&G.phase>1){const a0=rand(0,6.28);for(let i=0;i<G.phase;i++){const a=a0+i/G.phase*6.28;pillar(p.clone().add(new V3(Math.cos(a)*30,0,Math.sin(a)*30)),1.8);}}}
       }
-      if(A.n>=waves&&A.t>.5+waves*1.05+1.2)done(G,3);
+      if(A.n>=waves&&A.t>.6+waves*1.05+1.2)done(G,3);
     }else dive(G,A,tg,dt);
     return A.who?.alive?A.who:focus;
   }
   function dive(G,A,tg,dt){
-    const b=G.boss,deep=-(b.pos.y+92);
-    if(A.t<1.7){const k=A.t/1.7;G.pitch=-1.15*ease(k*2);G.sink=deep*k*k;if(!A.in&&G.heart.y<SEA+4){A.in=true;splash(G.heart.x,G.heart.z,.8);}}
-    else if(A.t<4.1){
+    const b=G.boss,deep=-(b.pos.y+92),y0=b.pos.y+48;
+    if(A.t<2){ // gathers itself upwards, then the head goes first
+      if(A.t<.55){const k=ease(A.t/.55);G.pitch=.42*k;G.sink=10*k;G.windT=1;}
+      else{const k=(A.t-.55)/1.45;G.windT=0;G.pitch=.42-1.75*ease(k*2);G.sink=10+(deep-10)*k*k;if(!A.fl){A.fl=true;G.burstT=1;}}
+      if(!A.in&&G.heart.y<SEA+4){A.in=true;splash(G.heart.x,G.heart.z,.8);}
+    }else if(A.t<4){ // only the shadow travels under the ice, then it waits ahead of its prey, 25 degrees to one side
       G.under=true;G.sink=deep;const q=A.who.alive?A.who:tg[0];
-      if(q&&A.t<3.1){b.pos.x+=(q.pos.x-b.pos.x)*Math.min(1,dt*2.6);b.pos.z+=(q.pos.z-b.pos.z)*Math.min(1,dt*2.6);}
-      else if(!A.ring){A.p=b.pos.clone();A.ring=brandMarker(new V3(A.p.x,q?q.pos.y:60,A.p.z),24);A.ring2=brandMarker(new V3(A.p.x,SEA+1.5,A.p.z),24);sfx('warn');}
+      if(q&&A.t<3){const th=(q===player&&camYaw!==null?camYaw:q.yaw)+A.s*.44,x=q.pos.x+Math.sin(th)*24,z=q.pos.z+Math.cos(th)*24;b.pos.x+=(x-b.pos.x)*Math.min(1,dt*3.2);b.pos.z+=(z-b.pos.z)*Math.min(1,dt*3.2);A.ty=q.pos.y;}
+      else if(!A.ring){A.p=b.pos.clone();A.ring=brandMarker(new V3(A.p.x,A.ty||60,A.p.z),30);A.ring2=brandMarker(new V3(A.p.x,SEA+2.2,A.p.z),30);sfx('warn');}
       if(Math.random()<dt*24)puff(new V3(b.pos.x+rand(-8,8),SEA+1.5,b.pos.z+rand(-8,8)),0x7dfff4,2.2,.8,new V3(0,5,0),2.2,.75);
-      if(A.ring){A.ring.material.opacity=.5+.5*Math.abs(Math.sin(time*14));}
-    }else{
-      if(!A.out){A.out=true;G.under=false;clear(A);b.pos.x=A.p.x;b.pos.z=A.p.z;G.sink=-(b.pos.y+48);splash(A.p.x,A.p.z,1.25);sfx('roar',A.p);camShake=Math.max(camShake,1);}
-      const k=(A.t-4.1)/1.5;G.sink=-(b.pos.y+48)*(1-ease(Math.min(1,k*1.35)));G.pitch=1.05*(1-ease((k-.45)/.55));G.jaw=.5*(1-ease(k));
-      if(k<.62)for(const q of tg)if(!A.hit.has(q)&&Math.hypot(q.pos.x-A.p.x,q.pos.z-A.p.z)<24){A.hit.add(q);const v=new V3(q.pos.x-A.p.x,0,q.pos.z-A.p.z);v.normalize().multiplyScalar(26);v.y=14;q.vel.add(v);bxDmg(b,q,28+G.phase*2,T('솟구치기','Breach'),'🌊');}
-      if(k>=1){G.sink=G.pitch=0;done(G,3.6);}
+      if(A.ring)A.ring.material.opacity=.6+.4*Math.abs(Math.sin(time*7));
+    }else{ // leaps out, twists in the air and lands back at its distance
+      if(!A.out){A.out=true;G.under=false;clear(A);G.burstT=1;splash(A.p.x,A.p.z,1.25);sfx('roar',A.p);camShake=Math.max(camShake,.5);
+        const p=player?.alive?player:A.who;const a=Math.atan2(A.p.x-p.pos.x,A.p.z-p.pos.z);A.to=new V3(p.pos.x+Math.sin(a)*FAR[G.phase],0,p.pos.z+Math.cos(a)*FAR[G.phase]);b.yaw=Math.atan2(p.pos.x-A.p.x,p.pos.z-A.p.z);}
+      const k=Math.min(1,(A.t-4)/1.9),e=ease((k-.12)/.88);b.pos.x=A.p.x+(A.to.x-A.p.x)*e;b.pos.z=A.p.z+(A.to.z-A.p.z)*e;
+      G.sink=-(y0+20)*(1-ease(k*2.4))+34*Math.sin(Math.PI*clamp((k-.1)/.9,0,1));G.pitch=1.15*(1-ease((k-.25)/.4))-.35*Math.sin(Math.PI*clamp((k-.55)/.45,0,1));G.roll=A.s*.75*Math.sin(Math.PI*clamp((k-.15)/.8,0,1));G.jaw=.5*(1-ease(k*1.3));
+      if(k<.4)for(const q of tg)if(!A.hit.has(q)&&Math.hypot(q.pos.x-A.p.x,q.pos.z-A.p.z)<30){A.hit.add(q);const v=new V3(q.pos.x-A.p.x,0,q.pos.z-A.p.z);v.normalize().multiplyScalar(26);v.y=14;q.vel.add(v);bxDmg(b,q,28+G.phase*2,T('솟구치기','Breach'),'🌊');}
+      if(k>=1){G.sink=G.pitch=G.roll=0;done(G,3.4);}
     }
   }
-  function clear(A){for(const k of ['ring','ring2'])if(A[k]){FlightResources.drop(A[k]);A[k]=null;}}
-  function done(G,s){clear(G.attack);G.attack=null;G.turn++;G.nextIn=G.phase===3?.5:G.phase===2?.9:1.4;G.jaw=0;open(G,s);}
+  function clear(A){if(A.jet){scene.remove(A.jet);for(const j of A.jet.children)j.material.dispose();A.jet=null;}if(A.fan){scene.remove(A.fan);A.fan.material.dispose();A.fan=null;}for(const k of ['ring','ring2'])if(A[k]){FlightResources.drop(A[k]);A[k]=null;}}
+  function done(G,s){clear(G.attack);G.attack=null;G.turn++;G.windT=0;if(G.phase===3&&!G.combo){G.combo=1;G.nextIn=.15;G.jaw=0;return;}G.combo=0;G.nextIn=G.phase===3?.5:G.phase===2?.9:1.4;G.jaw=0;open(G,s);}
 
   // ---- movement and body
   function move(G,focus,tg,dt){
     const b=G.boss,p=player?.alive?player:focus;if(!p)return;
     if(!G.anchor){G.anchor=p.pos.clone();G.theta=Math.atan2(b.pos.x-p.pos.x,b.pos.z-p.pos.z);}
     b.vel.set(0,0,0);b.input.thrust=b.input.turn=b.input.lift=0;G.swim+=dt;const t=G.swim;
-    const ax=p.pos.x-G.anchor.x,az=p.pos.z-G.anchor.z,ad=Math.hypot(ax,az);if(ad>15){const k=Math.min(ad-15,18*dt)/ad;G.anchor.x+=ax*k;G.anchor.z+=az*k;}
-    const A=G.attack?.k,ox=b.pos.x,oz=b.pos.z;
-    if(A!=='dive'){
+    const ax=p.pos.x-G.anchor.x,az=p.pos.z-G.anchor.z,ad=Math.hypot(ax,az);if(ad>15){const k=Math.min(ad-15,26*dt)/ad;G.anchor.x+=ax*k;G.anchor.z+=az*k;}
+    const A=G.attack?.k,ox=b.pos.x,oz=b.pos.z,oy=b.yaw,D=FAR[G.phase],V=RUSH[G.phase];
+    let near=78;
+    if(A==='rush'){
+      const u=G.attack.t*V,w=G.attack;if(w.th===undefined){w.th=Math.atan2(b.pos.x-p.pos.x,b.pos.z-p.pos.z);w.R=Math.hypot(b.pos.x-p.pos.x,b.pos.z-p.pos.z);
+        if(room(p.pos,w.th+w.s*.8,D)<room(p.pos,w.th-w.s*.8,D)-3)w.s*=-1;}
+      const R=u<.7?w.R+5*ease(u/.7):u<2?w.R+5+(55-w.R-5)*ease((u-.7)/1.3):u<3.5?55+8*ease((u-2)/1.5):63+(D-63)*ease((u-3.5)/1.5),th=w.th+w.s*(u<1.6?0:.8*ease((u-1.6)/2.6));
+      b.pos.x=p.pos.x+Math.sin(th)*R;b.pos.z=p.pos.z+Math.cos(th)*R;b.pos.y+=(clamp(p.pos.y+(u<2?4:16),44,CEIL-20)-b.pos.y)*Math.min(1,dt*1.8);near=48;
+      G.theta=th;G.anchor.x=p.pos.x;G.anchor.z=p.pos.z;G.swim=0;G.goal=undefined;
+    }else if(A!=='dive'){
       if(G.back){G.theta=Math.atan2(b.pos.x-G.anchor.x,b.pos.z-G.anchor.z);G.swim=0;G.back=false;}
-      if((G.look2=(G.look2||0)-dt)<=0){G.look2=.6;G.goal=best(p.pos,G.theta,DIST,1.5);}
-      if(G.goal!==undefined)G.theta+=clamp(angDiff(G.theta,G.goal),-.22*dt,.22*dt);
-      const th=G.theta+.22*Math.sin(t*.23),R=DIST+8*Math.sin(t*.31),hold=A==='breath'?.15:.75;
-      const w=new V3(G.anchor.x+Math.sin(th)*R,clamp(p.pos.y+12+5*Math.sin(t*.4),48,CEIL-20),G.anchor.z+Math.cos(th)*R);
+      if((G.look2=(G.look2||0)-dt)<=0){G.look2=.6;G.goal=best(p.pos,G.theta,D,1.5);}
+      if(G.goal!==undefined)G.theta+=clamp(angDiff(G.theta,G.goal),-.25*V*dt,.25*V*dt);
+      // drifts from side to side in front of the player; keeps still while the heart is open
+      const th=G.theta+.34*Math.sin(t*.55*V),R=D+9*Math.sin(t*.4*V),hold=(G.openT>0?.4:A==='breath'?.12:1.1*V);
+      const w=new V3(G.anchor.x+Math.sin(th)*R,clamp(p.pos.y+12+9*Math.sin(t*.62*V),48,CEIL-20),G.anchor.z+Math.cos(th)*R);
       b.pos.lerp(w,Math.min(1,dt*hold));
-      const dx=b.pos.x-p.pos.x,dz=b.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1;if(d<78){b.pos.x+=dx/d*(78-d)*Math.min(1,dt*1.6);b.pos.z+=dz/d*(78-d)*Math.min(1,dt*1.6);}
-      const zx=b.pos.x-ZONE.cx,zz=b.pos.z-ZONE.cz,zd=Math.hypot(zx,zz);if(zd>ZONE.r-6){const k=(ZONE.r-6)/zd;b.pos.x=ZONE.cx+zx*k;b.pos.z=ZONE.cz+zz*k;}
     }else G.back=true;
-    const vx=b.pos.x-ox,vz=b.pos.z-oz,q=focus||p;
-    let yaw=b.yaw;if((G.attack||G.openT>0)&&A!=='dive')yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);else if(A!=='dive'){const f=Math.atan2(p.pos.x-b.pos.x,p.pos.z-b.pos.z),s=Math.hypot(vx,vz)>dt*3?angDiff(f,Math.atan2(vx,vz)):0;yaw=f+clamp(s,-.95,.95);}
-    else if(G.attack.t>4.1)yaw=Math.atan2(p.pos.x-b.pos.x,p.pos.z-b.pos.z);
-    b.yaw+=clamp(angDiff(b.yaw,yaw)*Math.min(1,dt*2),-1.3*dt,1.3*dt);
+    if(A!=='dive'){
+      const dx=b.pos.x-p.pos.x,dz=b.pos.z-p.pos.z,d=Math.hypot(dx,dz)||1;if(d<near){b.pos.x+=dx/d*(near-d)*Math.min(1,dt*1.6);b.pos.z+=dz/d*(near-d)*Math.min(1,dt*1.6);}
+      const zx=b.pos.x-ZONE.cx,zz=b.pos.z-ZONE.cz,zd=Math.hypot(zx,zz);if(zd>ZONE.r-6){const k=(ZONE.r-6)/zd;b.pos.x=ZONE.cx+zx*k;b.pos.z=ZONE.cz+zz*k;}
+    }
+    const vx=b.pos.x-ox,vz=b.pos.z-oz,q=focus||p,f=Math.atan2(p.pos.x-b.pos.x,p.pos.z-b.pos.z);
+    let yaw=b.yaw,rate=2;
+    if(A==='rush'){const u=G.attack.t*V;yaw=u>1.7&&u<4?Math.atan2(vx,vz):f;rate=4;}
+    else if((G.attack||G.openT>0)&&A!=='dive')yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);
+    else if(A!=='dive'){const s=Math.hypot(vx,vz)>dt*3?angDiff(f,Math.atan2(vx,vz)):0;yaw=f+clamp(s,-1.05,1.05);}
+    else if(G.attack.t>4)yaw=f;
+    b.yaw+=clamp(angDiff(b.yaw,yaw)*Math.min(1,dt*rate),-1.9*dt,1.9*dt);
+    // leans into its turns like a heavy flyer
+    const side=dt>0?(vx*Math.cos(b.yaw)-vz*Math.sin(b.yaw))/dt:0,lean=clamp(angDiff(oy,b.yaw)/Math.max(dt,.001)*.55+side*.018,-.62,.62);
+    G.bank+=(lean-G.bank)*Math.min(1,dt*3);
   }
   const turn=(n,x,y,z)=>{if(n)n.quaternion.copy(n.userData.rest).multiply(Q.setFromEuler(E3.set(x,y,z)));};
   function pose(G,dt){
-    G.age+=dt;const t=G.age,N=k=>G.nodes.get(k);
-    G.art.position.y=G.sink+Math.sin(t*1.5)*1.4+2;G.art.rotation.x=G.pitch;
-    for(let i=1;i<=5;i++)turn(N('Tail_'+i),Math.sin(t*1.7-i*.7)*.07,Math.sin(t*2.1-i*.75)*(.10+.035*i),0);
-    turn(N('Fluke'),Math.sin(t*2.1-4.4)*.2,Math.sin(t*2.1-4.4)*.2,0);
-    const f=Math.sin(t*2.7),g=Math.sin(t*2.7-.9),fold=G.attack?.k==='dive'&&G.attack.t<4.1?.9:0;
-    turn(N('Wing_L'),0,-fold,f*.34-fold*.3);turn(N('Wing_R'),0,fold,-f*.34+fold*.3);turn(N('WingTip_L'),0,-fold*.7,g*.30);turn(N('WingTip_R'),0,fold*.7,-g*.30);
+    G.age+=dt;const t=G.age,N=k=>G.nodes.get(k),V=RUSH[G.phase],A=G.attack,fast=A?.k==='rush'||A?.k==='dive'?1.5:1;
+    G.wv+=dt*2.1*V*fast;const w=G.wv;
+    // one long S wave runs from the chest to the tail; each joint is a little later and wider than the one before
+    G.wind+=(G.windT-G.wind)*Math.min(1,dt*(G.windT?6:14));G.burstT=Math.max(0,G.burstT-dt*2.2);G.hit=Math.max(0,G.hit-dt*5);G.hitCd-=dt;
+    const W=G.wind,B=G.burstT,H=G.hit*(G.hitSide||1),R=G.roarT>0&&!A?ease(Math.min(1,G.roarT*3)):0;
+    // wing beat: slow rise, hard fall; the body lifts on the fall
+    G.fl=(G.fl+dt/FLAP[G.phase]*(A?.k==='rush'?1.7:G.openT>0?.8:1))%1;const beatWing=p=>{p=((p%1)+1)%1;return p<.66?-1+2*ease(p/.66):1-2*ease((p-.66)/.34);};
+    const f=beatWing(G.fl),g=beatWing(G.fl-.11),lift=G.fl>.66?Math.sin((G.fl-.66)/.34*Math.PI):-.25*Math.sin(G.fl/.66*Math.PI);
+    G.heave=(G.heave||0)+(lift-(G.heave||0))*Math.min(1,dt*8);
+    G.art.position.y=G.sink+Math.sin(w*.7)*1.2+G.heave*3.4-W*2.5+2;G.art.rotation.x=G.pitch+Math.sin(w-.5)*.045+W*.10-B*.12+R*.22;
+    G.art.rotation.y=Math.PI+Math.sin(w)*.13+H*.05;G.art.rotation.z=G.bank+(G.roll||0)+Math.sin(w+.6)*.05;
+    for(let i=1;i<=5;i++)turn(N('Tail_'+i),Math.sin(w*.9-i*.75)*(.09+.015*i)+B*.05,Math.sin(w-i*.8)*(.17+.05*i)-G.bank*.22,Math.sin(w-i*.8)*.05);
+    turn(N('Fluke'),Math.sin(w*.9-4.6)*.3,Math.sin(w-4.8)*.35,0);
+    const under=A?.k==='dive'&&A.t>.7&&A.t<4.1?.9:0,fold=Math.max(under,W*.72)*(1-B),hurt=G.phase===3?.34*Math.max(0,Math.sin(t*.9)):0,up=.12+f*.46+B*.25+R*.45,tip=g*.42+B*.3+R*.2;
+    turn(N('Wing_L'),0,-fold,up*(1-under)-fold*.25);turn(N('Wing_R'),0,fold,-(up-hurt)*(1-under)+fold*.25);turn(N('WingTip_L'),0,-fold*.8,tip*(1-under));turn(N('WingTip_R'),0,fold*.8,-(tip-hurt*1.3)*(1-under));
     turn(N('BellyFin_L'),0,0,Math.sin(t*3)*.2);turn(N('BellyFin_R'),0,0,-Math.sin(t*3)*.2);
     // the head follows whoever is being attacked, the neck sways
     let hy=0,hx=0;const q=G.attack?.aim?G.attack.aim:G.look;if(q){const b=G.boss,dx=q.x-b.pos.x,dz=q.z-b.pos.z;hy=clamp(angDiff(b.yaw,Math.atan2(dx,dz)),-.9,.9);hx=clamp((q.y-b.pos.y-14)/Math.max(40,Math.hypot(dx,dz)),-.45,.45);}
-    G.hy=(G.hy||0)+(hy-(G.hy||0))*Math.min(1,dt*3);G.hx=(G.hx||0)+(hx-(G.hx||0))*Math.min(1,dt*3);
-    turn(N('Neck_1'),Math.sin(t*1.5)*.05,G.hy*.25+Math.sin(t*1.1)*.05,0);turn(N('Neck_2'),Math.sin(t*1.5-.6)*.05,G.hy*.25,0);turn(N('Neck_3'),Math.sin(t*1.5-1.2)*.04,G.hy*.2,0);turn(N('Head'),G.hx*.8,G.hy*.3,0);
+    G.hy=(G.hy||0)+(hy-(G.hy||0))*Math.min(1,dt*(A?.k==='breath'?9:3.5));G.hx=(G.hx||0)+(hx-(G.hx||0))*Math.min(1,dt*3);
+    const lift2=W*.34+R*.30+(G.recoil||0)*.26-B*.16,rc=G.recoil||0;
+    turn(N('Neck_1'),Math.sin(w*.9+.6)*.06+lift2,G.hy*.25-Math.sin(w+.5)*.12+H*.10,0);turn(N('Neck_2'),Math.sin(w*.9)*.06+lift2*.6,G.hy*.28+Math.sin(w-.4)*.10+H*.10,0);
+    turn(N('Neck_3'),Math.sin(w*.9-.6)*.05-W*.25+R*.12,G.hy*.24+Math.sin(w-1.1)*.10-H*.06,0);turn(N('Head'),G.hx*.8-W*.38+R*.18+rc*.2+B*.10,G.hy*.3+Math.sin(w-1.7)*.07-H*.12,Math.sin(w-1.2)*.06+H*.14);
     G.jawN=(G.jawN||0)+(G.jaw-(G.jawN||0))*Math.min(1,dt*9);turn(N('Jaw'),.2-G.jawN,0,0);
     {const b=G.boss,h=clamp((G.sink+b.pos.y-SEA)/90,0,1),z=G.entry<1.8?.35+.65*ease(G.entry/1.7):1;G.shadow.position.set(b.pos.x,SEA+1.9,b.pos.z);G.shadow.rotation.z=b.yaw+Math.PI;G.shadow.scale.set(120*z*(1-.15*h),135*z*(1-.15*h),1);G.shadow.visible=b.alive;}
     // ribs open around the heart, heart beats
     if(G.openT>0){G.openT-=dt;G.open+=(1-G.open)*Math.min(1,dt*7);}else G.open+=(0-G.open)*Math.min(1,dt*6);
     turn(N('HeartCover_L'),0,-G.open*.75,0);turn(N('HeartCover_R'),0,G.open*.75,0);
-    const rate=G.phase===3?3.2:G.phase===2?2.4:1.7,bt=(t*rate)%1,beat=Math.exp(-bt*7)+.6*Math.exp(-Math.abs(bt-.22)*14),s=.82+.12*beat+.32*G.open;
-    N('Heart').scale.setScalar(s);G.halo.material.opacity=.28+.3*beat+.35*G.open;G.halo.scale.setScalar(5+2*beat+6*G.open);
+    const rate=G.phase===3?3.2:G.phase===2?2.4:1.7,bt=(t*rate)%1,beat=Math.exp(-bt*7)+.6*Math.exp(-Math.abs(bt-.22)*14),s=.82+.12*beat+(.26+.22*beat)*G.open+.2*W;
+    N('Heart').scale.setScalar(s);G.halo.material.opacity=Math.min(.75,.26+.25*beat+.2*G.open+.35*W);G.halo.scale.setScalar(5+1.5*beat+(2.5+3*beat)*G.open+5*W);
     G.glow.Glow_Heart.color.setRGB(.35+.5*beat*.6+.35*G.open,.95,1);const v=.55+.45*beat;G.glow.Glow_Vein.color.setRGB(.12*v,.86*v+.1,.95*v+.05);
     if(G.phase===3)G.glow.Glow_Eye.color.setRGB(1,.25+.3*beat,.2);
-    G.boss.syncMesh();G.art.updateWorldMatrix(true,true);N('Heart').getWorldPosition(G.heart);
+    for(const m of G.mats.values())if(m.userData.e0)m.emissive.copy(m.userData.e0).lerp(WHITE,G.hit*.2);
+    G.boss.syncMesh();G.art.updateWorldMatrix(true,true);
+    // thin frost off the wing tips and the tail
+    if(!G.under&&G.entry>1.8&&(G.tr-=dt)<=0){G.tr=mobile?.13:.07;for(const [n,x,z] of [['WingTip_L',5.6,1.6],['WingTip_R',-5.6,1.6],['Fluke',0,2.4]])puff(N(n).localToWorld(new V3(x,0,z)),0xe6fbff,n==='Fluke'?1.3:1,mobile?.8:1.1,new V3(0,-3,0),1.5,.55);}N('Heart').getWorldPosition(G.heart);
   }
 
   const _think=bossThink;
@@ -258,10 +311,10 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
       const t=G.entry,q=player;if(q)b.yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);
       b.vel.set(0,0,0);b.input.thrust=b.input.turn=b.input.lift=0;
       if(t<1.7){G.sink=-(b.pos.y+86);if(Math.random()<dt*30)puff(new V3(b.pos.x+rand(-9,9),SEA+1.5,b.pos.z+rand(-9,9)),0x7dfff4,2.6,.9,new V3(0,4,0),2.4,.8);if(!G.tap&&t>.5){G.tap=1;ringFx(new V3(b.pos.x,SEA+1.5,b.pos.z),0x7dfff4,3,34,.9,true);}if(G.tap===1&&t>1.1){G.tap=2;ringFx(new V3(b.pos.x,SEA+1.5,b.pos.z),0x7dfff4,3,40,.8,true);camShake=Math.max(camShake,.4);}}
-      else{if(!G.burst){G.burst=true;splash(b.pos.x,b.pos.z,1.35);sfx('roar',b.pos);camShake=Math.max(camShake,1.1);}const k=(t-1.7)/2.1;G.sink=-(b.pos.y+50)*(1-ease(k*1.15));G.pitch=.95*(1-ease((k-.4)/.6));G.jaw=k<.95?.5:0;}
+      else{if(!G.burst){G.burst=true;splash(b.pos.x,b.pos.z,1.35);sfx('roar',b.pos);camShake=Math.max(camShake,.6);}const k=(t-1.7)/2.1;G.sink=-(b.pos.y+50)*(1-ease(k*1.15));G.pitch=.95*(1-ease((k-.4)/.6));G.jaw=k<.95?.5:0;}
       tickProps(G,dt);pose(G,dt);return;
     }
-    if(!G.on){G.on=true;if(player?.teamTag)player.teamTag.visible=false;$('lb'+balloons.indexOf(b))?.classList.add('glOwn');G.sink=G.pitch=G.jaw=0;}
+    if(!G.on){G.on=true;G.roll=0;if(player?.teamTag)player.teamTag.visible=false;$('lb'+balloons.indexOf(b))?.classList.add('glOwn');G.sink=G.pitch=G.jaw=0;}
     const focus=BX.intro<=0?think(G,tg,dt):null;G.look=focus?.pos;move(G,focus,tg,dt);tickProps(G,dt);pose(G,dt);
   };
   // after the fall the leftover ice still has to finish
