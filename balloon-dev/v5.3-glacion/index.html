@@ -962,7 +962,7 @@ function TEAMMODE(){return settings.mode==='team'||settings.mode==='boss';}
 function isEnemy(a,b){return a!==b&&(!TEAMMODE()||!a||!b||a.team!==b.team);}
 function tagColor(b){return TEAMMODE()?TEAMC[b.team]:b.pal.dot;}
 // ---------- progression / save ----------
-const SAVE_KEY='balloonBattleSave_first_test';try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+const SAVE_KEY='balloonBattleSave_glacion_test';
 let SAVE={coins:0,vars:['royal','falcon','iron','bolt'],vsel:{},pilots:['ruby'],types:['cannon'],pals:['ruby','sky'],embs:['crown','star'],lv:{cannon:1,chaser:1,guard:1,jammer:1},st:{},last:null};
 try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(d){SAVE=Object.assign(SAVE,d);SAVE.lv=Object.assign({cannon:1,chaser:1,guard:1,jammer:1},d.lv||{});}}catch(e){}
 let uiLanguage=BalloonI18n.selectLanguage(SAVE.language,navigator.languages||[navigator.language]);
@@ -3593,19 +3593,14 @@ let crazyAutoDone=false,crazyFFWait=0;
 function crazyAutoStart(){
   if(crazyAutoDone||state!=='menu'||!modelsReady()||$('boot')?.isConnected||crazyRouting)return;
   // the add-ons (first flight, whale) arrive just after the game source; wait for them briefly
-  if(!window.FirstFlight){crazyFFWait=crazyFFWait||performance.now();if(performance.now()-crazyFFWait<6000)return;}
+  if(!window.Glacion){crazyFFWait=crazyFFWait||performance.now();if(performance.now()-crazyFFWait<6000)return;}
   crazyAutoDone=true;
   if(crazyPending||NET.room||SIM.on)return;
   try {
-    const played=Object.values(SAVE.st||{}).reduce((n,v)=>n+((v&&v.games)||0),0);
-    if(played>=2)return;
+    // boss test page: no automatic battle, just the hangar with the boss window open
     if(!SAVE.storySeen){SAVE.storySeen=1;saveGame();}
-    $('story').classList.add('hidden');
-    Object.assign(settings,{map:'sky',mode:'ffa',size:4});
-    if(!played)settings.diff='easy';
-    closeSheet();
-    if(!played&&window.FirstFlight&&FirstFlight.begin())return;
-    $('startBtn').click();
+    $('story').classList.add('hidden');closeSheet();
+    if($('steamBossSelect'))$('steamBossSelect').click();
   } catch(error) {
     console.warn('CrazyGames quick start unavailable:',error);
   }
