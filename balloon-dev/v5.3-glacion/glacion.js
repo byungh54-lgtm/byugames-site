@@ -33,6 +33,11 @@
     const blob=(px,py,rx,ry,a)=>{x.save();x.translate(px,py);x.scale(rx,ry);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(.6,`rgba(255,255,255,${a*.75})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore();};
     blob(0,0,15,60,1);blob(-26,-14,34,15,.9);blob(26,-14,34,15,.9);const t=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:t,color:0x05082e,transparent:true,opacity:.6,depthWrite:false,fog:false});})());
 
+  let _crack=null;function crackTex(){if(_crack)return _crack;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.translate(128,128);x.strokeStyle='#fff';x.lineCap='round';
+    const g=x.createRadialGradient(0,0,0,0,0,70);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-128,-128,256,256);
+    for(let i=0;i<11;i++){let a=i/11*6.28+.2*Math.sin(i*7),px=0,py=0;for(let k=0;k<6;k++){const nx=px+Math.cos(a)*20,ny=py+Math.sin(a)*20;x.lineWidth=6-k*.9;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();if(k===2||k===3){x.lineWidth=2;x.beginPath();x.moveTo(nx,ny);x.lineTo(nx+Math.cos(a+.9)*24,ny+Math.sin(a+.9)*24);x.stroke();}px=nx;py=ny;a+=.55*Math.sin(i*3.1+k*2.3);}}
+    return _crack=FlightResources.keep(new THREE.CanvasTexture(c));}
+
   function spawn(){
     const a=Math.PI*1.25,pos=new V3(Math.cos(a)*20,62,Math.sin(a)*20);
     if(player){ // start the team where no island hides the dragon, which comes up a little beside the player's balloon
@@ -67,7 +72,7 @@
     const G={boss:b,art,nodes,mats,glow,mouth,halo,phase:1,attack:null,nextIn:1.6,seq:0,age:0,open:0,openT:0,jaw:0,sink:0,pitch:0,flap:1,under:false,turn:0,theta:0,swim:0,wv:0,fl:0,bank:0,wind:0,windT:0,burstT:0,hit:0,hitCd:0,rushIn:9,roarT:0,combo:0,tr:0,anchor:null,entry:0,burst:false,props:[],heart:new V3()};
     b.glacion=G;G.sink=-(pos.y+86);
     b.envCenter=v=>(v||new V3()).copy(G.heart);
-    const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.rotation.x=-Math.PI/2;sh.renderOrder=1;scene.add(sh);G.shadow=sh;
+    const sh=new THREE.Mesh(shadowGeo,shadowMat);shadowMat.opacity=.6;sh.rotation.x=-Math.PI/2;sh.renderOrder=1;scene.add(sh);G.shadow=sh;
     b.syncMesh();pose(G,0);
     const base=b.dispose.bind(b);
     b.dispose=()=>{for(const p of G.props)scene.remove(p.m);G.props.length=0;scene.remove(G.shadow);b.mesh.remove(art);halo.material.dispose();for(const m of mats.values())FlightResources.free(m);base();};
@@ -178,7 +183,7 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
       G.windT=A.t<P-.1?1:0;G.jaw=A.t<.35?0:A.t<E?.5:Math.max(0,.5-(A.t-E)*1.6);G.recoil=A.t>E?ease((A.t-E)/.2)*(1-ease((A.t-E-.25)/.4)):0;
       if(!A.dir){const to=(A.who.alive?A.who.envCenter(new V3()):m.clone().add(b.forward(new V3()))).sub(m);A.mid=Math.atan2(to.x,to.z);A.up=clamp(Math.atan2(to.y,Math.hypot(to.x,to.z)),-.7,.5);A.dir=to.normalize();
         const f=new THREE.Mesh(fanGeo,new THREE.MeshBasicMaterial({color:0x7fe9ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,fog:false}));f.rotation.order='YXZ';f.rotation.set(-A.up-Math.PI/2,A.mid+Math.PI,0);scene.add(f);A.fan=f;
-        A.jet=new THREE.Group();A.jet.visible=false;for(const [w,c,o] of [[21,0x6fdcff,.42],[13,0xb9f3ff,.55],[6,0xffffff,.85]]){const j=new THREE.Mesh(jetGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,fog:false}));j.userData={w,o};A.jet.add(j);}scene.add(A.jet);}
+        A.jet=new THREE.Group();A.jet.visible=false;for(const [w,c,o] of [[21,0x6fdcff,.42],[12,0x9defff,.7],[5,0xffffff,.95]]){const j=new THREE.Mesh(jetGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false,fog:false}));j.userData={w,o};A.jet.add(j);}scene.add(A.jet);}
       const u=A.t<P?0:clamp((A.t-P)/(E-P),0,1),an=A.mid+A.s*(-.52+1.04*u),c=Math.cos(A.up);A.dir.set(Math.sin(an)*c,Math.sin(A.up),Math.cos(an)*c);A.aim=m.clone().addScaledVector(A.dir,80);
       if(A.fan){A.fan.position.copy(m);A.fan.material.opacity=A.t<P?.10+.16*Math.abs(Math.sin(A.t*9)):.10*(1-u);}
       if(A.t<P){if(Math.random()<dt*36)puff(m.clone().add(new V3(rand(-9,9),rand(-7,7),rand(-9,9))),0xbff4ff,.9,.35,null,.6,.9);}
@@ -210,20 +215,23 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
       if(!A.in&&G.heart.y<SEA+4){A.in=true;splash(G.heart.x,G.heart.z,.8);}
     }else if(A.t<4){ // only the shadow travels under the ice, then it waits ahead of its prey, 25 degrees to one side
       G.under=true;G.sink=deep;const q=A.who.alive?A.who:tg[0];
-      if(q&&A.t<3){const th=(q===player&&camYaw!==null?camYaw:q.yaw)+A.s*.44,x=q.pos.x+Math.sin(th)*24,z=q.pos.z+Math.cos(th)*24;b.pos.x+=(x-b.pos.x)*Math.min(1,dt*3.2);b.pos.z+=(z-b.pos.z)*Math.min(1,dt*3.2);A.ty=q.pos.y;}
-      else if(!A.ring){A.p=b.pos.clone();A.ring=brandMarker(new V3(A.p.x,A.ty||60,A.p.z),30);A.ring2=brandMarker(new V3(A.p.x,SEA+2.2,A.p.z),30);sfx('warn');}
+      if(q&&A.t<3){const th=(q===player&&camYaw!==null?camYaw:q.yaw)+A.s*.44,x=q.pos.x+Math.sin(th)*30,z=q.pos.z+Math.cos(th)*30;b.pos.x+=(x-b.pos.x)*Math.min(1,dt*3.2);b.pos.z+=(z-b.pos.z)*Math.min(1,dt*3.2);A.ty=q.pos.y;}
+      else if(!A.ring){A.p=b.pos.clone();A.ring=brandMarker(new V3(A.p.x,A.ty||60,A.p.z),34);sfx('warn');
+        A.crack=new THREE.Mesh(shadowGeo,new THREE.MeshBasicMaterial({map:crackTex(),color:0x9ffcff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));A.crack.rotation.x=-Math.PI/2;A.crack.position.set(A.p.x,SEA+2.4,A.p.z);scene.add(A.crack);
+        A.col=new THREE.Mesh(new THREE.CylinderGeometry(15,19,(A.ty||60)+26-SEA,20,1,true),new THREE.MeshBasicMaterial({color:0x59f6ff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false,fog:false}));A.col.position.set(A.p.x,((A.ty||60)+26+SEA)/2,A.p.z);scene.add(A.col);shards(new V3(A.p.x,SEA+3,A.p.z),10);}
       if(Math.random()<dt*24)puff(new V3(b.pos.x+rand(-8,8),SEA+1.5,b.pos.z+rand(-8,8)),0x7dfff4,2.2,.8,new V3(0,5,0),2.2,.75);
-      if(A.ring)A.ring.material.opacity=.6+.4*Math.abs(Math.sin(time*7));
+      if(A.ring){const u=clamp(A.t-3,0,1);A.ring.material.opacity=.6+.4*Math.abs(Math.sin(time*7));A.crack.material.opacity=Math.min(1,u*2.5);A.crack.scale.setScalar(26+74*ease(u));A.col.material.opacity=.10+.26*u;A.col.scale.x=A.col.scale.z=.35+.65*ease(u);}
     }else{ // leaps out, twists in the air and lands back at its distance
-      if(!A.out){A.out=true;G.under=false;clear(A);G.burstT=1;splash(A.p.x,A.p.z,1.25);sfx('roar',A.p);camShake=Math.max(camShake,.5);
+      if(!A.out){A.out=true;G.under=false;if(A.ring){FlightResources.drop(A.ring);A.ring=null;}G.burstT=1;splash(A.p.x,A.p.z,1.25);sfx('roar',A.p);camShake=Math.max(camShake,.5);
         const p=player?.alive?player:A.who;const a=Math.atan2(A.p.x-p.pos.x,A.p.z-p.pos.z);A.to=new V3(p.pos.x+Math.sin(a)*FAR[G.phase],0,p.pos.z+Math.cos(a)*FAR[G.phase]);b.yaw=Math.atan2(p.pos.x-A.p.x,p.pos.z-A.p.z);}
       const k=Math.min(1,(A.t-4)/1.9),e=ease((k-.12)/.88);b.pos.x=A.p.x+(A.to.x-A.p.x)*e;b.pos.z=A.p.z+(A.to.z-A.p.z)*e;
-      G.sink=-(y0+20)*(1-ease(k*2.4))+34*Math.sin(Math.PI*clamp((k-.1)/.9,0,1));G.pitch=1.15*(1-ease((k-.25)/.4))-.35*Math.sin(Math.PI*clamp((k-.55)/.45,0,1));G.roll=A.s*.75*Math.sin(Math.PI*clamp((k-.15)/.8,0,1));G.jaw=.5*(1-ease(k*1.3));
-      if(k<.4)for(const q of tg)if(!A.hit.has(q)&&Math.hypot(q.pos.x-A.p.x,q.pos.z-A.p.z)<30){A.hit.add(q);const v=new V3(q.pos.x-A.p.x,0,q.pos.z-A.p.z);v.normalize().multiplyScalar(26);v.y=14;q.vel.add(v);bxDmg(b,q,28+G.phase*2,T('솟구치기','Breach'),'🌊');}
+      if(A.col){const o=Math.max(0,1-k*2.6);A.col.material.opacity=.36*o;A.crack.material.opacity=o;}
+      G.sink=-(y0-12)*(1-ease(k*1.9+.12))+20*Math.sin(Math.PI*clamp((k-.1)/.9,0,1));G.pitch=1.15*(1-ease((k-.25)/.4))-.35*Math.sin(Math.PI*clamp((k-.55)/.45,0,1));G.roll=A.s*.75*Math.sin(Math.PI*clamp((k-.15)/.8,0,1));G.jaw=.5*(1-ease(k*1.3));
+      if(k<.5)for(const q of tg)if(!A.hit.has(q)&&Math.hypot(q.pos.x-A.p.x,q.pos.z-A.p.z)<34){A.hit.add(q);const v=new V3(q.pos.x-A.p.x,0,q.pos.z-A.p.z);v.normalize().multiplyScalar(26);v.y=14;q.vel.add(v);bxDmg(b,q,28+G.phase*2,T('솟구치기','Breach'),'🌊');}
       if(k>=1){G.sink=G.pitch=G.roll=0;done(G,3.4);}
     }
   }
-  function clear(A){if(A.jet){scene.remove(A.jet);for(const j of A.jet.children)j.material.dispose();A.jet=null;}if(A.fan){scene.remove(A.fan);A.fan.material.dispose();A.fan=null;}for(const k of ['ring','ring2'])if(A[k]){FlightResources.drop(A[k]);A[k]=null;}}
+  function clear(A){for(const k of ['crack','col'])if(A[k]){scene.remove(A[k]);A[k].material.dispose();if(k==='col')A[k].geometry.dispose();A[k]=null;}if(A.jet){scene.remove(A.jet);for(const j of A.jet.children)j.material.dispose();A.jet=null;}if(A.fan){scene.remove(A.fan);A.fan.material.dispose();A.fan=null;}for(const k of ['ring','ring2'])if(A[k]){FlightResources.drop(A[k]);A[k]=null;}}
   function done(G,s){clear(G.attack);G.attack=null;G.turn++;G.windT=0;if(G.phase===3&&!G.combo){G.combo=1;G.nextIn=.15;G.jaw=0;return;}G.combo=0;G.nextIn=G.phase===3?.5:G.phase===2?.9:1.4;G.jaw=0;open(G,s);}
 
   // ---- movement and body
@@ -237,8 +245,8 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     if(A==='rush'){
       const u=G.attack.t*V,w=G.attack;if(w.th===undefined){w.th=Math.atan2(b.pos.x-p.pos.x,b.pos.z-p.pos.z);w.R=Math.hypot(b.pos.x-p.pos.x,b.pos.z-p.pos.z);
         if(room(p.pos,w.th+w.s*.8,D)<room(p.pos,w.th-w.s*.8,D)-3)w.s*=-1;}
-      const R=u<.7?w.R+5*ease(u/.7):u<2?w.R+5+(55-w.R-5)*ease((u-.7)/1.3):u<3.5?55+8*ease((u-2)/1.5):63+(D-63)*ease((u-3.5)/1.5),th=w.th+w.s*(u<1.6?0:.8*ease((u-1.6)/2.6));
-      b.pos.x=p.pos.x+Math.sin(th)*R;b.pos.z=p.pos.z+Math.cos(th)*R;b.pos.y+=(clamp(p.pos.y+(u<2?4:16),44,CEIL-20)-b.pos.y)*Math.min(1,dt*1.8);near=48;
+      const R=u<.7?w.R+5*ease(u/.7):u<2?w.R+5+(68-w.R-5)*ease((u-.7)/1.3):u<3?68+8*(u-2):76+(D-76)*ease((u-3)/1.6),th=w.th+w.s*(u<1.25?0:.85*ease((u-1.25)/2.3));
+      b.pos.x=p.pos.x+Math.sin(th)*R;b.pos.z=p.pos.z+Math.cos(th)*R;b.pos.y+=(clamp(p.pos.y+(u<2?4:16),44,CEIL-20)-b.pos.y)*Math.min(1,dt*1.8);near=62;
       G.theta=th;G.anchor.x=p.pos.x;G.anchor.z=p.pos.z;G.swim=0;G.goal=undefined;
     }else if(A!=='dive'){
       if(G.back){G.theta=Math.atan2(b.pos.x-G.anchor.x,b.pos.z-G.anchor.z);G.swim=0;G.back=false;}
@@ -255,7 +263,7 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     }
     const vx=b.pos.x-ox,vz=b.pos.z-oz,q=focus||p,f=Math.atan2(p.pos.x-b.pos.x,p.pos.z-b.pos.z);
     let yaw=b.yaw,rate=2;
-    if(A==='rush'){const u=G.attack.t*V;yaw=u>1.7&&u<4?Math.atan2(vx,vz):f;rate=4;}
+    if(A==='rush'){const u=G.attack.t*V;yaw=u>1.4&&u<3.1?Math.atan2(vx,vz):f;rate=4;}
     else if((G.attack||G.openT>0)&&A!=='dive')yaw=Math.atan2(q.pos.x-b.pos.x,q.pos.z-b.pos.z);
     else if(A!=='dive'){const s=Math.hypot(vx,vz)>dt*3?angDiff(f,Math.atan2(vx,vz)):0;yaw=f+clamp(s,-1.05,1.05);}
     else if(G.attack.t>4)yaw=f;
@@ -279,7 +287,7 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     G.art.rotation.y=Math.PI+Math.sin(w)*.13+H*.05;G.art.rotation.z=G.bank+(G.roll||0)+Math.sin(w+.6)*.05;
     for(let i=1;i<=5;i++)turn(N('Tail_'+i),Math.sin(w*.9-i*.75)*(.09+.015*i)+B*.05,Math.sin(w-i*.8)*(.17+.05*i)-G.bank*.22,Math.sin(w-i*.8)*.05);
     turn(N('Fluke'),Math.sin(w*.9-4.6)*.3,Math.sin(w-4.8)*.35,0);
-    const under=A?.k==='dive'&&A.t>.7&&A.t<4.1?.9:0,fold=Math.max(under,W*.72)*(1-B),hurt=G.phase===3?.34*Math.max(0,Math.sin(t*.9)):0,up=.12+f*.46+B*.25+R*.45,tip=g*.42+B*.3+R*.2;
+    const under=A?.k==='dive'&&A.t>.7&&A.t<4.1?.9:0,tuck=A?.k==='rush'?.62*ease((A.t*V-1.5)/.4)*(1-ease((A.t*V-2.7)/.5)):0,fold=Math.max(under,W*.72,tuck)*(1-B),hurt=G.phase===3?.34*Math.max(0,Math.sin(t*.9)):0,up=.12+f*.46+B*.25+R*.45,tip=g*.42+B*.3+R*.2;
     turn(N('Wing_L'),0,-fold,up*(1-under)-fold*.25);turn(N('Wing_R'),0,fold,-(up-hurt)*(1-under)+fold*.25);turn(N('WingTip_L'),0,-fold*.8,tip*(1-under));turn(N('WingTip_R'),0,fold*.8,-(tip-hurt*1.3)*(1-under));
     turn(N('BellyFin_L'),0,0,Math.sin(t*3)*.2);turn(N('BellyFin_R'),0,0,-Math.sin(t*3)*.2);
     // the head follows whoever is being attacked, the neck sways
@@ -289,7 +297,7 @@ body.glac #pname{white-space:nowrap;font-size:16px}body.glac #pname>span:first-c
     turn(N('Neck_1'),Math.sin(w*.9+.6)*.06+lift2,G.hy*.25-Math.sin(w+.5)*.12+H*.10,0);turn(N('Neck_2'),Math.sin(w*.9)*.06+lift2*.6,G.hy*.28+Math.sin(w-.4)*.10+H*.10,0);
     turn(N('Neck_3'),Math.sin(w*.9-.6)*.05-W*.25+R*.12,G.hy*.24+Math.sin(w-1.1)*.10-H*.06,0);turn(N('Head'),G.hx*.8-W*.38+R*.18+rc*.2+B*.10,G.hy*.3+Math.sin(w-1.7)*.07-H*.12,Math.sin(w-1.2)*.06+H*.14);
     G.jawN=(G.jawN||0)+(G.jaw-(G.jawN||0))*Math.min(1,dt*9);turn(N('Jaw'),.2-G.jawN,0,0);
-    {const b=G.boss,h=clamp((G.sink+b.pos.y-SEA)/90,0,1),z=G.entry<1.8?.35+.65*ease(G.entry/1.7):1;G.shadow.position.set(b.pos.x,SEA+1.9,b.pos.z);G.shadow.rotation.z=b.yaw+Math.PI;G.shadow.scale.set(120*z*(1-.15*h),135*z*(1-.15*h),1);G.shadow.visible=b.alive;}
+    {const b=G.boss,h=clamp((G.sink+b.pos.y-SEA)/90,0,1),z=G.entry<1.8?.35+.65*ease(G.entry/1.7):1;G.shadow.position.set(b.pos.x,SEA+1.9,b.pos.z);G.shadow.rotation.z=b.yaw+Math.PI;{const u=G.under?1.25:1;G.shadow.scale.set(120*u*z*(1-.15*h),135*u*z*(1-.15*h),1);shadowMat.opacity+=((G.under?.9:.6)-shadowMat.opacity)*Math.min(1,dt*4);}G.shadow.visible=b.alive;}
     // ribs open around the heart, heart beats
     if(G.openT>0){G.openT-=dt;G.open+=(1-G.open)*Math.min(1,dt*7);}else G.open+=(0-G.open)*Math.min(1,dt*6);
     turn(N('HeartCover_L'),0,-G.open*.75,0);turn(N('HeartCover_R'),0,G.open*.75,0);
