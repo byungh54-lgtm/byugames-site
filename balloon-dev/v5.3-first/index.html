@@ -642,13 +642,14 @@ const crazyReady = (async()=>{
 <style>[id$="Status"]{display:none!important}</style></head>
 <body>
 <!-- Title screen for a new visitor: one picture, one button. The same button shows the loading progress. -->
-<div id="ffCover" hidden><div class="ct"><img class="lg" src="/balloon-dev/v5.3-first/title/logo.webp" alt="Balloon Battle: Sky Legends"><button type="button" disabled><i></i><span></span></button><div class="ck"></div></div></div>
+<div id="ffCover" hidden><div class="ct"><img class="lg" src="/balloon-dev/v5.3-first/title/logo.webp" alt="Balloon Battle: Sky Legends"><button type="button" disabled><i></i><span></span></button><a class="hg" role="button" tabindex="0" hidden></a><div class="ck"></div></div></div>
 <style>#ffCover{position:fixed;inset:0;z-index:99999;background:#7a6cc4 url(/balloon-dev/v5.3-first/title/wide.jpg) 30% 50%/cover no-repeat;color:#fff;font-family:Jua,sans-serif;transition:opacity .35s;user-select:none;-webkit-user-select:none}#ffCover[hidden]{display:none}#ffCover.out{opacity:0;pointer-events:none}
 #ffCover .ct{position:absolute;right:5vw;top:0;bottom:0;width:min(40vw,460px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(4vh,26px)}#ffCover .lg{width:100%;max-height:46vh;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(40,20,80,.35))}
 #ffCover button{position:relative;overflow:hidden;width:min(100%,320px);padding:0;height:clamp(56px,13vh,76px);border:4px solid #fff;border-radius:26px;background:#8f86b5;color:#fff;font:inherit;font-size:clamp(22px,5vh,32px);box-shadow:0 8px 0 rgba(70,40,110,.35),0 14px 30px rgba(50,20,90,.3);cursor:default}#ffCover button i{position:absolute;inset:0 auto 0 0;width:6%;background:linear-gradient(#ff9a4a,#ff5f45);transition:width .4s}#ffCover button span{position:relative}
 #ffCover button.go{cursor:pointer;animation:ffgo 1.5s ease-in-out infinite}#ffCover button.go:hover{filter:brightness(1.08)}#ffCover button.go:active{transform:translateY(4px)}@keyframes ffgo{50%{transform:scale(1.045)}}
+#ffCover .hg{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:999px;background:rgba(44,28,84,.62);border:2px solid rgba(255,255,255,.75);color:#fff;font-size:17px;line-height:1.2;cursor:pointer;margin-top:-4px;touch-action:manipulation}#ffCover .hg[hidden]{display:flex;visibility:hidden}#ffCover .hg:hover{background:rgba(70,46,130,.85)}#ffCover .hg:focus-visible{outline:3px solid #ffdc63}
 #ffCover .ck{display:flex;gap:18px;justify-content:center;font-size:15px;text-align:center;padding:10px 18px;border-radius:18px;background:rgba(44,28,84,.62)}#ffCover .ck b{display:block;font-weight:400;font-size:17px;margin-bottom:4px;white-space:nowrap}#ffCover kbd{font:inherit;display:inline-block;min-width:22px;padding:2px 6px;margin:0 1px;border-radius:7px;background:#fff;color:#33264f;box-shadow:0 2px 0 rgba(60,40,110,.4)}
-@media (max-height:420px){#ffCover .ck{font-size:12px;padding:6px 12px;gap:12px}#ffCover .ck b{font-size:14px;margin-bottom:1px}}
+@media (max-height:420px){#ffCover .ct{gap:11px}#ffCover .lg{max-height:36vh}#ffCover .hg{font-size:14px;padding:6px 16px}#ffCover .ck{font-size:12px;padding:6px 12px;gap:12px}#ffCover .ck b{font-size:14px;margin-bottom:1px}}
 @media (max-aspect-ratio:1/1){#ffCover{background-image:url(/balloon-dev/v5.3-first/title/tall.jpg);background-position:50% 50%}#ffCover .ct{left:0;right:0;width:auto;justify-content:space-between;gap:16px;padding:max(4vh,env(safe-area-inset-top)) 20px max(5vh,env(safe-area-inset-bottom))}#ffCover .lg{width:min(84vw,420px);max-height:27vh}#ffCover button{margin-top:auto;width:min(82vw,340px);height:72px;font-size:30px}}@media (max-aspect-ratio:3/5){#ffCover{background-size:auto 118%;background-position:50% 100%}#ffCover .lg{max-height:24vh}}</style>
 <script>(function(){var c=document.getElementById('ffCover');try{
  var s=JSON.parse(null||'{}'),n=0;for(var k in (s.st||{}))n+=(s.st[k]&&s.st[k].games)||0;
@@ -657,9 +658,12 @@ const crazyReady = (async()=>{
  c.querySelector('.ck').innerHTML=(t?[['🕹️',ko?'이동':'Move'],['💣',ko?'발사':'Shoot'],['▲',ko?'위로':'Fly up']]:[['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>',ko?'이동':'Move'],['<kbd>🖱 '+(ko?'클릭':'Click')+'</kbd>',ko?'발사':'Shoot'],['<kbd>'+(ko?'스페이스':'Space')+'</kbd>',ko?'위로':'Fly up']]).map(function(x){return '<div><b>'+x[0]+'</b>'+x[1]+'</div>';}).join('');
  function off(){if(done)return;done=true;window.__ffTitle=false;c.className='out';setTimeout(function(){c.remove();},400);}
  function go(e){if(!ready||done)return;if(e)e.preventDefault();try{window.__ffStart&&window.__ffStart();}catch(x){console.warn('First flight unavailable:',x);}off();try{window.focus();}catch(_){ }}
- b.onclick=go;addEventListener('keydown',function(e){if(!done&&(e.code==='Enter'||e.code==='Space')){e.stopPropagation();go(e);}},true);
+ var h=c.querySelector('.hg');h.textContent=ko?'🏠 격납고 먼저 보기':'🏠 Visit the hangar first';
+ function hang(e){if(!ready||done)return;if(e){e.preventDefault();e.stopPropagation();}window.__ffStart=null;off();try{window.focus();}catch(_){ }}
+ h.onclick=hang;
+ b.onclick=go;addEventListener('keydown',function(e){if(!done&&document.activeElement===h&&(e.code==='Enter'||e.code==='Space'))return hang(e);if(!done&&(e.code==='Enter'||e.code==='Space')){e.stopPropagation();go(e);}},true);
  (function w(){if(done)return;var e=document.getElementById('bootBar'),p=e?parseFloat(e.style.width)||0:96,sec=(Date.now()-t0)/1000;
-  if(window.__ffStart){ready=1;b.disabled=false;b.className='go';bar.style.width='100%';tx.textContent=ko?'▶ 시작하기':'▶ PLAY';return;}
+  if(window.__ffStart){ready=1;b.disabled=false;b.className='go';h.hidden=false;bar.style.width='100%';tx.textContent=ko?'▶ 시작하기':'▶ PLAY';return;}
   p=Math.round(Math.max(6,Math.min(97,p),Math.min(60,sec*11)));bar.style.width=p+'%';tx.textContent=(ko?'불러오는 중 ':'Loading ')+p+'%';
   if(sec>40){off();return;}setTimeout(w,120);})();
 }catch(e){if(c)c.remove();window.__ffTitle=false;}})();</script>
