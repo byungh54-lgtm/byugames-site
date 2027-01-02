@@ -752,7 +752,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
 <script src="battle-assist.js"></script>
-<script src="balloon-i18n.js?v=5.3.0"></script>
+<script src="balloon-i18n.js?v=5.4.0"></script>
 <script src="fortress-rules.js"></script>
 <script src="assets/hangar.js?v=5.1.1"></script>
 <script src="assets/landmarks.js?v=5.1.1"></script>
@@ -762,7 +762,7 @@ body.touch #assistMode{top:126px;left:calc(14px + env(safe-area-inset-left));fon
 <script src="assets/clock_city.js?v=5.1.1"></script>
 <script src="assets/volcano_forge.js?v=5.1.1"></script>
 <script src="assets/frozen_wave.js?v=5.1.1"></script>
-<script src="assets/storm_harbor.js?v=5.1.1"></script>
+<script src="assets/storm_harbor.js?v=5.4.0"></script>
 <script src="assets/bloom_garden.js?v=5.1.1"></script>
 <script src="assets/moon_school.js?v=5.1.1"></script>
 <script src="assets/bear_canyon.js?v=5.1.1"></script>
@@ -3484,6 +3484,7 @@ function loop(now){
  }else if(preview){try{hgTick(dt);}catch(e){}animatePilot(preview,dt);typeFx(preview,dt);if(preview.pilot&&time-(preview.lastEmo||-9)>5)emote(preview,['😊','✨','😆','💕'][Math.floor(time/5)%4],1.6);preview.mesh.rotation.z=Math.sin(time*1.2)*.04;preview.flame.scale.set(1,.7+Math.random()*.5,1);preview.mesh.position.y=PREVIEW_POS.y+Math.sin(time*.8)*1.2;}
  updateFx(dt);updateFxExtra(dt);updateChutes(dt);updateWind(dt);updateCamera(dt);updateScenery(dt);followSun(state==='menu'&&preview?preview.pos:camLook);
  if(!(window.SkyPalace?.render(renderer,camera,dt)||window.ClockCity?.render(renderer,camera,dt)||window.VolcanoForge?.render(renderer,camera,dt)||window.FrozenWave?.render(renderer,camera,dt)||window.StormHarbor?.render(renderer,camera,dt)||window.BloomGarden?.render(renderer,camera,dt)||window.MoonSchool?.render(renderer,camera,dt)||window.BearCanyon?.render(renderer,camera,dt)))renderer.render(scene,camera);
+ window.Cinema?.render(renderer,camera,dt);
  // Loading hitches at the start of a battle never lower the picture for good; a smooth device gets it back once.
  if(state==='play'&&!SIM.on&&matchTime>6){FPSM.t+=dt;FPSM.f++;if(FPSM.t>=3){const fps=FPSM.f/FPSM.t;FPSM.t=0;FPSM.f=0;FPSM.low=fps<40?FPSM.low+1:0;FPSM.high=fps>=54?FPSM.high+1:0;
   if(FPSM.low>=2&&QL>0){QL--;FPSM.low=FPSM.high=0;applyQuality();}else if(FPSM.high>=4&&QL<QMAX&&FPSM.up<1){QL++;FPSM.up++;FPSM.high=0;applyQuality();}}}
@@ -3547,5 +3548,6 @@ requestAnimationFrame(loop);
 <script src="_steam/glacion.js?v=5.3.0"></script>
 <script src="_steam/first-flight.js?v=5.3.0"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
+<script src="assets/cinema.js?v=5.4.0"></script>
 </body>
 </html>

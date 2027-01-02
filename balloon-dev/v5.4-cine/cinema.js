@@ -10,7 +10,7 @@ window.Cinema=(()=>{
     volcano:[[.97,.93,1.04],[1.08,1.00,.90],1.08,1.07,.45,.36], night:[[.95,.94,1.08],[1.03,1.01,1.02],1.08,1.05,.35,.36],
     bloom:[[.98,.96,1.05],[1.04,1.01,.97],1.08,1.06,.12,.12], gear:[[.96,.97,1.04],[1.06,1.01,.93],1.07,1.06,.34,.22]};
   const SUN={sky:new T.Vector3(-.23,.33,.82).normalize()},DEF=new T.Vector3(-.17,.40,.82).normalize();
-  let tex=null,mat={},quad,sc,cam,W=0,H=0,speed=0,on=!OFF,dead=false,n=0;const v=new T.Vector3(),f=new T.Vector3();
+  let tex=null,mat={},quad,sc,cam,W=0,H=0,speed=0,on=!OFF,dead=false,n=0,ft=0,fn=0,slow=0;const v=new T.Vector3(),f=new T.Vector3();
   const frag=full=>`
   uniform sampler2D f;uniform vec2 sun,px;uniform vec3 lo,hi;uniform float sp,sat,con,ray,glow,asp,seed;varying vec2 u;
   float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -35,6 +35,8 @@ window.Cinema=(()=>{
   function render(R,camera,dt){
     if(!on||dead||state==='menu'||!R.capabilities.isWebGL2||QL<1||!LOOK[curMap])return false;
     const full=QL>=2&&!IS_TOUCH,p=player;n++;
+    // on phones this pass is the first thing to go when the picture gets slow
+    if(IS_TOUCH&&state==='play'&&!paused&&matchTime>5){ft+=Math.min(.2,dt);fn++;if(ft>=2.5){slow=fn/ft<42?slow+1:0;ft=fn=0;if(slow>=2){dead=true;SEA.value=0;return false;}}}
     // blur follows speed through the air; a boost always reads as fast
     let want=0;if(p&&p.alive&&!CALM&&!(BX.on&&BX.intro>0)){const s=Math.hypot(p.vel.x,p.vel.z);want=Math.max(p.boostT>0?.75+.25*Math.min(1,s/60):0,Math.min(1,Math.max(0,(s-30)/32))*.55);}
     speed+=(want-speed)*Math.min(1,dt*(want>speed?7:3.2));

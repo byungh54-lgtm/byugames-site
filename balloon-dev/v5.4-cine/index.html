@@ -3549,7 +3549,7 @@ requestAnimationFrame(loop);
 <script src="/balloon/_steam/glacion.js?v=1"></script>
 <script src="/balloon/_steam/first-flight.js?v=1"></script>
 <script id="steam-test-fix-js">addEventListener("load",()=>{const b=document.getElementById("steamBossSelect");if(b)b.classList.add("lbIco");});</script>
-<script src="/balloon-dev/v5.4-cine/cinema.js?v=3"></script>
+<script src="/balloon-dev/v5.4-cine/cinema.js?v=4"></script>
 <style>#cineBtn{position:fixed;left:50%;top:78px;transform:translateX(-50%);z-index:9999;border:0;border-radius:99px;padding:7px 16px;font:14px Jua,sans-serif;background:rgba(20,14,44,.78);color:#fff;cursor:pointer}</style>
 <button id="cineBtn" type="button">새 효과 켜짐 (B)</button>
 <script>(()=>{const b=document.getElementById('cineBtn'),t=()=>{b.textContent=Cinema.toggle()?'새 효과 켜짐 (B)':'새 효과 꺼짐 (B)';};for(const e of ['pointerdown','touchstart','mousedown'])b.addEventListener(e,x=>x.stopPropagation());b.onclick=e=>{e.stopPropagation();b.blur();t();};addEventListener('keydown',e=>{if(e.code==='KeyB'&&!e.repeat)t();});})();</script>
